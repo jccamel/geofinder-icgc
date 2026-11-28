@@ -4,6 +4,41 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
+## [Unreleased]
+
+### Fixed
+- `find_batch` passed `use_cache` into the `size` slot of `find_response`: every batch query
+  returned a single result and `use_cache=False` was ignored.
+- `*_sync` methods inside a running event loop now raise a clear `RuntimeError` (use `await`)
+  instead of a confusing `asyncio.run()` error; without a loop they no longer use the deprecated
+  `asyncio.get_event_loop()` and work on successive calls, also after a network failure.
+- `PeliasClient` recovers what 2.4.2 lost by accident: full type annotations, the `timeout=`
+  argument (as in 2.4.0) and the `ServiceError` raised for responses without `features`.
+- `geofinder.utils.logging` (and therefore the MCP server) failed to import on Python 3.10
+  (`datetime.UTC`).
+
+### Added
+- CI on push and pull request to `develop` and `master`: ruff, mypy and pytest on Python 3.10,
+  3.11 and 3.12. Publishing to PyPI now requires those checks and a tag equal to `__version__`.
+- Weekly contract tests against the ICGC service (`.github/workflows/contract.yml`) and real
+  response fixtures captured with `scripts/capture_icgc_fixtures.py`.
+
+### Changed
+- Tests without the `integration` marker can no longer reach the network; 36 offline tests in
+  `tests/integration/` that were skipped by mistake now run by default.
+- ruff targets Python 3.10, the minimum supported version.
+
+## [2.4.2] - 2026-02-17
+
+### Changed
+- Default ICGC URL is the root domain `https://eines.icgc.cat`, with the endpoints
+  `/geocodificador/cerca`, `/geocodificador/invers` and `/geocodificador/autocompletar`.
+
+### Known issues
+- This release accidentally reverted `PeliasClient` to an older version: it lost its type
+  annotations, the `timeout=` argument and the validation of the `features` key. Fixed in
+  [Unreleased].
+
 ## [2.4.0] - 2026-01-12
 
 ### Added

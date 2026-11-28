@@ -40,7 +40,32 @@ uv run pytest --cov
 uv run pytest-watch
 
 # Run a specific test
-uv run pytest tests/test_geofinder.py::test_find_placename
+uv run pytest tests/unit/test_parsing.py::test_find_with_size
+
+# Run on another supported Python version (3.10, 3.11, 3.12)
+uv run --python 3.10 --isolated --extra dev pytest
+```
+
+**Network access in tests.** Tests without the `integration` marker cannot reach the
+network: an autouse fixture in `tests/conftest.py` blocks sockets and raises
+`RuntimeError("Acceso a red bloqueado…")`. Use the `pelias_mock` fixture or the real-response
+fixtures in `tests/fixtures/icgc/` instead.
+
+```bash
+# Tests against the real ICGC service (skipped unless --integration is given)
+uv run pytest --integration
+
+# Only the ICGC contract tests (also run weekly by .github/workflows/contract.yml)
+uv run pytest --integration -m contract -v
+```
+
+A contract failure starts with `CONTRATO:` and names the endpoint, case, layer and field;
+`ICGC_NO_DISPONIBLE:` means the service could not be reached. When the service changes its
+responses on purpose, update `tests/contract/schema.py` and recapture the fixtures:
+
+```bash
+uv run python scripts/capture_icgc_fixtures.py
+uv run pytest tests/unit/test_fixtures_conform.py tests/unit/test_models_real_fixtures.py
 ```
 
 ### Linting and Formatting
@@ -66,8 +91,8 @@ uv run mypy geofinder/
 ### Run Everything (Local CI)
 
 ```bash
-# Format, lint and tests
-uv run ruff format . && uv run ruff check --fix . && uv run pytest
+# Same checks as .github/workflows/ci.yml
+uv run ruff check . && uv run mypy geofinder && uv run pytest
 ```
 
 ## 📦 Dependency Management
@@ -98,17 +123,19 @@ uv pip install --upgrade -e ".[dev,pyproj]"
 uv pip list
 ```
 
-## 🧪 Test Structure (Recommended)
+## 🧪 Test Structure
 
 ```
 tests/
-├── __init__.py
-├── conftest.py              # Shared fixtures
-├── test_geofinder.py        # GeoFinder tests
-├── test_pelias.py           # PeliasClient tests
-├── test_transformations.py  # Transformation tests
+├── conftest.py          # Shared fixtures, pelias_mock, network block, --integration
+├── unit/                # Offline unit tests
+├── integration/         # Offline tests of retries, concurrency, DI (test_batch.py uses the network)
+├── functional/          # Install/migration checks; test_integration_icgc.py uses the network
+├── contract/            # ICGC contract: cases.py, schema.py, tests against the real service
+├── mcp_server/          # MCP server tests
 └── fixtures/
-    └── mock_responses.json  # ICGC mock responses
+    ├── icgc/            # Real ICGC responses (scripts/capture_icgc_fixtures.py)
+    └── public_api_2.4.2.json  # Public API reference for tests/unit/test_public_api.py
 ```
 
 ## 📝 Development Workflow
