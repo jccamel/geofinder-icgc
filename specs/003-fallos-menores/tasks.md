@@ -82,12 +82,12 @@ que tocan ese fichero van en serie.
 
 ### Tests US3 (escribir primero, deben fallar)
 
-- [ ] T015 [US3] En tests/unit/test_query_parser.py: cambiar la fila `"430000,5 4580000,5"` a `coordinate` con x=430000.5, y=4580000.5 y excluirla de `test_same_kind_as_2_4_2` (cambio intencionado, research R12; justificar en el commit); añadir filas: `"2,1734 41,3851 EPSG:4326"` → coordinate WGS84; `"EPSG:4326 2,1734 41,3851"` → coordinate; `"430000,5 4580000"` → coordinate; `"1.0, 42.0, 2.0, 41.0"` → rectangle; `"430000,4580000"` → coordinate (430000, 4580000); `"2.17,41.38"` → coordinate; `"1,2,3,4"` → rectangle (1, 2, 3, 4); `"2,17,41,38 EPSG:4326"` → rectangle; las nuevas filas sin coma decimal deben coincidir también con `_kind_2_4_2`
+- [X] T015 [US3] En tests/unit/test_query_parser.py: cambiar la fila `"430000,5 4580000,5"` a `coordinate` con x=430000.5, y=4580000.5 y excluirla de `test_same_kind_as_2_4_2` (cambio intencionado, research R12; justificar en el commit); añadir filas: `"2,1734 41,3851 EPSG:4326"` → coordinate WGS84; `"EPSG:4326 2,1734 41,3851"` → coordinate; `"430000,5 4580000"` → coordinate; `"1.0, 42.0, 2.0, 41.0"` → rectangle; `"430000,4580000"` → coordinate (430000, 4580000); `"2.17,41.38"` → coordinate; `"1,2,3,4"` → rectangle (1, 2, 3, 4); `"2,17,41,38 EPSG:4326"` → rectangle; las nuevas filas sin coma decimal deben coincidir también con `_kind_2_4_2`
 
 ### Implementación US3
 
-- [ ] T016 [US3] Implementar `_decimal_commas(text: str) -> str` en geofinder/query.py (research R4: quitar `EPSG:\d+` para decidir; si lo restante tiene espacios entre números, sustituir `(?<=\d),(?=\d)` por `.` en el texto completo) y aplicarla al inicio de `_parse_rectangle` y `_parse_point`; no aplicarla a `_parse_road` ni `_parse_address`
-- [ ] T017 [US3] Ejecutar tests/unit/test_query_parser.py, tests/unit/test_parsing.py y tests/integration/test_geofinder.py; la suite completa en verde
+- [X] T016 [US3] Implementar `_decimal_commas(text: str) -> str` en geofinder/query.py (research R4: quitar `EPSG:\d+` para decidir; si lo restante tiene espacios entre números, sustituir `(?<=\d),(?=\d)` por `.` en el texto completo) y aplicarla al inicio de `_parse_rectangle` y `_parse_point`; no aplicarla a `_parse_road` ni `_parse_address`
+- [X] T017 [US3] Ejecutar tests/unit/test_query_parser.py, tests/unit/test_parsing.py y tests/integration/test_geofinder.py; la suite completa en verde
 
 ---
 
@@ -158,3 +158,8 @@ que tocan ese fichero van en serie.
   solo a `topo1`/`topo2` (lo que prueban); de `address` basta con que esté. La librería no usa
   `tipus_via`. Las 7 fixtures existentes no cambian.
 - T010/T014: ningún test previo cambia (394 passed, 16 skipped).
+- T016: `_decimal_commas` se aplica en `parse_query` antes de los detectores de rectángulo y
+  punto, no dentro de ellos: así `GeoFinder._parse_*` siguen devolviendo lo mismo que en 2.4.2
+  (FR-017 de la 002) y `_kind_2_4_2` sigue siendo una referencia independiente. Para `find` el
+  efecto es el mismo (usa `parse_query`).
+- T017: 418 passed, 16 skipped.

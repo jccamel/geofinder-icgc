@@ -1,7 +1,8 @@
 """Parser público de consultas: única fuente de clasificación para find() (US3, SC-004).
 
-La tabla fija lo que hacían los ``_parse_*`` de 2.4.2 (FR-016), no lo deseable: p. ej.
-``"430000,5 4580000,5"`` es un rectángulo porque la coma también separa números.
+La tabla fija lo que hacían los ``_parse_*`` de 2.4.2 (FR-016), salvo los cambios
+intencionados de la feature 003 (``CHANGED_IN_003``): con números separados por espacios, la
+coma entre dígitos es decimal (B13), así que ``"430000,5 4580000,5"`` pasa a ser coordenada.
 """
 
 from unittest.mock import AsyncMock, patch
@@ -26,7 +27,15 @@ TABLE = [
     ("2.1734 41.3851 EPSG:4326", "coordinate", {"x": 2.1734, "y": 41.3851, "epsg": 4326}),
     ("EPSG:4326 2.1 41.3", "coordinate", {"x": 2.1, "y": 41.3, "epsg": 4326}),
     ("430000 4580000", "coordinate", {"epsg": 25831, "epsg_explicit": False}),
-    ("430000,5 4580000,5", "rectangle", {"west": 430000, "north": 5, "east": 4580000, "south": 5}),
+    ("430000,5 4580000,5", "coordinate", {"x": 430000.5, "y": 4580000.5, "epsg": 25831}),
+    ("2,1734 41,3851 EPSG:4326", "coordinate", {"x": 2.1734, "y": 41.3851, "epsg": 4326}),
+    ("EPSG:4326 2,1734 41,3851", "coordinate", {"x": 2.1734, "y": 41.3851, "epsg": 4326}),
+    ("430000,5 4580000", "coordinate", {"x": 430000.5, "y": 4580000}),
+    ("1.0, 42.0, 2.0, 41.0", "rectangle", {"west": 1, "north": 42, "east": 2, "south": 41}),
+    ("430000,4580000", "coordinate", {"x": 430000, "y": 4580000}),
+    ("2.17,41.38", "coordinate", {"x": 2.17, "y": 41.38}),
+    ("1,2,3,4", "rectangle", {"west": 1, "north": 2, "east": 3, "south": 4}),
+    ("2,17,41,38 EPSG:4326", "rectangle", {"west": 2, "north": 17, "east": 41, "south": 38, "epsg": 4326}),
     ("200 100 EPSG:4326", "placename", {"text": "200 100 EPSG:4326"}),
     ("1.0 42.0 2.0 41.0", "rectangle", {"west": 1, "north": 42, "east": 2, "south": 41, "epsg": 25831, "epsg_explicit": False}),
     ("1.0 42.0 2.0 41.0 EPSG:4326", "rectangle", {"epsg": 4326, "epsg_explicit": True}),
@@ -105,9 +114,18 @@ def _kind_2_4_2(text: str) -> str:
     return "placename"
 
 
-@pytest.mark.parametrize("text", [t for t, _, _ in TABLE])
+# Cambios de clasificación intencionados (feature 003, contracts/behaviour-changes.md)
+CHANGED_IN_003 = {"430000,5 4580000,5"}
+
+
+@pytest.mark.parametrize("text", [t for t, _, _ in TABLE if t not in CHANGED_IN_003])
 def test_same_kind_as_2_4_2(text):
     assert parse_query(text).kind == _kind_2_4_2(text)
+
+
+@pytest.mark.parametrize("text", sorted(CHANGED_IN_003))
+def test_changed_in_003_differs_from_2_4_2(text):
+    assert parse_query(text).kind != _kind_2_4_2(text)
 
 
 # --- find() ejecuta lo que dice el parser (SC-004) -------------------------------------------

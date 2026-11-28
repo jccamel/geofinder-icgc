@@ -111,14 +111,15 @@ def parse_query(text: str, default_epsg: int = 25831) -> ParsedQuery:
             details={"received_type": type(text).__name__, "value": str(text)[:100]},
         )
 
-    west, north, east, south, epsg = _parse_rectangle(text)
+    numeric = _decimal_commas(text)
+    west, north, east, south, epsg = _parse_rectangle(numeric)
     if west is not None and north is not None and east is not None and south is not None:
         return RectangleQuery(
             west=west, north=north, east=east, south=south,
             epsg=epsg or default_epsg, epsg_explicit=bool(epsg),
         )
 
-    x, y, epsg = _parse_point(text)
+    x, y, epsg = _parse_point(numeric)
     if x is not None and y is not None:
         return CoordinateQuery(x=x, y=y, epsg=epsg or default_epsg, epsg_explicit=bool(epsg))
 
@@ -133,6 +134,24 @@ def parse_query(text: str, default_epsg: int = 25831) -> ParsedQuery:
         )
 
     return PlacenameQuery(text=text)
+
+
+_EPSG = re.compile(r"EPSG:\d+", re.IGNORECASE)
+_SPACE_BETWEEN_NUMBERS = re.compile(r"\d\s+[+-]?\d")
+_COMMA_BETWEEN_DIGITS = re.compile(r"(?<=\d),(?=\d)")
+
+
+def _decimal_commas(text: str) -> str:
+    """Convierte en punto la coma decimal cuando los números van separados por espacios.
+
+    ``"430000,5 4580000,5"`` → ``"430000.5 4580000.5"``. Sin espacios entre números
+    (``"430000,4580000"``, ``"1,2,3,4"``) la coma separa números y el texto no cambia. El
+    ``EPSG:nnnn`` no cuenta para decidirlo. Solo se aplica antes de los detectores de
+    rectángulo y punto.
+    """
+    if _SPACE_BETWEEN_NUMBERS.search(_EPSG.sub("", text)):
+        return _COMMA_BETWEEN_DIGITS.sub(".", text)
+    return text
 
 
 # =============================================================================
