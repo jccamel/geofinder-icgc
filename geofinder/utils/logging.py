@@ -1,7 +1,7 @@
 import contextvars
 import json
 import logging
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from typing import Any
 
 # Context variable para correlation_id (permite trazar peticiones en entornos async)
@@ -120,7 +120,7 @@ class StructuredJSONFormatter(logging.Formatter):
         """
         # Datos estándar del log
         log_data: dict[str, Any] = {
-            "timestamp": datetime.fromtimestamp(record.created, tz=UTC).isoformat(),
+            "timestamp": datetime.fromtimestamp(record.created, tz=timezone.utc).isoformat(),
             "level": record.levelname,
             "logger": record.name,
             "message": record.getMessage(),

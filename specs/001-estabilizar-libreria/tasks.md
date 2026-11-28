@@ -100,16 +100,16 @@ fallos ocultos que las historias corrigen.
 
 ### Tests for User Story 4 ⚠️ (deben fallar antes de T024)
 
-- [ ] T020 [P] [US4] Crear `tests/unit/test_pelias_client.py`: `test_timeout_kwarg_overrides_default` (`PeliasClient("https://x.example", timeout=0.05).timeout == 0.05` y sin `timeout` → `default_timeout`); `test_missing_features_raises_service_error` (respuesta 200 `{"type": "FeatureCollection"}` → `ServiceError` con «features»); `test_default_endpoints` (`search_call == "/geocodificador/cerca"`, `reverse_call == "/geocodificador/invers"`, `autocomplete_call == "/geocodificador/autocompletar"`; `GeoFinder()._icgc_url == "https://eines.icgc.cat"`)
-- [ ] T021 [P] [US4] En `tests/functional/test_integration_install.py:99`, sustituir `assert geofinder.__version__ == "2.4.0"` por `assert geofinder.__version__ == importlib.metadata.version("geofinder-icgc")` (A4, FR-008)
-- [ ] T022 [P] [US4] Crear `tests/unit/test_logging_py310.py`: `test_logging_module_imports` (`import geofinder.utils.logging`) y que el formateador JSON emita un timestamp con zona UTC (`+00:00` o `Z`); verificarlo con `uv run --python 3.10 --isolated --extra dev pytest tests/unit/test_logging_py310.py` (falla hoy con `ImportError`)
+- [X] T020 [P] [US4] Crear `tests/unit/test_pelias_client.py`: `test_timeout_kwarg_overrides_default` (`PeliasClient("https://x.example", timeout=0.05).timeout == 0.05` y sin `timeout` → `default_timeout`); `test_missing_features_raises_service_error` (respuesta 200 `{"type": "FeatureCollection"}` → `ServiceError` con «features»); `test_default_endpoints` (`search_call == "/geocodificador/cerca"`, `reverse_call == "/geocodificador/invers"`, `autocomplete_call == "/geocodificador/autocompletar"`; `GeoFinder()._icgc_url == "https://eines.icgc.cat"`)
+- [X] T021 [P] [US4] En `tests/functional/test_integration_install.py:99`, sustituir `assert geofinder.__version__ == "2.4.0"` por `assert geofinder.__version__ == importlib.metadata.version("geofinder-icgc")` (A4, FR-008)
+- [X] T022 [P] [US4] Crear `tests/unit/test_logging_py310.py`: `test_logging_module_imports` (`import geofinder.utils.logging`) y que el formateador JSON emita un timestamp con zona UTC (`+00:00` o `Z`); verificarlo con `uv run --python 3.10 --isolated --extra dev pytest tests/unit/test_logging_py310.py` (falla hoy con `ImportError`)
 
 ### Implementation for User Story 4
 
-- [ ] T023 [US4] Ejecutar `git show 1877113^:geofinder/pelias.py` y guardar su salida en `geofinder/pelias.py`
-- [ ] T024 [US4] En `geofinder/pelias.py`, aplicar solo los cambios funcionales de `1877113`: defaults `default_search_call="/geocodificador/cerca"`, `default_reverse_call="/geocodificador/invers"`, `default_autocomplete_call="/geocodificador/autocompletar"`, y el ejemplo del docstring `PeliasClient("https://eines.icgc.cat")`; conservar `timeout: float | None = None` y la validación `"features" not in data → ServiceError("Respuesta malformada: falta la clave 'features'")`
-- [ ] T025 [P] [US4] En `geofinder/utils/logging.py:4`, sustituir `datetime.UTC` por `datetime.timezone.utc` (FR-007, R5)
-- [ ] T026 [US4] Ejecutar `uv run ruff check .`, `uv run mypy geofinder` y `uv run pytest` → 0 errores; después `for v in 3.10 3.11; do uv run --python $v --isolated --extra dev pytest -q --no-cov; done` → 0 fallos (SC-001)
+- [X] T023 [US4] Ejecutar `git show 1877113^:geofinder/pelias.py` y guardar su salida en `geofinder/pelias.py`
+- [X] T024 [US4] En `geofinder/pelias.py`, aplicar solo los cambios funcionales de `1877113`: defaults `default_search_call="/geocodificador/cerca"`, `default_reverse_call="/geocodificador/invers"`, `default_autocomplete_call="/geocodificador/autocompletar"`, y el ejemplo del docstring `PeliasClient("https://eines.icgc.cat")`; conservar `timeout: float | None = None` y la validación `"features" not in data → ServiceError("Respuesta malformada: falta la clave 'features'")`
+- [X] T025 [P] [US4] En `geofinder/utils/logging.py:4`, sustituir `datetime.UTC` por `datetime.timezone.utc` (FR-007, R5)
+- [X] T026 [US4] Ejecutar `uv run ruff check .`, `uv run mypy geofinder` y `uv run pytest` → 0 errores; después `for v in 3.10 3.11; do uv run --python $v --isolated --extra dev pytest -q --no-cov; done` → 0 fallos (SC-001)
 
 **Checkpoint**: base en verde en todas las versiones soportadas.
 
