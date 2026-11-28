@@ -18,7 +18,7 @@ distintos.
 
 ## Phase 1: Setup
 
-- [ ] T001 Ejecutar la línea base (`uv run --no-sync ruff check .`, `uv run --no-sync mypy geofinder`, `uv run --no-sync pytest`) y anotar el resultado (esperado 431 passed, 17 skipped) en «Notas de ejecución» de specs/004-quitar-mcp/tasks.md
+- [X] T001 Ejecutar la línea base (`uv run --no-sync ruff check .`, `uv run --no-sync mypy geofinder`, `uv run --no-sync pytest`) y anotar el resultado (esperado 431 passed, 17 skipped) en «Notas de ejecución» de specs/004-quitar-mcp/tasks.md
 
 ---
 
@@ -36,14 +36,14 @@ Sin tareas: no hay infraestructura compartida que preparar.
 
 ### Tests US1 (escribir primero, deben fallar)
 
-- [ ] T002 [US1] Crear tests/unit/test_packaging.py (research R3), con `importlib.metadata.distribution("geofinder-icgc")` y sin red: (a) `Provides-Extra` no contiene `mcp` y es exactamente `{"gdal", "pyproj", "all", "dev", "docs"}` (data-model.md); (b) ninguna `Requires-Dist` contiene `fastmcp` ni `fastapi` (sin distinguir mayúsculas); (c) `distribution.entry_points` está vacío; (d) `Keywords` (una sola cadena; separar por comas y quitar espacios) no contiene `mcp` ni `fastapi`; (e) ningún `Classifier` es `Framework :: FastAPI`; (f) `importlib.util.find_spec("geofinder.mcp_server") is None`. FR-004 (API exportada sin cambios) ya lo cubre `test_all_exports_unchanged` de tests/unit/test_public_api.py, que no se toca. Ejecutarlo y comprobar que (a)–(f) fallan
+- [X] T002 [US1] Crear tests/unit/test_packaging.py (research R3), con `importlib.metadata.distribution("geofinder-icgc")` y sin red: (a) `Provides-Extra` no contiene `mcp` y es exactamente `{"gdal", "pyproj", "all", "dev", "docs"}` (data-model.md); (b) ninguna `Requires-Dist` contiene `fastmcp` ni `fastapi` (sin distinguir mayúsculas); (c) `distribution.entry_points` está vacío; (d) `Keywords` (una sola cadena; separar por comas y quitar espacios) no contiene `mcp` ni `fastapi`; (e) ningún `Classifier` es `Framework :: FastAPI`; (f) `importlib.util.find_spec("geofinder.mcp_server") is None`. FR-004 (API exportada sin cambios) ya lo cubre `test_all_exports_unchanged` de tests/unit/test_public_api.py, que no se toca. Ejecutarlo y comprobar que (a)–(f) fallan
 
 ### Implementación US1
 
-- [ ] T003 [US1] En pyproject.toml: borrar el extra `mcp` (y su comentario «Servidor MCP»), la línea `"fastmcp>=2.13.0",  # Para desarrollo del servidor MCP` de `dev`, la sección `[project.scripts]` completa, `"fastapi"` y `"mcp"` de `keywords` y `"Framework :: FastAPI"` de `classifiers`
-- [ ] T004 [US1] Eliminar geofinder/mcp_server.py y tests/mcp_server/ completo (`__init__.py`, `test_mcp_tools.py`, `test_mcp_standalone.py`)
-- [ ] T005 [US1] Ejecutar `uv lock` y comprobar que `grep -c fastmcp uv.lock` da 0 y que no queda `name = "mcp"` (dependencia de `fastmcp`); después `uv sync --extra dev` y comprobar que `uv run --no-sync python -c "import fastmcp"` falla con `ModuleNotFoundError`
-- [ ] T006 [US1] Ejecutar tests/unit/test_packaging.py (todo en verde) y la suite completa; anotar en «Notas de ejecución» cuántos tests se han eliminado con tests/mcp_server/
+- [X] T003 [US1] En pyproject.toml: borrar el extra `mcp` (y su comentario «Servidor MCP»), la línea `"fastmcp>=2.13.0",  # Para desarrollo del servidor MCP` de `dev`, la sección `[project.scripts]` completa, `"fastapi"` y `"mcp"` de `keywords` y `"Framework :: FastAPI"` de `classifiers`
+- [X] T004 [US1] Eliminar geofinder/mcp_server.py y tests/mcp_server/ completo (`__init__.py`, `test_mcp_tools.py`, `test_mcp_standalone.py`)
+- [X] T005 [US1] Ejecutar `uv lock` y comprobar que `grep -c fastmcp uv.lock` da 0 y que no queda `name = "mcp"` (dependencia de `fastmcp`); después `uv sync --extra dev` y comprobar que `uv run --no-sync python -c "import fastmcp"` falla con `ModuleNotFoundError`
+- [X] T006 [US1] Ejecutar tests/unit/test_packaging.py (todo en verde) y la suite completa; anotar en «Notas de ejecución» cuántos tests se han eliminado con tests/mcp_server/
 
 **Checkpoint**: el paquete ya no trae servidor; la API pública no cambia.
 
@@ -112,4 +112,8 @@ Sin tareas: no hay infraestructura compartida que preparar.
 
 ## Notas de ejecución
 
-(se rellena durante /speckit-implement)
+- T001: línea base 431 passed, 17 skipped; ruff y mypy limpios.
+- T005: `uv.lock` sin `fastmcp` ni `mcp` (y su árbol de dependencias); `import fastmcp` →
+  `ModuleNotFoundError`.
+- T006: se eliminan los 52 tests de tests/mcp_server/; suite 384 passed (431 − 52 + 5 nuevos),
+  17 skipped.
