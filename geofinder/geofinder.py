@@ -16,10 +16,11 @@ from typing import Any, TypeVar, cast
 
 import httpx
 
-from .exceptions import CoordinateError, ParsingError, ServiceError
+from .exceptions import ConfigurationError, CoordinateError, ParsingError, ServiceError
 from .models import GeoResponse, GeoResult
 from .pelias import PeliasClient
 from .transformations import transform_point
+from .transport import HTTPTransport
 from .utils.cache import AsyncLRUCache
 
 T = TypeVar("T")
@@ -70,6 +71,8 @@ class GeoFinder:
         retry_on_5xx: bool = True,
         default_size: int = 10,
         http_client: httpx.AsyncClient | None = None,
+        *,
+        transport: HTTPTransport | None = None,
     ) -> None:
         """Inicializa el geocodificador.
 
@@ -88,12 +91,24 @@ class GeoFinder:
             http_client: Cliente httpx.AsyncClient externo opcional. Si se proporciona,
                         permite compartir el pool de conexiones entre múltiples instancias.
                         GeoFinder NO cerrará este cliente; el usuario es responsable.
+            transport: Transporte HTTP propio (``HTTPTransport``), p. ej. un adaptador sobre
+                        el cliente de red del consumidor. Todas las peticiones salen por él y
+                        GeoFinder no lo cierra. Incompatible con ``http_client``.
+
+        Raises:
+            ConfigurationError: si se pasan ``http_client`` y ``transport`` a la vez.
         """
+        if http_client is not None and transport is not None:
+            raise ConfigurationError(
+                "Usa 'http_client' o 'transport', no ambos: 'http_client' es un atajo para "
+                "HttpxTransport(http_client)"
+            )
         self.timeout = timeout
         self.verify_ssl = verify_ssl
         self._icgc_url = icgc_url
         self._icgc_client: PeliasClient | None = None
         self._external_http_client = http_client  # Almacenar cliente externo
+        self._transport = transport
 
         # Configuración de reintentos
         self._max_retries = max_retries
@@ -130,6 +145,7 @@ class GeoFinder:
                         retry_on_5xx=self._retry_on_5xx,
                         verify_ssl=self.verify_ssl,
                         http_client=self._external_http_client,  # Pasar cliente externo
+                        transport=self._transport,
                     )
         assert self._icgc_client is not None
         return self._icgc_client

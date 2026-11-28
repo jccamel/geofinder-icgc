@@ -47,6 +47,7 @@ from .exceptions import (
 from .geofinder import GeoFinder
 from .models import GeoResponse, GeoResult
 from .pelias import PeliasClient, PeliasConnectionError, PeliasError, PeliasTimeoutError
+from .transport import HTTPTransport, HttpxTransport, TransportResponse
 
 __version__ = "2.4.2"
 __author__ = "ICGC / Adapted for standalone use by Goalnefesh"
@@ -55,6 +56,10 @@ __all__ = [
     "PeliasClient",
     "GeoResult",
     "GeoResponse",
+    # Transporte HTTP inyectable
+    "HTTPTransport",
+    "HttpxTransport",
+    "TransportResponse",
     # New exception hierarchy
     "GeoFinderError",
     "ConfigurationError",

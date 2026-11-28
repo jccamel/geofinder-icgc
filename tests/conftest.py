@@ -1,5 +1,6 @@
 import asyncio
 import socket
+from urllib.parse import parse_qsl, urlsplit
 
 import httpx
 import pytest
@@ -64,17 +65,19 @@ class MockResponseGenerator:
         """Async mock for httpx.AsyncClient.get."""
         self.call_count += 1
         url_str = str(url)
-        params = kwargs.get("params", {})
+        self.urls_called.append(url_str)
+        # Los parámetros viajan en la query de la URL (transporte, feature 002); se aceptan
+        # también en ``params=`` por si algún test llama directamente al cliente httpx
+        parts = urlsplit(url_str)
+        base = f"{parts.scheme}://{parts.netloc}{parts.path}"
+        values = [v for _, v in parse_qsl(parts.query)]
+        values += [str(v) for v in kwargs.get("params", {}).values()]
 
         # 1. Check pattern matches
         for pattern, resp_config in self.pattern_responses.items():
             # Check if pattern is in URL path OR in any param value
-            if pattern in url_str:
-                 return self._make_response(url_str, resp_config)
-
-            for p_val in params.values():
-                if pattern in str(p_val):
-                    return self._make_response(url_str, resp_config)
+            if pattern in base or any(pattern in v for v in values):
+                return self._make_response(url_str, resp_config)
 
         # 2. Sequential fallback
         if self.responses:

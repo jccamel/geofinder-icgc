@@ -1,7 +1,12 @@
 """La API pública no cambia de forma incompatible respecto a la 2.4.2 (FR-013, SC-005).
 
 Referencia: tests/fixtures/public_api_2.4.2.json, extraída de la 2.4.2 (commit 2cf1800).
-Única diferencia permitida: ``timeout`` vuelve a ``PeliasClient.__init__`` (como en 2.4.0).
+
+Solo se permiten adiciones, y cada una se lista aquí para que un export o parámetro accidental
+también falle:
+
+- ``timeout`` vuelve a ``PeliasClient.__init__`` (como en 2.4.0).
+- Feature 002: transporte inyectable (``transport``) y sus tipos.
 """
 
 import inspect
@@ -15,7 +20,14 @@ import geofinder
 REFERENCE = json.loads(
     (Path(__file__).parents[1] / "fixtures" / "public_api_2.4.2.json").read_text(encoding="utf-8")
 )
-ALLOWED_ADDITIONS = {"PeliasClient.__init__": [["timeout", "None", "KEYWORD_ONLY"]]}
+ADDED_EXPORTS = {"HTTPTransport", "HttpxTransport", "TransportResponse"}
+ALLOWED_ADDITIONS = {
+    "PeliasClient.__init__": [
+        ["timeout", "None", "KEYWORD_ONLY"],
+        ["transport", "None", "KEYWORD_ONLY"],
+    ],
+    "GeoFinder.__init__": [["transport", "None", "KEYWORD_ONLY"]],
+}
 
 
 def _signature(qualname: str) -> list[list]:
@@ -28,7 +40,11 @@ def _signature(qualname: str) -> list[list]:
 
 
 def test_all_exports_unchanged():
-    assert sorted(geofinder.__all__) == REFERENCE["__all__"]
+    """Nada exportado en 2.4.2 desaparece; lo nuevo es exactamente ``ADDED_EXPORTS``."""
+    current = set(geofinder.__all__)
+    assert set(REFERENCE["__all__"]) <= current, "exports eliminados"
+    assert current - set(REFERENCE["__all__"]) == ADDED_EXPORTS
+    assert all(hasattr(geofinder, name) for name in current)
 
 
 @pytest.mark.parametrize("qualname", sorted(REFERENCE["sigs"]))

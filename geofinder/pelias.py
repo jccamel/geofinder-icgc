@@ -3,6 +3,7 @@ Cliente para servidores Pelias (API de geocodificación)
 """
 
 import asyncio
+import json
 import logging
 import random
 from typing import Any
@@ -16,6 +17,7 @@ from .exceptions import (
     ServiceHTTPError,
     ServiceTimeoutError,
 )
+from .transport import HTTPTransport, HttpxTransport, TransportResponse
 
 # Aliases para compatibilidad hacia atrás (deprecated)
 PeliasError = ServiceError
@@ -26,19 +28,22 @@ PeliasTimeoutError = ServiceTimeoutError
 class PeliasClient:
     """Cliente genérico para servidores Pelias de geocodificación.
 
-    Utiliza httpx para peticiones asíncronas con reintentos exponenciales.
+    Las peticiones salen por un transporte (``HTTPTransport``); por defecto, ``HttpxTransport``
+    sobre un ``httpx.AsyncClient`` propio. El cliente construye la URL, interpreta el código de
+    estado, parsea el JSON, valida ``features`` y reintenta con backoff exponencial.
 
     Attributes:
         url: URL base del servidor Pelias
         timeout: Timeout en segundos para las peticiones
-        client: Cliente httpx.AsyncClient (owned o injected)
+        client: Cliente httpx.AsyncClient en uso (propio o ``http_client``); ``None`` si se
+            inyectó un ``transport``
         max_retries: Número máximo de reintentos en errores 5xx o conexión
         retry_base_delay: Delay inicial en segundos para backoff exponencial
         retry_max_delay: Delay máximo en segundos para reintentos
 
     Note:
-        Si se proporciona un `http_client` externo, PeliasClient NO lo cerrará
-        al llamar a `close()`. El usuario es responsable de cerrar el cliente.
+        Si se proporciona un `http_client` externo o un `transport`, PeliasClient NO lo
+        cerrará al llamar a `close()`. El usuario es responsable de cerrarlo.
 
     Example:
         async with PeliasClient("https://eines.icgc.cat") as client:
@@ -59,6 +64,8 @@ class PeliasClient:
         verify_ssl: bool = True,
         http_client: httpx.AsyncClient | None = None,
         timeout: float | None = None, # Add timeout for compatibility
+        *,
+        transport: HTTPTransport | None = None,
     ) -> None:
         """Configura la conexión al servidor.
 
@@ -75,7 +82,18 @@ class PeliasClient:
             verify_ssl: Verificar certificados SSL (default: True).
             http_client: Cliente httpx.AsyncClient externo opcional. Si se proporciona,
                         PeliasClient NO lo cerrará al llamar a close().
+            timeout: Alias de ``default_timeout`` (tiene prioridad si se da).
+            transport: Transporte propio (``HTTPTransport``). Todas las peticiones salen por
+                él y PeliasClient no lo cierra. Incompatible con ``http_client``.
+
+        Raises:
+            ConfigurationError: URL inválida, o ``http_client`` y ``transport`` a la vez.
         """
+        if http_client is not None and transport is not None:
+            raise ConfigurationError(
+                "Usa 'http_client' o 'transport', no ambos: 'http_client' es un atajo para "
+                "HttpxTransport(http_client)"
+            )
         if not url:
             raise ConfigurationError("La URL del servidor Pelias no puede estar vacía")
 
@@ -109,10 +127,17 @@ class PeliasClient:
             self.log.warning("SSL verification is disabled for PeliasClient.")
 
         # Determinar ownership del cliente
-        self._owns_client = http_client is None
+        self._owns_client = http_client is None and transport is None
+        self.client: httpx.AsyncClient | None
 
-        # Configurar cliente httpx
-        if http_client is not None:
+        # Configurar transporte y cliente httpx
+        if transport is not None:
+            self.client = None
+            if not verify_ssl:
+                self.log.warning(
+                    "verify_ssl=False ignorado: usando el transporte proporcionado"
+                )
+        elif http_client is not None:
             # Usar cliente externo proporcionado
             self.client = http_client
             # Advertir si hay conflicto de configuración
@@ -128,6 +153,9 @@ class PeliasClient:
                 follow_redirects=True
             )
 
+        self._transport: HTTPTransport = (
+            transport if transport is not None else HttpxTransport(self.client)  # type: ignore[arg-type]
+        )
         self._closed = False
 
     async def geocode(self, query_string: str, **extra_params_dict: Any) -> dict[str, Any]:
@@ -202,126 +230,115 @@ class PeliasClient:
             PeliasConnectionError: Si hay error de conexión tras reintentos
             PeliasError: Si hay otro error en la petición
         """
-        # Filtrar parámetros None
+        # Filtrar parámetros None y construir la URL completa (misma codificación que httpx)
         params = {k: v for k, v in params_dict.items() if v is not None}
-
-        # Construir URL completa
-        url = self.url + call_name.lstrip("/")
+        url = str(httpx.URL(self.url + call_name.lstrip("/"), params=params))
         self.last_request = url
 
-        last_exception: Exception | None = None
-
-        for attempt in range(self.max_retries + 1):
+        attempts = self.max_retries + 1
+        for attempt in range(attempts):
+            cause: ServiceHTTPError | None = None
             try:
-                response = await self.client.get(
-                    url,
-                    params=params,
-                    timeout=self.timeout
-                )
+                response = await self._transport.get(url, timeout=self.timeout)
 
-                # Guardar URL completa con parámetros para debug
-                self.last_request = str(response.url)
-
-                # Verificar status code
-                response.raise_for_status()
-
-                # Parsear JSON
-                data: dict[str, Any] = response.json()
-
-                # Validar que tiene la estructura mínima esperada (features)
-                # Esto evita KeyErrors en el llamador y nos permite lanzar ServiceError
-                if not isinstance(data, dict) or "features" not in data:
-                    raise ServiceError(
-                        "Respuesta malformada: falta la clave 'features'",
-                        url=str(response.url),
-                        details={"response": data}
-                    )
-
-                return data
-
-            except (httpx.ConnectError, httpx.NetworkError, httpx.TimeoutException) as e:
+            except (ServiceTimeoutError, ServiceConnectionError) as e:
                 # Errores de red y timeout siempre se reintentan
-                last_exception = e
-                error_type = type(e).__name__
+                error_type = str(e.details.get("error_type", type(e).__name__))
                 if attempt < self.max_retries:
                     delay = self._calculate_backoff_delay(attempt)
                     self.log.warning(
                         "[RETRY] %s en %s (intento %d/%d). Reintentando en %.2fs...",
-                        error_type, url, attempt + 1, self.max_retries + 1, delay
+                        error_type, url, attempt + 1, attempts, delay
                     )
                     await asyncio.sleep(delay)
                     continue
 
-                if isinstance(e, httpx.TimeoutException):
+                if isinstance(e, ServiceTimeoutError):
                     raise ServiceTimeoutError(
-                        f"Timeout después de {self.timeout}s ({self.max_retries + 1} intentos)",
+                        f"Timeout después de {self.timeout}s ({attempts} intentos)",
                         url=url,
-                        details={"timeout": self.timeout, "attempts": self.max_retries + 1}
+                        details={"timeout": self.timeout, "attempts": attempts}
                     ) from e
                 raise ServiceConnectionError(
-                    f"Error de conexión ({error_type}) tras {self.max_retries + 1} intentos",
+                    f"Error de conexión ({error_type}) tras {attempts} intentos",
                     url=url,
-                    details={"error_type": error_type, "attempts": self.max_retries + 1}
+                    details={"error_type": error_type, "attempts": attempts}
                 ) from e
 
-            except httpx.HTTPStatusError as e:
-                # Errores HTTP (4xx, 5xx)
-                last_exception = e
-                status_code = e.response.status_code
+            except ServiceHTTPError as e:
+                # El transporte no pudo devolver la respuesta, pero sí su código
+                cause = e
+                status_code, response_text = e.status_code or 0, e.response_text
 
-                # Errores 5xx: reintenta si está habilitado
-                if status_code >= 500 and self.retry_on_5xx:
-                    if attempt < self.max_retries:
-                        delay = self._calculate_backoff_delay(attempt)
-                        self.log.error(
-                            "[RETRY] Servidor Pelias Error %d en %s (intento %d/%d). Reintentando en %.2fs...",
-                            status_code, url, attempt + 1, self.max_retries + 1, delay
-                        )
-                        await asyncio.sleep(delay)
-                        continue
-                    raise ServiceHTTPError(
-                        f"Error HTTP {status_code} tras {self.max_retries + 1} intentos",
-                        url=url,
-                        details={"attempts": self.max_retries + 1},
-                        status_code=status_code,
-                        response_text=e.response.text,
-                    ) from e
+            except ServiceError:
+                # Error definitivo señalado por el transporte
+                raise
 
-                # Errores 4xx o 5xx sin reintentos: NO reintenta
-                self.log.error("Error HTTP %d en %s: %s", status_code, url, e.response.text)
-                raise ServiceHTTPError(
-                    f"Error HTTP {status_code}",
-                    url=url,
-                    details=None,
-                    status_code=status_code,
-                    response_text=e.response.text
-                ) from e
-
-            except httpx.RequestError as e:
-                # Otros errores de httpx que no son de red/timeout específicos
+            except Exception as e:
+                # Cualquier otra excepción del transporte: fallo definitivo, sin reintentos
                 raise ServiceError(
                     f"Error en la petición: {e}",
                     url=url,
                     details={"error_type": type(e).__name__}
                 ) from e
 
-            except ValueError as e:
-                # Error parseando JSON
-                raise ServiceError(
-                    f"Error parseando JSON de la respuesta: {e}",
+            else:
+                if 200 <= response.status_code < 300:
+                    self.last_request = response.url
+                    return self._parse_body(response)
+                status_code, response_text = response.status_code, response.text
+
+            # Errores HTTP (4xx, 5xx). Errores 5xx: reintenta si está habilitado
+            if status_code >= 500 and self.retry_on_5xx:
+                if attempt < self.max_retries:
+                    delay = self._calculate_backoff_delay(attempt)
+                    self.log.error(
+                        "[RETRY] Servidor Pelias Error %d en %s (intento %d/%d). Reintentando en %.2fs...",
+                        status_code, url, attempt + 1, attempts, delay
+                    )
+                    await asyncio.sleep(delay)
+                    continue
+                raise ServiceHTTPError(
+                    f"Error HTTP {status_code} tras {attempts} intentos",
                     url=url,
-                    details={"error": str(e)}
-                ) from e
+                    details={"attempts": attempts},
+                    status_code=status_code,
+                    response_text=response_text,
+                ) from cause
 
-        # Fallback
-        if last_exception:
-            raise ServiceError(
-                f"Error fatal tras {self.max_retries + 1} intentos",
+            # Errores 4xx o 5xx sin reintentos: NO reintenta
+            self.log.error("Error HTTP %d en %s: %s", status_code, url, response_text)
+            raise ServiceHTTPError(
+                f"Error HTTP {status_code}",
                 url=url,
-                details={"attempts": self.max_retries + 1}
-            ) from last_exception
+                details=None,
+                status_code=status_code,
+                response_text=response_text
+            ) from cause
 
-        raise ServiceError("Error inesperado en PeliasClient.call")
+        raise ServiceError("Error inesperado en PeliasClient.call")  # pragma: no cover
+
+    @staticmethod
+    def _parse_body(response: TransportResponse) -> dict[str, Any]:
+        """Parsea el cuerpo JSON y valida la clave ``features``."""
+        try:
+            data = json.loads(response.text)
+        except ValueError as e:
+            raise ServiceError(
+                f"Error parseando JSON de la respuesta: {e}",
+                url=response.url,
+                details={"error": str(e)}
+            ) from e
+
+        # Validar que tiene la estructura mínima esperada (features)
+        # Esto evita KeyErrors en el llamador y nos permite lanzar ServiceError
+        if not isinstance(data, dict) or "features" not in data:
+            raise ServiceError(
+                "Respuesta malformada: falta la clave 'features'",
+                url=response.url,
+                details={"response": data}
+            )
+        return data
 
     def _calculate_backoff_delay(self, attempt: int) -> float:
         """Calcula el delay de backoff exponencial con jitter.
@@ -353,7 +370,7 @@ class PeliasClient:
         Solo cierra el cliente si fue creado internamente (owned).
         Si el cliente fue proporcionado externamente, NO lo cierra.
         """
-        if self._owns_client and not self._closed:
+        if self._owns_client and not self._closed and self.client is not None:
             await self.client.aclose()
             self._closed = True
 
