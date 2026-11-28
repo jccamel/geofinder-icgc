@@ -42,14 +42,14 @@ tests por defecto sin red; `pelias.py` alineado con lo publicado en 2.4.0
 
 | Principio | Cumplimiento en esta feature | Estado |
 |---|---|---|
-| I. Solo librería | No se añade nada de servidor. El MCP sigue en el paquete (incumplimiento previo, registrado en `MEJORAS.md`; se elimina en otra feature). Se arregla su `ImportError` en 3.10 porque la suite debe estar verde. | ✅ (deuda conocida, no nueva) |
-| II. API estable y SemVer | Sin cambios incompatibles ([contracts/public-api.md](contracts/public-api.md)); `timeout=` vuelve como añadido compatible. `__version__` no cambia (release única 3.0.0). | ✅ |
-| III. Test primero | Cada bug (A2, A3, regresión de `PeliasClient`) con test que falla antes; los tests ocultos se activan y sus fallos se corrigen en el código. Suite por defecto sin red con bloqueo `autouse`. | ✅ |
-| IV. Calidad obligatoria | Es el objetivo: `ci.yml` en push/PR y `publish.yml` depende de él. | ✅ |
-| V. Transporte inyectable | Fuera de alcance; no se empeora (no se añade más acoplamiento a `httpx`). | ✅ (deuda conocida) |
-| VI. Python ≥3.10 | ruff `py310`, matriz de CI 3.10–3.12, `datetime.UTC` corregido. | ✅ |
-| VII. Dependencias mínimas | Sin dependencias de usuario nuevas; `pyproj` solo en extra `dev` (justificado en R7); sin `pytest-socket` ni `nest_asyncio`. | ✅ |
-| Restricción: errores en `GeoFinderError` | La validación de `features` lanza `ServiceError`. | ✅ |
+| I. Solo librería | No se añade nada de servidor. El MCP sigue en el paquete (incumplimiento previo, registrado en `MEJORAS.md`; se elimina en otra feature). Se arregla su `ImportError` en 3.10 porque la suite debe estar verde. | Cumple (deuda conocida, no nueva) |
+| II. API estable y SemVer | Sin cambios incompatibles ([contracts/public-api.md](contracts/public-api.md)); `timeout=` vuelve como añadido compatible. `__version__` no cambia (release única 3.0.0). | Cumple |
+| III. Test primero | Cada bug (A2, A3, regresión de `PeliasClient`) con test que falla antes; los tests ocultos se activan y sus fallos se corrigen en el código. Suite por defecto sin red con bloqueo `autouse`. | Cumple |
+| IV. Calidad obligatoria | Es el objetivo: `ci.yml` en push/PR y `publish.yml` depende de él. | Cumple |
+| V. Transporte inyectable | Fuera de alcance; no se empeora (no se añade más acoplamiento a `httpx`). | Cumple (deuda conocida) |
+| VI. Python ≥3.10 | ruff `py310`, matriz de CI 3.10–3.12, `datetime.UTC` corregido. | Cumple |
+| VII. Dependencias mínimas | Sin dependencias de usuario nuevas; `pyproj` solo en extra `dev` (justificado en R7); sin `pytest-socket` ni `nest_asyncio`. | Cumple |
+| Restricción: errores en `GeoFinderError` | La validación de `features` lanza `ServiceError`. | Cumple |
 
 **Resultado:** pasa. Re-evaluado tras la fase 1: sin cambios.
 

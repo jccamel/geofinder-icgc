@@ -41,13 +41,13 @@ de test nuevos
 
 | Principio | Estado | Cómo |
 |---|---|---|
-| I. Solo librería | ✅ | No toca el MCP salvo lo que hereda de `find`/`parse_query`. |
-| II. API estable / SemVer | ✅ | Cambios de resultados → 3.0.0 con sección «Migración» (contracts/behaviour-changes.md); firmas solo aditivas. |
-| III. Test primero | ✅ | Un test que falla por cada punto B; los tests previos que cambian lo hacen por un cambio de comportamiento intencionado, justificado en el commit (research R12). |
-| IV. Calidad obligatoria | ✅ | ruff, mypy, pytest en 3.10–3.12. |
-| V. Transporte inyectable | ✅ | Sin cambios; `close()` sigue sin cerrar transportes inyectados. |
-| VI. Python ≥3.10 | ✅ | Nada posterior a 3.10. |
-| VII. Dependencias mínimas | ✅ | Ninguna nueva. |
+| I. Solo librería | Cumple | No toca el MCP salvo lo que hereda de `find`/`parse_query`. |
+| II. API estable / SemVer | Cumple | Cambios de resultados → 3.0.0 con sección «Migración» (contracts/behaviour-changes.md); firmas solo aditivas. |
+| III. Test primero | Cumple | Un test que falla por cada punto B; los tests previos que cambian lo hacen por un cambio de comportamiento intencionado, justificado en el commit (research R12). |
+| IV. Calidad obligatoria | Cumple | ruff, mypy, pytest en 3.10–3.12. |
+| V. Transporte inyectable | Cumple | Sin cambios; `close()` sigue sin cerrar transportes inyectados. |
+| VI. Python ≥3.10 | Cumple | Nada posterior a 3.10. |
+| VII. Dependencias mínimas | Cumple | Ninguna nueva. |
 
 Re-check tras Phase 1: sin cambios.
 

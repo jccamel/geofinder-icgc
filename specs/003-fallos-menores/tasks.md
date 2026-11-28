@@ -32,7 +32,7 @@ que tocan ese fichero van en serie.
 
 ---
 
-## Phase 3: User Story 1 — El primer resultado de un topónimo es el lugar buscado (P1) 🎯 MVP
+## Phase 3: User Story 1 — El primer resultado de un topónimo es el lugar buscado (P1) MVP
 
 **Goal**: orden de topónimos de data-model.md: 0 = `layer == "topo1"` e `idTipus == 1`; 1 = resto de `topo1`; 2 = `topo2`; 3 = otras capas; estable.
 

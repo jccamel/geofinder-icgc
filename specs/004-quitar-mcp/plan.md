@@ -39,13 +39,13 @@ vídeo, `pyproject.toml`, `uv.lock` y 6 documentos
 
 | Principio | Estado | Cómo |
 |---|---|---|
-| I. Solo librería | ✅ | Es el objetivo de la feature: sin servidor ni `fastmcp`, tampoco como extra. |
-| II. API estable / SemVer | ✅ | Desaparecen el módulo, el comando y el extra → 3.0.0 con filas en «Migración». Sin aviso de obsolescencia: la eliminación la exige el principio I (excepción prevista en II). `__all__` no cambia. |
-| III. Test primero | ✅ | El test de metadatos (research R3) se escribe antes y falla mientras existan extra, comando o módulo. Los tests eliminados solo probaban el MCP (justificado en el commit). |
-| IV. Calidad obligatoria | ✅ | ruff, mypy y pytest en 3.10–3.12. |
-| V. Transporte inyectable | ✅ | Sin cambios; la documentación del adaptador `SafeHTTP` se mantiene. |
-| VI. Python ≥3.10 | ✅ | El test usa `importlib.metadata` (stdlib 3.8+), no `tomllib` (3.11+). |
-| VII. Dependencias mínimas | ✅ | Se quita una dependencia; ninguna nueva. |
+| I. Solo librería | Cumple | Es el objetivo de la feature: sin servidor ni `fastmcp`, tampoco como extra. |
+| II. API estable / SemVer | Cumple | Desaparecen el módulo, el comando y el extra → 3.0.0 con filas en «Migración». Sin aviso de obsolescencia: la eliminación la exige el principio I (excepción prevista en II). `__all__` no cambia. |
+| III. Test primero | Cumple | El test de metadatos (research R3) se escribe antes y falla mientras existan extra, comando o módulo. Los tests eliminados solo probaban el MCP (justificado en el commit). |
+| IV. Calidad obligatoria | Cumple | ruff, mypy y pytest en 3.10–3.12. |
+| V. Transporte inyectable | Cumple | Sin cambios; la documentación del adaptador `SafeHTTP` se mantiene. |
+| VI. Python ≥3.10 | Cumple | El test usa `importlib.metadata` (stdlib 3.8+), no `tomllib` (3.11+). |
+| VII. Dependencias mínimas | Cumple | Se quita una dependencia; ninguna nueva. |
 
 Re-check tras Phase 1: sin cambios.
 

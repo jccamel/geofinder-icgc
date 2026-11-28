@@ -28,7 +28,7 @@ Sin tareas: no hay infraestructura compartida que preparar.
 
 ---
 
-## Phase 3: User Story 1 — Instalar la librería sin nada de servidor (P1) 🎯 MVP
+## Phase 3: User Story 1 — Instalar la librería sin nada de servidor (P1) MVP
 
 **Goal**: el paquete no contiene el servidor, el comando ni dependencias de servidor (FR-001–FR-004).
 
@@ -74,10 +74,10 @@ Sin tareas: no hay infraestructura compartida que preparar.
 
 - [X] T010 [P] [US3] Eliminar README-MCP.md y assets/media/reverse.mp4; si assets/media/ queda vacío, eliminar también el directorio; comprobar con `git grep -n "reverse.mp4\|README-MCP"` que no queda ninguna referencia fuera de specs/ y CHANGELOG.md
 - [X] T011 [P] [US3] README.md: quitar el bloque de instalación «With MCP server support (AI integration)» / `pip install geofinder-icgc[mcp]`, el enlace a README-MCP.md de «Documentation» y el de modelcontextprotocol.io de «Resources»; añadir una frase en «Documentation» o junto a «Custom HTTP transport»: el servidor MCP se distribuye aparte (repositorio sobre `mcp-secure-core`) desde 3.0.0
-- [X] T012 [P] [US3] README-DEV.md: quitar `mcp_server/` del árbol de tests, la sección «🌐 MCP Server Development» completa (instalación `[mcp,...]`, ejecución, testing, «Estructura del Código MCP») y el enlace a la documentación de FastMCP; revisar que el índice o enlaces internos del documento no apunten a la sección borrada
+- [X] T012 [P] [US3] README-DEV.md: quitar `mcp_server/` del árbol de tests, la sección «MCP Server Development» completa (instalación `[mcp,...]`, ejecución, testing, «Estructura del Código MCP») y el enlace a la documentación de FastMCP; revisar que el índice o enlaces internos del documento no apunten a la sección borrada
 - [X] T013 [P] [US3] README-ARQ.md: quitar el MCP de la capa de presentación (texto y diagrama: queda solo la API pública), la sección «3. `mcp_server.py` - Servidor MCP (Async)», la tabla «Herramienta MCP → Método GeoFinder → …» (convertirla en «Método GeoFinder → Método PeliasClient → Endpoint ICGC» si aporta, o quitarla), los ejemplos de flujo que empiezan en «[Herramienta MCP]» (reescribirlos empezando en el método de GeoFinder), las referencias a líneas de mcp_server.py, la frase «Aunque hay 9 herramientas MCP…» y el enlace a geofinder/mcp_server.py; renumerar las secciones si hace falta
 - [X] T014 [P] [US3] COOKBOOK.md: quitar el bloque `# With MCP server for AI` / `pip install -e ".[mcp,pyproj]"` y el enlace a README-MCP.md; revisar con `grep -n -i mcp COOKBOOK.md` que no queda ninguna receta del servidor (si la hay, reescribirla con la API de la librería o quitarla)
-- [X] T015 [P] [US3] FORK.md: en los añadidos del fork, sustituir la línea de `geofinder/mcp_server.py` y «✅ MCP (Model Context Protocol) server for AI assistants» por una nota: el servidor MCP estuvo incluido hasta 2.4.2 y desde 3.0.0 vive en un repositorio aparte
+- [X] T015 [P] [US3] FORK.md: en los añadidos del fork, sustituir la línea de `geofinder/mcp_server.py` y «MCP (Model Context Protocol) server for AI assistants» por una nota: el servidor MCP estuvo incluido hasta 2.4.2 y desde 3.0.0 vive en un repositorio aparte
 
 ### Verificación US3
 

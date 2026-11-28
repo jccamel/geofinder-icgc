@@ -42,14 +42,14 @@ presupuesto con margen ≤ 0,5 s (SC-003)
 
 | Principio | Estado | Cómo |
 |---|---|---|
-| I. Solo librería | ✅ | El adaptador SafeHTTP real vive en el servidor MCP; aquí solo un doble en tests. El MCP del paquete solo se toca para quitar el uso de privados (FR-018); su retirada es otra feature. |
-| II. API estable / SemVer | ✅ | Solo adiciones (contracts/public-api.md); la guarda pasa a «solo añadir» (R11). Cambios observables menores listados para el CHANGELOG. Entra en la 3.0.0. |
-| III. Test primero | ✅ | Cada historia empieza con tests que fallan. Los ajustes a `pelias_mock` y a los mocks de `_parse_*` del MCP cambian andamiaje, no lo comprobado (R4, R10). |
-| IV. Calidad obligatoria | ✅ | ruff, mypy strict y pytest en 3.10–3.12 por CI. |
-| V. Transporte HTTP inyectable | ✅ | Objeto de la feature. |
-| VI. Python ≥3.10 | ✅ | `wait_for`, `match` y `typing.Protocol` disponibles en 3.10. |
-| VII. Dependencias mínimas | ✅ | Ninguna nueva; `mcp-secure-core` no entra. |
-| Errores en `GeoFinderError` | ✅ | Todo error de transporte acaba en `ServiceError` o subclases (R5). |
+| I. Solo librería | Cumple | El adaptador SafeHTTP real vive en el servidor MCP; aquí solo un doble en tests. El MCP del paquete solo se toca para quitar el uso de privados (FR-018); su retirada es otra feature. |
+| II. API estable / SemVer | Cumple | Solo adiciones (contracts/public-api.md); la guarda pasa a «solo añadir» (R11). Cambios observables menores listados para el CHANGELOG. Entra en la 3.0.0. |
+| III. Test primero | Cumple | Cada historia empieza con tests que fallan. Los ajustes a `pelias_mock` y a los mocks de `_parse_*` del MCP cambian andamiaje, no lo comprobado (R4, R10). |
+| IV. Calidad obligatoria | Cumple | ruff, mypy strict y pytest en 3.10–3.12 por CI. |
+| V. Transporte HTTP inyectable | Cumple | Objeto de la feature. |
+| VI. Python ≥3.10 | Cumple | `wait_for`, `match` y `typing.Protocol` disponibles en 3.10. |
+| VII. Dependencias mínimas | Cumple | Ninguna nueva; `mcp-secure-core` no entra. |
+| Errores en `GeoFinderError` | Cumple | Todo error de transporte acaba en `ServiceError` o subclases (R5). |
 
 Re-check tras Phase 1: sin cambios, sin violaciones.
 

@@ -5,19 +5,19 @@
 
 ---
 
-## 📋 Table of Contents
+## Table of Contents
 
-- [Overview](#-overview)
-- [Layered Architecture](#-layered-architecture)
-- [Main Components](#-main-components)
-- [Data Flow](#-data-flow)
-- [Call Mapping](#-mapeo-de-llamadas)
-- [ICGC Endpoints](#-icgc-endpoints)
-- [Full Flow Examples](#-full-flow-examples)
+- [Overview](#overview)
+- [Layered Architecture](#layered-architecture)
+- [Main Components](#componentes-principales)
+- [Data Flow](#flujo-de-datos)
+- [Call Mapping](#mapeo-de-llamadas)
+- [ICGC Endpoints](#endpoints-del-icgc)
+- [Full Flow Examples](#ejemplos-de-flujo-completo)
 
 ---
 
-## 🎯 Overview
+## Overview
 
 1. **Presentation Layer** - Public API (async + sync wrappers)
 2. **Business Logic Layer** - GeoFinder (async, parsing, detection, transformations)
@@ -33,14 +33,14 @@
 
 ---
 
-## 🏗️ Layered Architecture
+## Layered Architecture
 
 ```
 ┌───────────────────────────────────────────────────────────────────┐
 │                    PRESENTATION LAYER                             │
 │  ┌─────────────────────────────────────────────────────────────┐  │
 │  │              Public Python API (geofinder.py)               │  │
-│  │  🔄 ASYNC (native)              🔁 SYNC (wrappers)           │  │
+│  │  ASYNC (native)                 SYNC (wrappers)             │  │
 │  │  - await find()                 - find_sync()               │  │
 │  │  - await find_reverse()         - find_reverse_sync()       │  │
 │  │  - await autocomplete()         - autocomplete_sync()       │  │
@@ -52,7 +52,7 @@
 ┌───────────────────────────────────────────────────────────────────┐
 │                 CAPA DE LÓGICA DE NEGOCIO (ASYNC)                 │
 │  ┌─────────────────────────────────────────────────────────────┐  │
-│  │              GeoFinder (geofinder.py) 🔄 ASYNC              │  │
+│  │               GeoFinder (geofinder.py), ASYNC               │  │
 │  │                                                             │  │
 │  │  Lógica principal y orquestación                            │  │
 │  └──────────────────────────┬──────────────────────────────────┘  │
@@ -73,7 +73,7 @@
 ┌───────────────────────────────────────────────────────────────────┐
 │                 CAPA DE COMUNICACIÓN HTTP (ASYNC)                 │
 │  ┌─────────────────────────────────────────────────────────────┐  │
-│  │         PeliasClient (pelias.py) 🔄 httpx.AsyncClient       │  │
+│  │         PeliasClient (pelias.py), httpx.AsyncClient         │  │
 │  └──────────────────────────┬──────────────────────────────────┘  │
 └─────────────────────────────┼─────────────────────────────────────┘
                               ↓
@@ -91,7 +91,7 @@
 
 ---
 
-## 🔧 Componentes Principales
+## Componentes Principales
 
 ### 1. `pelias.py` - Cliente HTTP Async
 
@@ -137,10 +137,10 @@
 
 | Método | Descripción | Usa PeliasClient |
 |--------|-------------|------------------|
-| `async find(text, default_epsg, size)` | Búsqueda inteligente con detección automática | ✅ Sí |
-| `async find_reverse(x, y, epsg, layers, size)` | Geocodificación inversa | ✅ Sí |
-| `async autocomplete(text, size)` | Autocompletado | ✅ Sí |
-| `async find_response(text, epsg, size)`| Igual que find pero con metadatos | ✅ Sí |
+| `async find(text, default_epsg, size)` | Búsqueda inteligente con detección automática | Sí |
+| `async find_reverse(x, y, epsg, layers, size)` | Geocodificación inversa | Sí |
+| `async autocomplete(text, size)` | Autocompletado | Sí |
+| `async find_response(text, epsg, size)`| Igual que find pero con metadatos | Sí |
 
 #### Wrappers Sync (para scripts simples):
 
@@ -210,7 +210,7 @@ transform_point(x, y, from_epsg, to_epsg) -> (dest_x, dest_y)
 
 ---
 
-## 🔄 Flujo de Datos
+## Flujo de Datos
 
 ### Flujo Típico de una Búsqueda:
 
@@ -242,7 +242,7 @@ Usuario
 
 ---
 
-## 📊 Mapeo de Llamadas
+## Mapeo de Llamadas
 
 ### Tabla Completa de Flujo de Llamadas:
 
@@ -255,12 +255,12 @@ Usuario
 | `find_address()` | `geocode()` | `/geocodificador/cerca` | `text="Carrer..."`, `layers="address"` |
 | `find_road()` | `geocode()` | `/geocodificador/cerca` | `text="C-32 10"`, `layers="pk"` |
 | `search_nearby()` | `geocode()` + `reverse()` | `/geocodificador/cerca` + `/geocodificador/invers` | Combinado |
-| `parse_query()` | ❌ NO USA | - | Solo parsing con regex |
-| `transform_point()` (transformations.py) | ❌ NO USA | - | Solo transformación local |
+| `parse_query()` | No usa | - | Solo parsing con regex |
+| `transform_point()` (transformations.py) | No usa | - | Solo transformación local |
 
 ---
 
-## 🌐 Endpoints del ICGC
+## Endpoints del ICGC
 
 El servidor Pelias del ICGC expone **3 endpoints principales**:
 
@@ -331,7 +331,7 @@ client.autocomplete("Barcel", size=10)
 
 ---
 
-## 💡 Ejemplos de Flujo Completo
+## Ejemplos de Flujo Completo
 
 ### Ejemplo 1: Búsqueda de Dirección
 
@@ -452,22 +452,22 @@ GET https://eines.icgc.cat/geocodificador/cerca?text=C-32+10&layers=pk
 
 ---
 
-## 🔑 Puntos Clave
+## Puntos Clave
 
-### ✅ Separación de Responsabilidades
+### Separación de Responsabilidades
 
 - **`pelias.py`** → Solo HTTP, reintentos, errores
 - **`geofinder.py`** → Lógica de negocio, parsing, detección
 - **`transformations.py`** → Conversión de coordenadas
 
-### ✅ Solo 3 Endpoints Reales
+### Solo 3 Endpoints Reales
 
 Todos los métodos públicos usan solo:
 - `/geocodificador/cerca` (búsqueda general)
 - `/geocodificador/invers` (geocodificación inversa)
 - `/geocodificador/autocompletar` (sugerencias)
 
-### ✅ Inteligencia en la Capa de Negocio
+### Inteligencia en la Capa de Negocio
 
 `GeoFinder` añade:
 - Detección automática de tipos de búsqueda
@@ -476,7 +476,7 @@ Todos los métodos públicos usan solo:
 - Combinación de múltiples consultas
 - Normalización de respuestas
 
-### ✅ Robustez en la Capa de Comunicación
+### Robustez en la Capa de Comunicación
 
 `PeliasClient` proporciona:
 - Reintentos automáticos ante fallos temporales
@@ -487,7 +487,7 @@ Todos los métodos públicos usan solo:
 
 ---
 
-## 📚 Referencias
+## Referencias
 
 - **Código fuente:**
   - [`geofinder/pelias.py`](geofinder/pelias.py) - Cliente HTTP

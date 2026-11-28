@@ -33,7 +33,7 @@ es independiente de ambas.
 
 ---
 
-## Phase 3: User Story 1 — Usar la librería con mi propio cliente HTTP (P1) 🎯 MVP
+## Phase 3: User Story 1 — Usar la librería con mi propio cliente HTTP (P1) MVP
 
 **Goal**: todas las peticiones de `PeliasClient`/`GeoFinder` salen por un transporte inyectable; el
 transporte por defecto es `HttpxTransport` sobre el cliente httpx actual.

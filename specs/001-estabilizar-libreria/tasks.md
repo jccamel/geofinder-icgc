@@ -35,7 +35,7 @@ comprueba que **falla** antes de tocar el código.
 **Purpose**: que la suite por defecto ejecute todos los tests sin red y ninguno con red. Destapa los
 fallos ocultos que las historias corrigen.
 
-**⚠️ CRITICAL**: ninguna historia empieza hasta terminar esta fase
+**CRITICAL**: ninguna historia empieza hasta terminar esta fase
 
 - [X] T004 En `tests/conftest.py`, `pytest_collection_modifyitems`: sustituir `if "integration" in item.keywords` por `if item.get_closest_marker("integration")` (hoy el nombre del paquete `tests/integration` cuenta como keyword y salta sus 36 tests sin red)
 - [X] T005 En `tests/conftest.py`, añadir un fixture `autouse` que, salvo en tests con marca `integration`, parchee `socket.socket.connect` y `asyncio.base_events.BaseEventLoop.create_connection` para lanzar `RuntimeError("Acceso a red bloqueado en tests sin marca integration")` (R7, FR-014; sin dependencias nuevas)
@@ -47,13 +47,13 @@ fallos ocultos que las historias corrigen.
 
 ---
 
-## Phase 3: User Story 1 - Las búsquedas en lote devuelven lo que se pide (Priority: P1) 🎯 MVP
+## Phase 3: User Story 1 - Las búsquedas en lote devuelven lo que se pide (Priority: P1) MVP
 
 **Goal**: `find_batch` respeta `use_cache` y el tamaño por defecto; `find_reverse_batch` fijado con test.
 
 **Independent Test**: `uv run pytest tests/unit/test_batch_options.py` con servicio simulado.
 
-### Tests for User Story 1 ⚠️ (deben fallar antes de T012)
+### Tests for User Story 1 (deben fallar antes de T012)
 
 - [X] T009 [P] [US1] Crear `tests/unit/test_batch_options.py` con `test_find_batch_returns_same_results_as_find_response`: mock con 5 features para «Barcelona»; `(await gf.find_batch(["Barcelona"]))[0].count == (await gf.find_response("Barcelona", use_cache=False)).count == 5`
 - [X] T010 [P] [US1] En `tests/unit/test_batch_options.py`, `test_find_batch_use_cache_false_hits_service`: dos `find_batch(["X"], use_cache=False)` seguidos → `pelias_mock.call_count == 2`; y con `use_cache=True` → 1 llamada
@@ -74,7 +74,7 @@ fallos ocultos que las historias corrigen.
 
 **Independent Test**: `uv run pytest tests/unit/test_sync_api.py -W error::DeprecationWarning -W error::RuntimeWarning`
 
-### Tests for User Story 2 ⚠️ (deben fallar antes de T017)
+### Tests for User Story 2 (deben fallar antes de T017)
 
 - [X] T014 [P] [US2] Crear `tests/unit/test_sync_api.py` con `test_sync_inside_running_loop_raises_clear_error` (test `async`): `gf.find_sync("Barcelona")` lanza `RuntimeError` cuyo mensaje contiene `"await"`; marcar con `@pytest.mark.filterwarnings("error::RuntimeWarning")` para detectar «coroutine was never awaited»
 - [X] T015 [P] [US2] En `tests/unit/test_sync_api.py`, `test_sync_twice_without_loop` (test síncrono, con `pelias_mock`): dos `gf.find_sync("Barcelona")` seguidos devuelven resultados; `test_sync_after_network_failure`: primera llamada con el mock devolviendo `httpx.ConnectError` (y `max_retries=0`) → `ServiceError`, segunda llamada con respuesta correcta → devuelve resultados (caso límite de spec.md); y `test_sync_emits_no_deprecation_warning` con `@pytest.mark.filterwarnings("error::DeprecationWarning")`
@@ -98,7 +98,7 @@ fallos ocultos que las historias corrigen.
 
 **Independent Test**: los tres comandos en Python 3.10 y 3.12 (quickstart.md §1).
 
-### Tests for User Story 4 ⚠️ (deben fallar antes de T024)
+### Tests for User Story 4 (deben fallar antes de T024)
 
 - [X] T020 [P] [US4] Crear `tests/unit/test_pelias_client.py`: `test_timeout_kwarg_overrides_default` (`PeliasClient("https://x.example", timeout=0.05).timeout == 0.05` y sin `timeout` → `default_timeout`); `test_missing_features_raises_service_error` (respuesta 200 `{"type": "FeatureCollection"}` → `ServiceError` con «features»); `test_default_endpoints` (`search_call == "/geocodificador/cerca"`, `reverse_call == "/geocodificador/invers"`, `autocomplete_call == "/geocodificador/autocompletar"`; `GeoFinder()._icgc_url == "https://eines.icgc.cat"`)
 - [X] T021 [P] [US4] En `tests/functional/test_integration_install.py:99`, sustituir `assert geofinder.__version__ == "2.4.0"` por `assert geofinder.__version__ == importlib.metadata.version("geofinder-icgc")` (A4, FR-008)

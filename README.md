@@ -1,7 +1,7 @@
 # <img src="assets/pics/geofinder-logo 192x192.jpg" alt="GeoFinder Logo" width="50" height="50"> GeoFinder-ICGC
 
 > **Geocoder for Catalonia** using the ICGC service (Institut Cartogràfic i Geològic de Catalunya).
-> 🔄 Dual API: Native async + sync wrappers for simple scripts.
+> Dual API: Native async + sync wrappers for simple scripts.
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![License: GPL-2.0](https://img.shields.io/badge/License-GPL--2.0-yellow.svg)](LICENSE)
@@ -10,7 +10,7 @@
 
 **GeoFinder-ICGC** is an advanced geocoder for Catalonia designed to be robust, fast, and easy to use.
 
-## 🚀 Installation
+## Installation
 
 
 ```bash
@@ -25,7 +25,7 @@ Since 3.0.0 this package is the library only. The MCP server for AI assistants l
 separate repository built on `mcp-secure-core` and uses this library as a dependency; until it is
 released, pin `geofinder-icgc<3` if you need the server that was bundled up to 2.4.2.
 
-## 📖 Quick Start
+## Quick Start
 
 ### Synchronous Usage (Simple scripts)
 ```python
@@ -51,7 +51,7 @@ async def main():
 asyncio.run(main())
 ```
 
-## 🔍 Features Guide
+## Features Guide
 
 ### 1. General Search (`find` / `find_sync`)
 Automatically detects the search type based on input:
@@ -113,7 +113,7 @@ parse_query("Barcelona, Diagonal 100")   # AddressQuery(municipality='Barcelona'
 `kind` is one of `rectangle`, `coordinate`, `road`, `address` or `placename`; each kind is its own
 frozen model (`RectangleQuery`, `CoordinateQuery`, `RoadQuery`, `AddressQuery`, `PlacenameQuery`).
 
-## ⚙️ Configuration
+## Configuration
 
 The `GeoFinder` constructor allows customizing the library behavior:
 
@@ -173,7 +173,7 @@ that do not finish in time fail like any other query error and the rest keep the
 
 ---
 
-## 📚 Documentation
+## Documentation
 
 - [COOKBOOK.md](COOKBOOK.md) - Tutorials and practical examples
 - [README-DEV.md](README-DEV.md) - Development guide
@@ -181,7 +181,7 @@ that do not finish in time fail like any other query error and the rest keep the
 
 ---
 
-## 📚 Resources
+## Resources
 
 - [ICGC Documentation](https://www.icgc.cat/es/Herramientas-y-visores/Herramientas/Geocodificador-ICGC)
 - [GitHub Repository](https://github.com/jccamel/geofinder-icgc)
@@ -190,11 +190,11 @@ that do not finish in time fail like any other query error and the rest keep the
 ---
 
 
-## ⚖️ License
+## License
 
 Distributed under the **GPL-2.0-or-later** license. Based on the original ICGC work adapted for standalone use.
 
 ---
 © 2025 ICGC / Adapted by Goalnefesh
 
-Small changes are powerful 🤘 
+Small changes are powerful

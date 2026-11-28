@@ -1,6 +1,6 @@
 # Development Guide - GeoFinder
 
-## 🚀 Initial Setup with uv
+## Initial Setup with uv
 
 ### 1. Install the project in development mode
 
@@ -31,7 +31,7 @@ uv run ruff --version
 uv run mypy --version
 ```
 
-## 🛠️ Development Commands
+## Development Commands
 
 ### Testing
 
@@ -109,7 +109,7 @@ uv run mypy geofinder/
 uv run ruff check . && uv run mypy geofinder && uv run pytest
 ```
 
-## 📦 Dependency Management
+## Dependency Management
 
 ### Adding a dependency
 
@@ -135,7 +135,7 @@ uv lock --upgrade && uv sync
 uv pip list
 ```
 
-## 🧪 Test Structure
+## Test Structure
 
 ```
 tests/
@@ -149,7 +149,7 @@ tests/
     └── public_api_2.4.2.json  # Public API reference for tests/unit/test_public_api.py
 ```
 
-## 📝 Development Workflow
+## Development Workflow
 
 1. **Create a branch**
    ```bash
@@ -175,7 +175,7 @@ tests/
    git push origin feature/new-functionality
    ```
 
-## 🔧 IDE Configuration
+## IDE Configuration
 
 ### VS Code
 
@@ -208,7 +208,7 @@ Create `.vscode/settings.json`:
 2. Settings → Tools → Python Integrated Tools → Testing → pytest
 3. Settings → Editor → Code Style → Python → Line length: 100
 
-## 🔁 Async and Sync APIs
+## Async and Sync APIs
 
 ### Verificar Compatibilidad
 
@@ -247,7 +247,7 @@ gf = GeoFinder()
 results = gf.find_sync("Barcelona")  # Usa asyncio.run() internamente
 ```
 
-## 🔐 Manejo de SSL
+## Manejo de SSL
 
 La clase `PeliasClient` y por extensión `GeoFinder` permiten desactivar la verificación SSL mediante el parámetro `verify_ssl=False`.
 
@@ -256,7 +256,7 @@ Implementación técnica:
 - Si se desactiva, se usa `warnings.filterwarnings('ignore', category=InsecureRequestWarning)` para evitar ruido en los logs.
 - **Importante**: Debido a la naturaleza del módulo `warnings` de Python, esta supresión es **global** para el proceso actual.
 
-## 📚 Recursos
+## Recursos
 
 - [uv Documentation](https://github.com/astral-sh/uv)
 - [Ruff Documentation](https://docs.astral.sh/ruff/)

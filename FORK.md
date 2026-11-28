@@ -31,13 +31,13 @@
 ### Major Changes
 
 #### Removed Functionality
-- ❌ QGIS plugin infrastructure and UI
-- ❌ Cadastral reference search (Spanish land registry)
-- ❌ SOAP client for cadastral services
-- ❌ Map layer management and visualization
-- ❌ Download tools for cartographic products
-- ❌ Time series management
-- ❌ Photo library integration
+- QGIS plugin infrastructure and UI
+- Cadastral reference search (Spanish land registry)
+- SOAP client for cadastral services
+- Map layer management and visualization
+- Download tools for cartographic products
+- Time series management
+- Photo library integration
 
 #### MCP server
 
@@ -46,26 +46,26 @@ Since 3.0.0 the package is the library only; the MCP server lives in a separate 
 on `mcp-secure-core`.
 
 #### Added Functionality
-- ✅ Modern HTTP client with automatic retries
-- ✅ Comprehensive test suite (pytest)
-- ✅ Extensive documentation and examples
-- ✅ Environment-based configuration (.env support)
-- ✅ Standalone Python package (pip installable)
+- Modern HTTP client with automatic retries
+- Comprehensive test suite (pytest)
+- Extensive documentation and examples
+- Environment-based configuration (.env support)
+- Standalone Python package (pip installable)
 
 #### Modernizations
-- 🔄 HTTP client: `urllib` → async `httpx` (`httpx.AsyncClient`), behind an injectable transport
-- 🔄 Error handling: Generic exceptions → Specific exception classes
-- 🔄 Dependencies: Heavy QGIS stack → Minimal (stdlib + optional pyproj)
-- 🔄 Structure: QGIS plugin → Standard Python package
-- 🔄 Documentation: Plugin docs → Comprehensive API docs
+- HTTP client: `urllib` → async `httpx` (`httpx.AsyncClient`), behind an injectable transport
+- Error handling: Generic exceptions → Specific exception classes
+- Dependencies: Heavy QGIS stack → Minimal (stdlib + optional pyproj)
+- Structure: QGIS plugin → Standard Python package
+- Documentation: Plugin docs → Comprehensive API docs
 
 ## GPL-2.0 Compliance
 
-✅ **License Maintained**: GPL-2.0-or-later, as the original  
-✅ **Attribution**: ICGC credited as original author in all files  
-✅ **Source Available**: Public repository on GitHub  
-✅ **Changes Documented**: This file and commit history  
-✅ **Copyright Headers**: Added to all modified files
+- **License Maintained**: GPL-2.0-or-later, as the original  
+- **Attribution**: ICGC credited as original author in all files  
+- **Source Available**: Public repository on GitHub  
+- **Changes Documented**: This file and commit history  
+- **Copyright Headers**: Added to all modified files
 
 ## Maintainer
 

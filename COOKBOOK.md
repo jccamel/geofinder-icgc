@@ -1,24 +1,24 @@
-# 📚 GeoFinder Cookbook
+# GeoFinder Cookbook
 
 > **Practical guide with integration examples** for the Catalonia geocoder.
 
 ---
 
-## 📋 Table of Contents
+## Table of Contents
 
 | Section                                                     | Description                |
 | ----------------------------------------------------------- | -------------------------- |
-| [🚀 Basic Examples](#-basic-examples)                       | Getting started and common usage |
-| [🌐 Web Integration](#-web-integration)                     | FastAPI (Recommended)      |
-| [📊 Data Analysis](#-data-analysis)                         | Pandas, GeoPandas          |
-| [⚡ Batch Geocoding](#-batch-geocoding)                      | Bulk processing            |
-| [🛡️ Error Handling](#️-error-handling)                      | Robust patterns            |
-| [💾 Caching and Performance](#-caching-and-performance)     | Optimization               |
-| [🏢 Real-World Use Cases](#-real-world-use-cases)           | Practical applications     |
+| [Basic Examples](#basic-examples)                       | Getting started and common usage |
+| [Web Integration](#web-integration)                     | FastAPI (Recommended)      |
+| [Data Analysis](#data-analysis)                         | Pandas, GeoPandas          |
+| [Batch Geocoding](#batch-geocoding)                      | Bulk processing            |
+| [Error Handling](#error-handling)                      | Robust patterns            |
+| [Caching and Performance](#caching-and-performance)     | Optimization               |
+| [Real-World Use Cases](#real-world-use-cases)           | Practical applications     |
 
 ---
 
-## 🚀 Basic Examples
+## Basic Examples
 
 ### Installation
 
@@ -96,7 +96,7 @@ async with GeoFinder() as gf:
     results = await gf.find_reverse(2.1734, 41.3851, epsg=4326)
 
     for r in results:
-        print(f"📍 {r.nom}")
+        print(f"{r.nom}")
         print(f"   Municipality: {r.nomMunicipi}")
         print(f"   County: {r.nomComarca}")
         # Extra metadata now available
@@ -111,12 +111,12 @@ async with GeoFinder() as gf:
     suggestions = await gf.autocomplete("Barcel", size=5)
 
     for s in suggestions:
-        print(f"💡 {s.nom} - {s.nomTipus}")
+        print(f"{s.nom} - {s.nomTipus}")
 ```
 
 ---
 
-## 🌐 Web Integration
+## Web Integration
 
 ### FastAPI - Shared Connection Pool (Recommended)
 
@@ -124,8 +124,8 @@ async with GeoFinder() as gf:
 
 When you have a web application with multiple endpoints using GeoFinder, creating a new HTTP client for each request is inefficient:
 
-- ❌ **Without sharing**: Each request creates/closes connections → network overhead
-- ✅ **With shared pool**: Reuses connections → lower latency, better performance
+- **Without sharing**: Each request creates/closes connections → network overhead
+- **With shared pool**: Reuses connections → lower latency, better performance
 
 #### Complete Example with Shared Pool
 
@@ -164,7 +164,7 @@ async def lifespan(app: FastAPI):
     global shared_http_client
     
     # STARTUP: Create shared client
-    print("🚀 Starting connection pool...")
+    print("Starting connection pool...")
     shared_http_client = httpx.AsyncClient(
         timeout=10.0,
         limits=httpx.Limits(
@@ -173,14 +173,14 @@ async def lifespan(app: FastAPI):
         ),
         follow_redirects=True
     )
-    print(f"✅ Pool created: {shared_http_client.limits}")
+    print(f"Pool created: {shared_http_client.limits}")
     
     yield  # The application is running
     
     # SHUTDOWN: Close shared client
-    print("⏳ Closing connection pool...")
+    print("Closing connection pool...")
     await shared_http_client.aclose()
-    print("✅ Pool closed correctly")
+    print("Pool closed correctly")
 
 
 # ============================================================================
@@ -387,7 +387,7 @@ async def search(q: str = Query(...)):
 
 ---
 
-## 📊 Data Analysis
+## Data Analysis
 
 ### Pandas - Geocode DataFrame
 
@@ -528,7 +528,7 @@ print("Map saved to map_catalonia.html")
 
 ---
 
-## ⚡ Batch Geocoding
+## Batch Geocoding
 
 ### Using `find_batch` (Recommended)
 
@@ -554,9 +554,9 @@ async def main():
         for query, response in zip(addresses, results):
             if response.results:
                 top = response.results[0]
-                print(f"✅ {query} -> {top.nom} ({top.x}, {top.y})")
+                print(f"{query} -> {top.nom} ({top.x}, {top.y})")
             else:
-                print(f"❌ {query} not found")
+                print(f"{query} not found")
 
 if __name__ == "__main__":
     asyncio.run(main())
@@ -579,7 +579,7 @@ async with GeoFinder() as gf:
     
     for c, res_list in zip(coords, results):
         if res_list:
-            print(f"📍 {c} -> {res_list[0].nom}")
+            print(f"{c} -> {res_list[0].nom}")
 ```
 
 ### Synchronous Version (Simple Scripts)
@@ -605,7 +605,7 @@ for resp in results:
 
 ---
 
-## 🛡️ Error Handling
+## Error Handling
 
 ### Complete Error Handling Pattern
 
@@ -726,7 +726,7 @@ else:
 
 ---
 
-## 💾 Caching and Performance
+## Caching and Performance
 
 ### Built-in Native Cache
 
@@ -767,11 +767,11 @@ async def demo_cache():
 
 | Scenario | In-Memory Cache | Persistent Cache |
 |-----------|------------------|-------------------|
-| **Occasional scripts** | ✅ Perfect | ❌ Unnecessary |
-| **Interactive notebooks** | ✅ Sufficient | ❌ Overhead |
-| **24/7 server** | ⚠️ Lost on restart | ✅ Recommended |
-| **Repetitive CLI** | ⚠️ Each run = new cache | ✅ Useful |
-| **Very static data** | ✅ Works | ✅ Optimizes latency |
+| **Occasional scripts** | Perfect | Unnecessary |
+| **Interactive notebooks** | Sufficient | Overhead |
+| **24/7 server** | Lost on restart | Recommended |
+| **Repetitive CLI** | Each run = new cache | Useful |
+| **Very static data** | Works | Optimizes latency |
 
 #### Synchronous Implementation (SQLite)
 
@@ -884,11 +884,11 @@ class GeoCacheSQLite:
         # Try cache first
         cached = self.get(query, **kwargs)
         if cached is not None:
-            print(f"✅ CACHE HIT: {query}")
+            print(f"CACHE HIT: {query}")
             return cached
 
         # Cache miss - call the service
-        print(f"🌐 CACHE MISS: {query} (querying ICGC...)")
+        print(f"CACHE MISS: {query} (querying ICGC...)")
         results = self.gf.find_sync(query, **kwargs)
 
         # Save to cache
@@ -907,7 +907,7 @@ class GeoCacheSQLite:
                 (min_date.isoformat(),)
             ).rowcount
             
-        print(f"🧹 Deleted {deleted} expired entries")
+        print(f"Deleted {deleted} expired entries")
         return deleted
     
     def stats(self):
@@ -948,7 +948,7 @@ if __name__ == "__main__":
 
     # Show statistics
     stats = cache.stats()
-    print(f"\n📊 Cache statistics:")
+    print(f"\nCache statistics:")
     print(f"  - Valid entries: {stats['valid_entries']}")
     print(f"  - Total entries: {stats['total_entries']}")
     print(f"  - File: {stats['db_path']}")
@@ -1119,11 +1119,11 @@ class GeoCacheRedis:
         # Try cache
         cached = self.client.get(key)
         if cached:
-            print(f"✅ REDIS HIT: {query}")
+            print(f"REDIS HIT: {query}")
             return json.loads(cached)
 
         # Cache miss
-        print(f"🌐 REDIS MISS: {query}")
+        print(f"REDIS MISS: {query}")
         results = self.gf.find_sync(query, **kwargs)
 
         # Save with TTL
@@ -1150,10 +1150,10 @@ results = cache_redis.find("Lleida")
 
 | Solution | Advantages | Disadvantages | Use Cases |
 |----------|----------|-------------|--------------|
-| **In-memory (default)** | ✅ No setup<br>✅ Fast<br>✅ Standalone | ❌ Not persistent | Scripts, notebooks, testing |
-| **SQLite sync** | ✅ Persistent<br>✅ No extra deps<br>✅ Simple | ❌ Not parallel | CLIs, repetitive scripts |
-| **SQLite async** | ✅ Persistent<br>✅ Async-friendly | ⚠️ Dep: aiosqlite | FastAPI, async applications |
-| **Redis** | ✅ Distributed<br>✅ Very fast<br>✅ Automatic TTL | ❌ Requires Redis server | Microservices, horizontal scaling |
+| **In-memory (default)** | No setup<br>Fast<br>Standalone | Not persistent | Scripts, notebooks, testing |
+| **SQLite sync** | Persistent<br>No extra deps<br>Simple | Not parallel | CLIs, repetitive scripts |
+| **SQLite async** | Persistent<br>Async-friendly | Dep: aiosqlite | FastAPI, async applications |
+| **Redis** | Distributed<br>Very fast<br>Automatic TTL | Requires Redis server | Microservices, horizontal scaling |
 
 #### Best Practices
 
@@ -1166,7 +1166,7 @@ results = cache_redis.find("Lleida")
 
 ---
 
-## 🏢 Real-World Use Cases
+## Real-World Use Cases
 
 ### 1. Postal Address Validator
 
@@ -1251,11 +1251,11 @@ addresses = [
 for addr in addresses:
     result = validator.validate(addr)
     if result.is_valid:
-        print(f"✅ {result.normalized}")
-        print(f"   📍 {result.latitude}, {result.longitude}")
-        print(f"   🏘️ {result.municipality}, {result.county}")
+        print(result.normalized)
+        print(f"   {result.latitude}, {result.longitude}")
+        print(f"   {result.municipality}, {result.county}")
     else:
-        print(f"❌ {addr}: {result.error}")
+        print(f"{addr}: {result.error}")
 ```
 
 ### 2. Nearby Services Finder
@@ -1343,7 +1343,7 @@ nearby = searcher.search_near_place("Plaça Catalunya, Barcelona", radius_km=0.5
 
 print("Places near Plaça Catalunya:")
 for place in nearby[:5]:
-    print(f"  📍 {place.name} ({place.type}) - {place.distance_km}km")
+    print(f"  {place.name} ({place.type}) - {place.distance_km}km")
 ```
 
 ### 3. GPS Coordinate Converter
@@ -1447,7 +1447,7 @@ for r in converter.convert_to_all(430000, 4580000, 25831):
 
 ---
 
-## 📎 Additional Resources
+## Additional Resources
 
 ### Related Documentation
 
