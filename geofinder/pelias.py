@@ -10,6 +10,7 @@ from typing import Any
 
 import httpx
 
+from ._deadline import deadline_scope, remaining
 from .exceptions import (
     ConfigurationError,
     ServiceConnectionError,
@@ -23,6 +24,10 @@ from .transport import HTTPTransport, HttpxTransport, TransportResponse
 PeliasError = ServiceError
 PeliasConnectionError = ServiceConnectionError
 PeliasTimeoutError = ServiceTimeoutError
+
+
+class _BudgetExhausted(Exception):
+    """Señal interna: se agotó el presupuesto de tiempo (``total_timeout``)."""
 
 
 class PeliasClient:
@@ -66,6 +71,7 @@ class PeliasClient:
         timeout: float | None = None, # Add timeout for compatibility
         *,
         transport: HTTPTransport | None = None,
+        total_timeout: float | None = None,
     ) -> None:
         """Configura la conexión al servidor.
 
@@ -85,14 +91,23 @@ class PeliasClient:
             timeout: Alias de ``default_timeout`` (tiene prioridad si se da).
             transport: Transporte propio (``HTTPTransport``). Todas las peticiones salen por
                 él y PeliasClient no lo cierra. Incompatible con ``http_client``.
+            total_timeout: Presupuesto de tiempo en segundos para cada llamada (peticiones,
+                reintentos y esperas incluidos). Al agotarse se lanza ``ServiceTimeoutError``.
+                ``None`` (defecto): sin límite total. Si la llamada ya corre dentro de un
+                presupuesto (p. ej. el de ``GeoFinder``), se usa el más restrictivo.
 
         Raises:
-            ConfigurationError: URL inválida, o ``http_client`` y ``transport`` a la vez.
+            ConfigurationError: URL inválida, ``http_client`` y ``transport`` a la vez, o
+                ``total_timeout <= 0``.
         """
         if http_client is not None and transport is not None:
             raise ConfigurationError(
                 "Usa 'http_client' o 'transport', no ambos: 'http_client' es un atajo para "
                 "HttpxTransport(http_client)"
+            )
+        if total_timeout is not None and total_timeout <= 0:
+            raise ConfigurationError(
+                "total_timeout debe ser mayor que 0", details={"total_timeout": total_timeout}
             )
         if not url:
             raise ConfigurationError("La URL del servidor Pelias no puede estar vacía")
@@ -119,6 +134,7 @@ class PeliasClient:
         self.retry_base_delay = retry_base_delay
         self.retry_max_delay = retry_max_delay
         self.retry_on_5xx = retry_on_5xx
+        self.total_timeout = total_timeout
 
         # Configurar logger PRIMERO
         self.log = logging.getLogger("geofinder.pelias")
@@ -235,17 +251,39 @@ class PeliasClient:
         url = str(httpx.URL(self.url + call_name.lstrip("/"), params=params))
         self.last_request = url
 
+        with deadline_scope(self.total_timeout):
+            return await self._call_with_retries(url)
+
+    async def _send(self, url: str) -> TransportResponse:
+        """Un intento, limitado por lo que quede del presupuesto si lo hay."""
+        left = remaining()
+        if left is None:
+            return await self._transport.get(url, timeout=self.timeout)
+        if left <= 0:
+            raise _BudgetExhausted
+        try:
+            return await asyncio.wait_for(
+                self._transport.get(url, timeout=min(self.timeout, left)), left
+            )
+        except asyncio.TimeoutError as e:
+            if (remaining() or 0) > 0:
+                raise  # TimeoutError propio del transporte, no del presupuesto
+            raise _BudgetExhausted from e
+
+    async def _call_with_retries(self, url: str) -> dict[str, Any]:
         attempts = self.max_retries + 1
+        last_error: Exception | None = None
         for attempt in range(attempts):
             cause: ServiceHTTPError | None = None
             try:
-                response = await self._transport.get(url, timeout=self.timeout)
+                response = await self._send(url)
 
             except (ServiceTimeoutError, ServiceConnectionError) as e:
                 # Errores de red y timeout siempre se reintentan
                 error_type = str(e.details.get("error_type", type(e).__name__))
                 if attempt < self.max_retries:
-                    delay = self._calculate_backoff_delay(attempt)
+                    last_error = e
+                    delay = self._backoff_or_budget(attempt, e, url)
                     self.log.warning(
                         "[RETRY] %s en %s (intento %d/%d). Reintentando en %.2fs...",
                         error_type, url, attempt + 1, attempts, delay
@@ -264,6 +302,9 @@ class PeliasClient:
                     url=url,
                     details={"error_type": error_type, "attempts": attempts}
                 ) from e
+
+            except _BudgetExhausted as e:
+                raise self._budget_error(url, attempt + 1) from (e.__cause__ or last_error)
 
             except ServiceHTTPError as e:
                 # El transporte no pudo devolver la respuesta, pero sí su código
@@ -291,7 +332,8 @@ class PeliasClient:
             # Errores HTTP (4xx, 5xx). Errores 5xx: reintenta si está habilitado
             if status_code >= 500 and self.retry_on_5xx:
                 if attempt < self.max_retries:
-                    delay = self._calculate_backoff_delay(attempt)
+                    last_error = cause
+                    delay = self._backoff_or_budget(attempt, cause, url)
                     self.log.error(
                         "[RETRY] Servidor Pelias Error %d en %s (intento %d/%d). Reintentando en %.2fs...",
                         status_code, url, attempt + 1, attempts, delay
@@ -317,6 +359,21 @@ class PeliasClient:
             ) from cause
 
         raise ServiceError("Error inesperado en PeliasClient.call")  # pragma: no cover
+
+    def _backoff_or_budget(self, attempt: int, error: Exception | None, url: str) -> float:
+        """Delay del siguiente reintento; si no cabe en el presupuesto, lo agota sin esperar."""
+        delay = self._calculate_backoff_delay(attempt)
+        left = remaining()
+        if left is not None and delay >= left:
+            raise self._budget_error(url, attempt + 1) from error
+        return delay
+
+    def _budget_error(self, url: str, attempts: int) -> ServiceTimeoutError:
+        return ServiceTimeoutError(
+            f"Presupuesto de tiempo agotado tras {attempts} intentos",
+            url=url,
+            details={"attempts": attempts},
+        )
 
     @staticmethod
     def _parse_body(response: TransportResponse) -> dict[str, Any]:

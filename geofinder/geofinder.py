@@ -6,17 +6,25 @@ Clase principal para geocodificación usando los servicios del ICGC.
 """
 
 import asyncio
+import functools
 import hashlib
 import json
 import logging
 import re
 import time
-from collections.abc import Coroutine
-from typing import Any, TypeVar, cast
+from collections.abc import Awaitable, Callable, Coroutine
+from typing import Any, Concatenate, ParamSpec, TypeVar, cast
 
 import httpx
 
-from .exceptions import ConfigurationError, CoordinateError, ParsingError, ServiceError
+from ._deadline import deadline_scope, remaining
+from .exceptions import (
+    ConfigurationError,
+    CoordinateError,
+    ParsingError,
+    ServiceError,
+    ServiceTimeoutError,
+)
 from .models import GeoResponse, GeoResult
 from .pelias import PeliasClient
 from .transformations import transform_point
@@ -24,6 +32,48 @@ from .transport import HTTPTransport
 from .utils.cache import AsyncLRUCache
 
 T = TypeVar("T")
+P = ParamSpec("P")
+R = TypeVar("R")
+
+
+def _with_budget(
+    *, outer_wait: bool = True
+) -> Callable[
+    [Callable[Concatenate["GeoFinder", P], Awaitable[R]]],
+    Callable[Concatenate["GeoFinder", P], Coroutine[Any, Any, R]],
+]:
+    """Aplica ``total_timeout`` a la llamada pública entera (research R6, feature 002).
+
+    Abre un ámbito de plazo (que nunca amplía el de una llamada exterior) y, si
+    ``outer_wait``, corta el cuerpo con ``asyncio.wait_for``. Los lotes usan
+    ``outer_wait=False``: cada consulta es una llamada anidada que se corta sola, y así el lote
+    conserva los resultados obtenidos a tiempo.
+    """
+
+    def decorator(
+        fn: Callable[Concatenate["GeoFinder", P], Awaitable[R]],
+    ) -> Callable[Concatenate["GeoFinder", P], Coroutine[Any, Any, R]]:
+        @functools.wraps(fn)
+        async def wrapper(self: "GeoFinder", *args: P.args, **kwargs: P.kwargs) -> R:
+            if self._total_timeout is None and remaining() is None:
+                return await fn(self, *args, **kwargs)
+            with deadline_scope(self._total_timeout):
+                if not outer_wait:
+                    return await fn(self, *args, **kwargs)
+                left = remaining()
+                assert left is not None
+                if left <= 0:
+                    raise self._budget_error()
+                try:
+                    return await asyncio.wait_for(fn(self, *args, **kwargs), left)
+                except asyncio.TimeoutError as e:
+                    if (remaining() or 0) > 0:
+                        raise  # TimeoutError ajeno al presupuesto
+                    raise self._budget_error() from e
+
+        return wrapper
+
+    return decorator
 
 
 class GeoFinder:
@@ -73,6 +123,7 @@ class GeoFinder:
         http_client: httpx.AsyncClient | None = None,
         *,
         transport: HTTPTransport | None = None,
+        total_timeout: float | None = None,
     ) -> None:
         """Inicializa el geocodificador.
 
@@ -94,10 +145,20 @@ class GeoFinder:
             transport: Transporte HTTP propio (``HTTPTransport``), p. ej. un adaptador sobre
                         el cliente de red del consumidor. Todas las peticiones salen por él y
                         GeoFinder no lo cierra. Incompatible con ``http_client``.
+            total_timeout: Presupuesto de tiempo en segundos para cada llamada a un método
+                        público de búsqueda, con todas sus peticiones (en serie o en paralelo),
+                        reintentos y esperas. Al agotarse se lanza ``ServiceTimeoutError``. En
+                        los lotes cubre el lote entero y las consultas que no terminan a tiempo
+                        fallan como cualquier otro error de consulta. ``None``: sin límite.
 
         Raises:
-            ConfigurationError: si se pasan ``http_client`` y ``transport`` a la vez.
+            ConfigurationError: si se pasan ``http_client`` y ``transport`` a la vez, o si
+                ``total_timeout <= 0``.
         """
+        if total_timeout is not None and total_timeout <= 0:
+            raise ConfigurationError(
+                "total_timeout debe ser mayor que 0", details={"total_timeout": total_timeout}
+            )
         if http_client is not None and transport is not None:
             raise ConfigurationError(
                 "Usa 'http_client' o 'transport', no ambos: 'http_client' es un atajo para "
@@ -109,6 +170,7 @@ class GeoFinder:
         self._icgc_client: PeliasClient | None = None
         self._external_http_client = http_client  # Almacenar cliente externo
         self._transport = transport
+        self._total_timeout = total_timeout
 
         # Configuración de reintentos
         self._max_retries = max_retries
@@ -129,6 +191,12 @@ class GeoFinder:
         else:
             self.log = logging.getLogger("geofinder")
             self.log.addHandler(logging.NullHandler())
+
+    def _budget_error(self) -> ServiceTimeoutError:
+        return ServiceTimeoutError(
+            f"Presupuesto de tiempo agotado ({self._total_timeout}s)",
+            details={"total_timeout": self._total_timeout},
+        )
 
     async def get_icgc_client(self) -> PeliasClient:
         """Obtiene el cliente Pelias del ICGC de forma segura y perezosa."""
@@ -195,6 +263,7 @@ class GeoFinder:
     # API Principal
     # =========================================================================
 
+    @_with_budget()
     async def find(self, user_text: str, default_epsg: int = 25831, size: int | None = None, use_cache: bool = True) -> list[GeoResult]:
         """Busca ubicaciones a partir de un texto.
 
@@ -248,6 +317,7 @@ class GeoFinder:
         # Asegurar que respetamos el size final solicitado
         return results[:final_size]
 
+    @_with_budget()
     async def find_response(self, user_text: str, default_epsg: int = 25831, size: int | None = None, use_cache: bool = True) -> GeoResponse:
         """Busca ubicaciones y devuelve un objeto GeoResponse completo.
 
@@ -265,6 +335,7 @@ class GeoFinder:
         elapsed_ms = (time.time() - start_time) * 1000
         return GeoResponse(query=user_text, results=results, count=len(results), time_ms=elapsed_ms)
 
+    @_with_budget()
     async def find_reverse(
         self, x: float, y: float, epsg: int = 25831, layers: str = "address,tops,pk", size: int | None = None, use_cache: bool = True
     ) -> list[GeoResult]:
@@ -284,6 +355,7 @@ class GeoFinder:
         response = await self.find_reverse_response(x, y, epsg, layers, size, use_cache)
         return response.results
 
+    @_with_budget()
     async def find_reverse_response(
         self, x: float, y: float, epsg: int = 25831, layers: str = "address,tops,pk", size: int | None = None, use_cache: bool = True
     ) -> GeoResponse:
@@ -330,6 +402,7 @@ class GeoFinder:
                 ) from e
             raise
 
+    @_with_budget()
     async def autocomplete(self, partial_text: str, size: int | None = None, use_cache: bool = True) -> list[GeoResult]:
         """Obtiene sugerencias de autocompletado."""
         final_size = size if size is not None else self._default_size
@@ -650,6 +723,7 @@ class GeoFinder:
 
         return results
 
+    @_with_budget()
     async def find_point_coordinate_icgc(
         self,
         x: float,
@@ -691,6 +765,7 @@ class GeoFinder:
 
         return self._parse_icgc_response(res_dict)
 
+    @_with_budget()
     async def find_road(self, road: str, km: str, size: int | None = None) -> list[GeoResult]:
         """Busca un punto kilométrico de carretera."""
         self.log.info("Search road: %s km %s", road, km)
@@ -710,6 +785,7 @@ class GeoFinder:
 
         return self._parse_icgc_response(res_dict, default_type="Punt quilomètric")
 
+    @_with_budget()
     async def find_address(
         self,
         municipality: str | None,
@@ -745,6 +821,7 @@ class GeoFinder:
 
         return self._parse_icgc_response(res_dict, default_type="Adreça")
 
+    @_with_budget()
     async def find_placename(self, text: str, size: int | None = None) -> list[GeoResult]:
         """Busca un topónimo."""
         self.log.info("Search placename: %s", text)
@@ -809,6 +886,7 @@ class GeoFinder:
     # Utilidades de Procesamiento por Lote (Batch)
     # =========================================================================
 
+    @_with_budget()
     async def search_nearby(
         self,
         place_name: str,
@@ -874,6 +952,7 @@ class GeoFinder:
 
         return unique_results  # type: ignore[no-any-return]
 
+    @_with_budget(outer_wait=False)
     async def find_batch(
         self,
         queries: list[str],
@@ -922,6 +1001,7 @@ class GeoFinder:
         # Recomponer en el orden original
         return [query_to_response[q] for q in queries]
 
+    @_with_budget(outer_wait=False)
     async def find_reverse_batch(
         self,
         coordinates: list[tuple[float, float]],

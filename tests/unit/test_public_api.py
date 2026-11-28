@@ -6,7 +6,7 @@ Solo se permiten adiciones, y cada una se lista aquí para que un export o pará
 también falle:
 
 - ``timeout`` vuelve a ``PeliasClient.__init__`` (como en 2.4.0).
-- Feature 002: transporte inyectable (``transport``) y sus tipos.
+- Feature 002: transporte inyectable (``transport``) y sus tipos; presupuesto ``total_timeout``.
 """
 
 import inspect
@@ -25,8 +25,12 @@ ALLOWED_ADDITIONS = {
     "PeliasClient.__init__": [
         ["timeout", "None", "KEYWORD_ONLY"],
         ["transport", "None", "KEYWORD_ONLY"],
+        ["total_timeout", "None", "KEYWORD_ONLY"],
     ],
-    "GeoFinder.__init__": [["transport", "None", "KEYWORD_ONLY"]],
+    "GeoFinder.__init__": [
+        ["transport", "None", "KEYWORD_ONLY"],
+        ["total_timeout", "None", "KEYWORD_ONLY"],
+    ],
 }
 
 

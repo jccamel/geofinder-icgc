@@ -1,11 +1,23 @@
 """GeoFinder con un transporte inyectado y la red bloqueada (US1, SC-001; US4)."""
 
 import asyncio
+import inspect
+import types
 
 import httpx
 import pytest
 
-from geofinder import ConfigurationError, GeoFinder, GeoResponse, GeoResult
+from geofinder import (
+    ConfigurationError,
+    GeoFinder,
+    GeoResponse,
+    GeoResult,
+    ServiceConnectionError,
+    ServiceError,
+    ServiceHTTPError,
+    ServiceTimeoutError,
+    TransportResponse,
+)
 from tests.fakes import RecordingTransport, icgc_fixture_handler
 
 
@@ -98,3 +110,81 @@ async def test_geofinder_http_client_and_transport_is_configuration_error(transp
         with pytest.raises(ConfigurationError):
             GeoFinder(http_client=c, transport=transport)
     assert transport.calls == []
+
+
+# --- T017: adaptador tipo SafeHTTP (SC-002) --------------------------------------------------
+
+
+class FakeSecureError(Exception):
+    """Misma forma que la excepción de mcp-secure-core: un motivo corto."""
+
+    def __init__(self, reason: str):
+        super().__init__(f"egress denied: {reason}")
+        self.reason = reason
+
+
+class FakeSafeHTTP:
+    """Doble de SafeHTTP: solo devuelve el cuerpo de un 200; todo lo demás es excepción."""
+
+    def __init__(self, outcome):
+        self.outcome = outcome
+        self.calls = 0
+
+    async def fetch_text(self, url):
+        self.calls += 1
+        if isinstance(self.outcome, str):
+            raise FakeSecureError(self.outcome)
+        return types.SimpleNamespace(final_url=url, text=self.outcome(url))
+
+
+class SafeHTTPTransport:
+    def __init__(self, http):
+        self._http = http
+
+    async def get(self, url, *, timeout):
+        try:
+            result = await self._http.fetch_text(url)
+        except FakeSecureError as e:
+            if e.reason.startswith("status:"):
+                code = int(e.reason.removeprefix("status:"))
+                raise ServiceHTTPError(str(e), url=url, status_code=code) from e
+            if e.reason == "timeout":
+                raise ServiceTimeoutError(str(e), url=url) from e
+            if e.reason == "network":
+                raise ServiceConnectionError(str(e), url=url) from e
+            raise
+        return TransportResponse(200, result.text, result.final_url)
+
+
+def test_safehttp_adapter_is_short():
+    lines = [ln for ln in inspect.getsource(SafeHTTPTransport).splitlines() if ln.strip()]
+    assert len(lines) <= 30
+
+
+async def test_safehttp_adapter_success():
+    gf = GeoFinder(transport=SafeHTTPTransport(FakeSafeHTTP(icgc_fixture_handler)), cache_size=0)
+    assert await gf.find("Montserrat")
+
+
+@pytest.mark.parametrize(
+    ("reason", "expected", "attempts"),
+    [
+        ("status:503", ServiceHTTPError, 3),
+        ("status:404", ServiceHTTPError, 1),
+        ("timeout", ServiceTimeoutError, 3),
+        ("network", ServiceConnectionError, 3),
+        ("host_not_allowed", ServiceError, 1),
+    ],
+)
+async def test_safehttp_adapter_failures(reason, expected, attempts):
+    http = FakeSafeHTTP(reason)
+    gf = GeoFinder(
+        transport=SafeHTTPTransport(http), cache_size=0, max_retries=2, retry_base_delay=0.001
+    )
+    with pytest.raises(expected) as info:
+        await gf.find("Montserrat")
+    assert http.calls == attempts
+    if reason.startswith("status:"):
+        assert info.value.status_code == int(reason[7:])
+    if reason == "host_not_allowed":
+        assert isinstance(info.value.__cause__, FakeSecureError)
