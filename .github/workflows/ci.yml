@@ -14,26 +14,32 @@ jobs:
   checks:
     name: checks (${{ matrix.python-version }})
     runs-on: ubuntu-latest
+    env:
+      # Sin esto, cada `uv run` vuelve a sincronizar con .python-version (3.12) y sin extras
+      UV_PYTHON: ${{ matrix.python-version }}
     strategy:
       fail-fast: false
       matrix:
         python-version: ["3.10", "3.11", "3.12"]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@v6
+        uses: astral-sh/setup-uv@v10.3.3
         with:
           enable-cache: true
 
       - name: Install dependencies
-        run: uv sync --extra dev --python ${{ matrix.python-version }}
+        run: uv sync --extra dev
 
       - name: Lint (ruff)
-        run: uv run ruff check .
+        run: uv run --no-sync ruff check .
 
       - name: Type check (mypy)
-        run: uv run mypy geofinder
+        run: uv run --no-sync mypy geofinder
+
+      - name: Check interpreter version
+        run: uv run --no-sync python -c "import sys; v='${{ matrix.python-version }}'; assert sys.version.startswith(v + '.'), sys.version"
 
       - name: Tests (sin integración)
-        run: uv run pytest
+        run: uv run --no-sync pytest
