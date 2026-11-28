@@ -23,7 +23,6 @@
 
 ### New Files (Not from Fork)
 
-- `geofinder/mcp_server.py` - MCP server for AI integration (Claude Desktop)
 - `geofinder/transformations.py` - Coordinate transformation utilities
 - `tests/*` - Complete test suite with pytest
 - `pyproject.toml` - Modern Python package configuration
@@ -40,8 +39,13 @@
 - ❌ Time series management
 - ❌ Photo library integration
 
+#### MCP server
+
+Versions up to 2.4.2 bundled an MCP (Model Context Protocol) server (`geofinder/mcp_server.py`).
+Since 3.0.0 the package is the library only; the MCP server lives in a separate repository built
+on `mcp-secure-core`.
+
 #### Added Functionality
-- ✅ MCP (Model Context Protocol) server for AI assistants
 - ✅ Modern HTTP client with automatic retries
 - ✅ Comprehensive test suite (pytest)
 - ✅ Extensive documentation and examples

@@ -28,9 +28,6 @@ pip install -e .
 
 # With coordinate transformation
 pip install -e ".[pyproj]"
-
-# With MCP server for AI
-pip install -e ".[mcp,pyproj]"
 ```
 
 ### Simple Search (Async)
@@ -1457,7 +1454,6 @@ for r in converter.convert_to_all(430000, 4580000, 25831):
 - [README.md](README.md) - Quick installation and usage guide
 - [README-DEV.md](README-DEV.md) - Development environment setup
 - [README-ARQ.md](README-ARQ.md) - Internal technical architecture
-- [README-MCP.md](README-MCP.md) - MCP Server for AI integration
 
 ### Useful Links
 

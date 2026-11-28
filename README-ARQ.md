@@ -11,7 +11,7 @@
 - [Layered Architecture](#-layered-architecture)
 - [Main Components](#-main-components)
 - [Data Flow](#-data-flow)
-- [Tool Mapping](#-tool-mapping)
+- [Call Mapping](#-mapeo-de-llamadas)
 - [ICGC Endpoints](#-icgc-endpoints)
 - [Full Flow Examples](#-full-flow-examples)
 
@@ -19,7 +19,7 @@
 
 ## 🎯 Overview
 
-1. **Presentation Layer** - MCP Server (async) and public API (async + sync wrappers)
+1. **Presentation Layer** - Public API (async + sync wrappers)
 2. **Business Logic Layer** - GeoFinder (async, parsing, detection, transformations)
 3. **Cache Layer** - AsyncLRUCache (in-memory, LRU + TTL)
 4. **Communication Layer** - PeliasClient (httpx.AsyncClient, retries, errors)
@@ -28,6 +28,9 @@
 
 > **Dual API**: The core is async for maximum performance, but offers sync wrappers (`find_sync()`, etc.) for simple scripts.
 
+> **No server**: since 3.0.0 the package is the library only. The MCP server lives in a separate
+> repository built on `mcp-secure-core` and uses this library through its public API.
+
 ---
 
 ## 🏗️ Layered Architecture
@@ -35,25 +38,17 @@
 ```
 ┌───────────────────────────────────────────────────────────────────┐
 │                    PRESENTATION LAYER                             │
-│  ┌────────────────────────┐  ┌──────────────────────────────────┐ │
-│  │      MCP Server        │  │      Public Python API           │ │
-│  │    (mcp_server.py)     │  │      (geofinder.py)              │ │
-│  │  ══════════════════    │  │  ══════════════════              │ │
-│  │  🔄 ASYNC               │  │  🔄 ASYNC (native)               │ │
-│  │                        │  │  🔁 SYNC (wrappers)              │ │
-│  │  - find_place()    ⚡  │  │                                  │ │
-│  │  - find_address()  ⚡  │  │  - await find_reverse()          │ │
-│  │  - find_road_km()  ⚡  │  │  - await autocomplete()          │ │
-│  │  - search_nearby() ⚡  │  │                                  │ │
-│  │                        │  │  Sync (wrappers):                │ │
-│  │  Sync (CPU-bound):     │  │  - find_sync()                   │ │
-│  │  - transform_coords()  │  │  - find_reverse_sync()           │ │
-│  │  - parse_query()       │  │  - autocomplete_sync()           │ │
-│  └──────────┬─────────────┘  └───────────┬──────────────────────┘ │
-└─────────────┼────────────────────────────┼────────────────────────┘
-              │                            │
-              └────────────┬───────────────┘
-                           ↓
+│  ┌─────────────────────────────────────────────────────────────┐  │
+│  │              Public Python API (geofinder.py)               │  │
+│  │  🔄 ASYNC (native)              🔁 SYNC (wrappers)           │  │
+│  │  - await find()                 - find_sync()               │  │
+│  │  - await find_reverse()         - find_reverse_sync()       │  │
+│  │  - await autocomplete()         - autocomplete_sync()       │  │
+│  │  - await search_nearby()                                    │  │
+│  │  - parse_query() (sync, CPU)                                │  │
+│  └──────────────────────────┬──────────────────────────────────┘  │
+└─────────────────────────────┼─────────────────────────────────────┘
+                              ↓
 ┌───────────────────────────────────────────────────────────────────┐
 │                 CAPA DE LÓGICA DE NEGOCIO (ASYNC)                 │
 │  ┌─────────────────────────────────────────────────────────────┐  │
@@ -195,31 +190,6 @@
 
 ---
 
-### 3. `mcp_server.py` - Servidor MCP (Async)
-
-**Responsabilidad:** Exponer funcionalidades de GeoFinder como herramientas MCP asíncronas para asistentes de IA.
-
-#### Herramientas MCP Async:
-
-| Herramienta | Tipo | Descripción | Usa GeoFinder |
-|-------------|------|-------------|---------------|
-| `async find_place(query, epsg, size)` | ⚡ Async | Búsqueda general inteligente | `await gf.find()` |
-| `async autocomplete(text, max)` | ⚡ Async | Sugerencias de autocompletado | `await gf.autocomplete()` |
-| `async find_reverse(lon, lat, ...)` | ⚡ Async | Geocodificación inversa | `await gf.find_reverse()` |
-| `async find_by_coordinates(...)` | ⚡ Async | Búsqueda avanzada por coords | `await gf.find_by_coordinates()` |
-| `async find_address(...)` | ⚡ Async | Búsqueda estructurada de direcciones | `await gf.find_address()` |
-| `async find_road_km(road, km)` | ⚡ Async | Búsqueda de punto kilométrico | `await gf.find_road_km()` |
-| `async search_nearby(...)` | ⚡ Async | Búsqueda cerca de un lugar | `await gf.search_nearby()` |
-
-#### Herramientas MCP Sync (CPU-bound, no I/O):
-
-| Herramienta | Tipo | Descripción | Usa |
-|-------------|------|-------------|-----|
-| `transform_coordinates(...)` | 🔁 Sync | Transformación de coordenadas | `transform_point()` (pyproj/GDAL) |
-| `parse_search_query(query)` | 🔁 Sync | Analiza tipo de búsqueda | Métodos `_parse_*()` (regex) |
-
----
-
 ### 4. `transformations.py` - Transformación de Coordenadas
 
 **Responsabilidad:** Conversión entre sistemas de referencia (EPSG).
@@ -243,9 +213,7 @@ transform_point(x, y, from_epsg, to_epsg) -> (dest_x, dest_y)
 ### Flujo Típico de una Búsqueda:
 
 ```
-Usuario/IA
-    ↓
-[Herramienta MCP] find_place("Barcelona, Diagonal 100")
+Usuario
     ↓
 [GeoFinder] find("Barcelona, Diagonal 100", epsg=25831)
     ↓
@@ -267,26 +235,26 @@ Usuario/IA
     ↓
 [GeoFinder] _parse_icgc_response() → Normaliza formato
     ↓
-[Herramienta MCP] Retorna resultados al usuario/IA
+[GeoFinder] Retorna list[GeoResult] al usuario
 ```
 
 ---
 
-## 📊 Mapeo de Herramientas
+## 📊 Mapeo de Llamadas
 
 ### Tabla Completa de Flujo de Llamadas:
 
-| Herramienta MCP | Método GeoFinder | Método PeliasClient | Endpoint ICGC | Parámetros Clave |
-|-----------------|------------------|---------------------|---------------|------------------|
-| `find_place()` | `find()` | `geocode()` | `/geocodificador/cerca` | `text`, `layers` |
-| `autocomplete()` | `autocomplete()` | `autocomplete()` | `/geocodificador/autocompletar` | `text`, `size` |
-| `find_reverse()` | `find_reverse()` | `reverse()` | `/geocodificador/invers` | `lat`, `lon`, `layers`, `size` |
-| `find_by_coordinates()` | `_find_point_coordinate_icgc()` | `reverse()` | `/geocodificador/invers` | `lat`, `lon`, `boundary.circle.radius` |
-| `find_address()` | `_find_address()` | `geocode()` | `/geocodificador/cerca` | `text="Carrer..."`, `layers="address"` |
-| `find_road_km()` | `_find_road()` | `geocode()` | `/geocodificador/cerca` | `text="C-32 10"`, `layers="pk"` |
-| `search_nearby()` | `find()` + `_find_point_coordinate_icgc()` | `geocode()` + `reverse()` | `/geocodificador/cerca` + `/geocodificador/invers` | Combinado |
-| `transform_coordinates()` | `transform_point()` | ❌ NO USA | - | Solo transformación local |
-| `parse_search_query()` | `_parse_*()` | ❌ NO USA | - | Solo parsing con regex |
+| Método GeoFinder | Método PeliasClient | Endpoint ICGC | Parámetros Clave |
+|------------------|---------------------|---------------|------------------|
+| `find()` | `geocode()` / `reverse()` según el tipo detectado | `/geocodificador/cerca` o `/invers` | `text`, `layers` |
+| `autocomplete()` | `autocomplete()` | `/geocodificador/autocompletar` | `text`, `size` |
+| `find_reverse()` | `reverse()` | `/geocodificador/invers` | `lat`, `lon`, `layers`, `size` |
+| `find_point_coordinate_icgc()` | `reverse()` | `/geocodificador/invers` | `lat`, `lon`, `boundary.circle.radius` |
+| `find_address()` | `geocode()` | `/geocodificador/cerca` | `text="Carrer..."`, `layers="address"` |
+| `find_road()` | `geocode()` | `/geocodificador/cerca` | `text="C-32 10"`, `layers="pk"` |
+| `search_nearby()` | `geocode()` + `reverse()` | `/geocodificador/cerca` + `/geocodificador/invers` | Combinado |
+| `parse_query()` | ❌ NO USA | - | Solo parsing con regex |
+| `transform_point()` (transformations.py) | ❌ NO USA | - | Solo transformación local |
 
 ---
 
@@ -367,30 +335,28 @@ client.autocomplete("Barcel", size=10)
 
 ```python
 # Usuario ejecuta
-find_address("Diagonal", "100", "Barcelona")
+await gf.find_address("Barcelona", "Carrer", "Diagonal", "100")
 
 # Flujo interno:
-# 1. mcp_server.py línea 381
-gf._find_address("Barcelona", "Carrer", "Diagonal", "100")
 
-# 2. geofinder.py línea 380-382
+# 1. geofinder.py línea 380-382
 query = "Carrer Diagonal 100, Barcelona"
 
-# 3. geofinder.py línea 385
+# 2. geofinder.py línea 385
 res_dict = self.icgc_client.geocode(query, layers="address")
 
-# 4. pelias.py línea 95-97
+# 3. pelias.py línea 95-97
 params_dict = {"text": "Carrer Diagonal 100, Barcelona", "layers": "address"}
 return self.call(self.search_call, **params_dict)
 
-# 5. pelias.py línea 153-157
+# 4. pelias.py línea 153-157
 url = "https://eines.icgc.cat/geocodificador/cerca"
 response = self.session.get(url, params=params, timeout=5)
 
-# 6. HTTP Request
+# 5. HTTP Request
 GET https://eines.icgc.cat/geocodificador/cerca?text=Carrer+Diagonal+100,+Barcelona&layers=address
 
-# 7. Respuesta ICGC (GeoJSON)
+# 6. Respuesta ICGC (GeoJSON)
 {
   "features": [
     {
@@ -407,10 +373,10 @@ GET https://eines.icgc.cat/geocodificador/cerca?text=Carrer+Diagonal+100,+Barcel
   ]
 }
 
-# 8. geofinder.py línea 408-445
+# 7. geofinder.py línea 408-445
 # Parsea respuesta y normaliza formato
 
-# 9. Resultado final
+# 8. Resultado final
 [
   {
     "nom": "Avinguda Diagonal 100, Barcelona",
@@ -430,29 +396,27 @@ GET https://eines.icgc.cat/geocodificador/cerca?text=Carrer+Diagonal+100,+Barcel
 
 ```python
 # Usuario ejecuta
-find_by_coordinates(430000, 4580000, epsg=25831, search_radius_km=0.05)
+await gf.find_point_coordinate_icgc(430000, 4580000, 25831, layers="address,tops,pk", search_radius_km=0.05, size=5)
 
 # Flujo interno:
-# 1. mcp_server.py línea 325
-gf._find_point_coordinate_icgc(430000, 4580000, 25831, layers="address,tops,pk", search_radius_km=0.05, size=5)
 
-# 2. geofinder.py línea 344
+# 1. geofinder.py línea 344
 # Transforma UTM 31N → WGS84
 query_x, query_y = transform_point(430000, 4580000, 25831, 4326)
 # Resultado: (2.1734, 41.3851)
 
-# 3. geofinder.py línea 355-356
+# 2. geofinder.py línea 355-356
 extra_params = {"boundary.circle.radius": 0.05}
 res_dict = self.icgc_client.reverse(41.3851, 2.1734, layers="address,tops,pk", size=5, **extra_params)
 
-# 4. pelias.py línea 130-132
+# 3. pelias.py línea 130-132
 params_dict = {"lon": 2.1734, "lat": 41.3851, "layers": "address,tops,pk", "size": 5, "boundary.circle.radius": 0.05}
 return self.call(self.reverse_call, **params_dict)
 
-# 5. HTTP Request
+# 4. HTTP Request
 GET https://eines.icgc.cat/geocodificador/invers?lat=41.3851&lon=2.1734&layers=address,tops,pk&size=5&boundary.circle.radius=0.05
 
-# 6. Respuesta parseada y retornada
+# 5. Respuesta parseada y retornada
 ```
 
 ---
@@ -461,7 +425,7 @@ GET https://eines.icgc.cat/geocodificador/invers?lat=41.3851&lon=2.1734&layers=a
 
 ```python
 # Usuario ejecuta
-find_place("C-32 km 10")
+await gf.find("C-32 km 10")
 
 # Flujo interno:
 # 1. geofinder.py línea 120
@@ -492,12 +456,11 @@ GET https://eines.icgc.cat/geocodificador/cerca?text=C-32+10&layers=pk
 
 - **`pelias.py`** → Solo HTTP, reintentos, errores
 - **`geofinder.py`** → Lógica de negocio, parsing, detección
-- **`mcp_server.py`** → Exposición de funcionalidades como herramientas MCP
 - **`transformations.py`** → Conversión de coordenadas
 
 ### ✅ Solo 3 Endpoints Reales
 
-Aunque hay 9 herramientas MCP, todas usan solo:
+Todos los métodos públicos usan solo:
 - `/geocodificador/cerca` (búsqueda general)
 - `/geocodificador/invers` (geocodificación inversa)
 - `/geocodificador/autocompletar` (sugerencias)
@@ -527,12 +490,10 @@ Aunque hay 9 herramientas MCP, todas usan solo:
 - **Código fuente:**
   - [`geofinder/pelias.py`](geofinder/pelias.py) - Cliente HTTP
   - [`geofinder/geofinder.py`](geofinder/geofinder.py) - Lógica de negocio
-  - [`geofinder/mcp_server.py`](geofinder/mcp_server.py) - Servidor MCP
   - [`geofinder/transformations.py`](geofinder/transformations.py) - Transformaciones
 
 - **Documentación:**
   - [`README.md`](README.md) - Guía de usuario
-  - [`README-MCP.md`](README-MCP.md) - Servidor MCP
   - [`README-DEV.md`](README-DEV.md) - Desarrollo
 
 - **Servicios externos:**

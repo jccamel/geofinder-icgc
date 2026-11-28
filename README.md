@@ -19,10 +19,11 @@ pip install geofinder-icgc
 
 # With coordinate transformation support (recommended)
 pip install geofinder-icgc[pyproj]
-
-# With MCP server support (AI integration)
-pip install geofinder-icgc[mcp]
 ```
+
+Since 3.0.0 this package is the library only. The MCP server for AI assistants lives in a
+separate repository built on `mcp-secure-core` and uses this library as a dependency; until it is
+released, pin `geofinder-icgc<3` if you need the server that was bundled up to 2.4.2.
 
 ## 📖 Quick Start
 
@@ -176,7 +177,6 @@ that do not finish in time fail like any other query error and the rest keep the
 
 - [COOKBOOK.md](COOKBOOK.md) - Tutorials and practical examples
 - [README-DEV.md](README-DEV.md) - Development guide
-- [README-MCP.md](README-MCP.md) - MCP Server
 - [README-ARQ.md](README-ARQ.md) - Technical architecture
 
 ---
@@ -186,7 +186,6 @@ that do not finish in time fail like any other query error and the rest keep the
 - [ICGC Documentation](https://www.icgc.cat/es/Herramientas-y-visores/Herramientas/Geocodificador-ICGC)
 - [GitHub Repository](https://github.com/jccamel/geofinder-icgc)
 - [Issues](https://github.com/jccamel/geofinder-icgc/issues)
-- [Model Context Protocol](https://modelcontextprotocol.io) (for MCP)
 
 ---
 

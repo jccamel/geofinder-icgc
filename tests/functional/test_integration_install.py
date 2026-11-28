@@ -196,21 +196,13 @@ class TestOptionalDependencies:
             # Si no está, es aceptable
             pass
 
-    def test_works_without_fastmcp(self):
-        """Verifica que el core funciona sin fastmcp."""
-        # El core debe funcionar sin fastmcp
+    def test_no_mcp_server(self):
+        """La librería no incluye servidor MCP desde 3.0.0 (vive en un repositorio aparte)."""
         from geofinder import GeoFinder
 
-        gf = GeoFinder()
-        assert gf is not None
-
-        # MCP server puede no estar disponible
-        try:
-            from geofinder.mcp_server import app
-            assert app is not None
-        except ImportError:
-            # Si no está, es aceptable para el core
-            pass
+        assert GeoFinder() is not None
+        with pytest.raises(ModuleNotFoundError):
+            import geofinder.mcp_server  # noqa: F401
 
 
 class TestExceptionHierarchy:

@@ -140,7 +140,6 @@ tests/
 ├── integration/         # Offline tests of retries, concurrency, DI (test_batch.py uses the network)
 ├── functional/          # Install/migration checks; test_integration_icgc.py uses the network
 ├── contract/            # ICGC contract: cases.py, schema.py, tests against the real service
-├── mcp_server/          # MCP server tests
 └── fixtures/
     ├── icgc/            # Real ICGC responses (scripts/capture_icgc_fixtures.py)
     └── public_api_2.4.2.json  # Public API reference for tests/unit/test_public_api.py
@@ -205,69 +204,7 @@ Create `.vscode/settings.json`:
 2. Settings → Tools → Python Integrated Tools → Testing → pytest
 3. Settings → Editor → Code Style → Python → Line length: 100
 
-## 🌐 MCP Server Development
-
-### Installation with MCP Dependencies
-
-```bash
-# Install with full MCP support
-uv pip install -e ".[mcp,dev,pyproj]"
-
-# Verify installation
-geofinder-icgc --help
-```
-
-### Server Configuration
-
-```bash
-# Copy example configuration file
-cp .env.example .env
-
-# Edit configuration if necessary
-# .env contains environment variables for the server
-```
-
-### Run the Server in Development
-
-```bash
-# STDIO mode (for integration with MCP clients)
-python -m geofinder.mcp_server
-
-# HTTP mode (for testing)
-python -m geofinder.mcp_server --transport http --port 8000
-
-# Con logging detallado
-python -m geofinder.mcp_server --log-level DEBUG
-
-# Usando el CLI de FastMCP
-fastmcp run geofinder/mcp_server.py:mcp --transport http --port 8000
-```
-
-### Testing del Servidor MCP
-
-```bash
-# 1. Verificar que el servidor arranca sin errores
-python -m geofinder.mcp_server --help
-
-# 2. Probar servidor HTTP
-python -m geofinder.mcp_server --transport http --port 8000 &
-# Verificar que responde (en otra terminal)
-curl http://localhost:8000/
-
-# 3. Probar con el cliente de FastMCP (si está disponible)
-fastmcp test geofinder/mcp_server.py:mcp
-```
-
-### Estructura del Código MCP
-
-```
-geofinder/
-├── __init__.py            # Exports públicos
-├── geofinder.py           # 🔄 Core async + wrappers sync
-├── pelias.py              # 🔄 Cliente HTTP async (httpx)
-├── transformations.py     # Transformaciones (sync, CPU-bound)
-└── mcp_server.py          # ⭐ Servidor MCP (herramientas async)
-```
+## 🔁 Async and Sync APIs
 
 ### Verificar Compatibilidad
 
@@ -321,5 +258,3 @@ Implementación técnica:
 - [Ruff Documentation](https://docs.astral.sh/ruff/)
 - [pytest Documentation](https://docs.pytest.org/)
 - [mypy Documentation](https://mypy.readthedocs.io/)
-- [FastMCP Documentation](https://gofastmcp.com)
-- [Model Context Protocol](https://modelcontextprotocol.io)

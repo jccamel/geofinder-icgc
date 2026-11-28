@@ -55,7 +55,7 @@ Sin tareas: no hay infraestructura compartida que preparar.
 
 **Independent Test**: leer `### Migration` en CHANGELOG.md y cruzarlo con contracts/removals.md.
 
-- [ ] T007 [P] [US2] En CHANGELOG.md, bajo `## [Unreleased]` → `### Migration`, añadir al final de la tabla las tres filas de specs/004-quitar-mcp/contracts/removals.md en inglés (extra `mcp`; comando `geofinder-icgc`; módulo `geofinder.mcp_server`, incluidos `python -m geofinder.mcp_server` y `fastmcp run geofinder/mcp_server.py:mcp`), cada una con «Pin `geofinder-icgc<3` until the new MCP server (separate repository on `mcp-secure-core`) is released»; y añadir una sección `### Removed` con una línea que lo resuma y cite el principio «library only». No tocar las entradas históricas
+- [X] T007 [P] [US2] En CHANGELOG.md, bajo `## [Unreleased]` → `### Migration`, añadir al final de la tabla las tres filas de specs/004-quitar-mcp/contracts/removals.md en inglés (extra `mcp`; comando `geofinder-icgc`; módulo `geofinder.mcp_server`, incluidos `python -m geofinder.mcp_server` y `fastmcp run geofinder/mcp_server.py:mcp`), cada una con «Pin `geofinder-icgc<3` until the new MCP server (separate repository on `mcp-secure-core`) is released»; y añadir una sección `### Removed` con una línea que lo resuma y cite el principio «library only». No tocar las entradas históricas
 
 ---
 
@@ -67,21 +67,21 @@ Sin tareas: no hay infraestructura compartida que preparar.
 
 ### Tests funcionales
 
-- [ ] T008 [P] [US3] Eliminar tests/functional/test_module_run.py (no tiene funciones `test_*` e importa `geofinder.mcp.server`, que no existe; research R1)
-- [ ] T009 [P] [US3] En tests/functional/test_integration_install.py sustituir `test_works_without_fastmcp` por `test_no_mcp_server`: `GeoFinder()` se instancia y `import geofinder.mcp_server` lanza `ModuleNotFoundError` (con `pytest.raises`); sin `try/except` que acepte ambos casos
+- [X] T008 [P] [US3] Eliminar tests/functional/test_module_run.py (no tiene funciones `test_*` e importa `geofinder.mcp.server`, que no existe; research R1)
+- [X] T009 [P] [US3] En tests/functional/test_integration_install.py sustituir `test_works_without_fastmcp` por `test_no_mcp_server`: `GeoFinder()` se instancia y `import geofinder.mcp_server` lanza `ModuleNotFoundError` (con `pytest.raises`); sin `try/except` que acepte ambos casos
 
 ### Documentación (ficheros distintos, en paralelo)
 
-- [ ] T010 [P] [US3] Eliminar README-MCP.md y assets/media/reverse.mp4; si assets/media/ queda vacío, eliminar también el directorio; comprobar con `git grep -n "reverse.mp4\|README-MCP"` que no queda ninguna referencia fuera de specs/ y CHANGELOG.md
-- [ ] T011 [P] [US3] README.md: quitar el bloque de instalación «With MCP server support (AI integration)» / `pip install geofinder-icgc[mcp]`, el enlace a README-MCP.md de «Documentation» y el de modelcontextprotocol.io de «Resources»; añadir una frase en «Documentation» o junto a «Custom HTTP transport»: el servidor MCP se distribuye aparte (repositorio sobre `mcp-secure-core`) desde 3.0.0
-- [ ] T012 [P] [US3] README-DEV.md: quitar `mcp_server/` del árbol de tests, la sección «🌐 MCP Server Development» completa (instalación `[mcp,...]`, ejecución, testing, «Estructura del Código MCP») y el enlace a la documentación de FastMCP; revisar que el índice o enlaces internos del documento no apunten a la sección borrada
-- [ ] T013 [P] [US3] README-ARQ.md: quitar el MCP de la capa de presentación (texto y diagrama: queda solo la API pública), la sección «3. `mcp_server.py` - Servidor MCP (Async)», la tabla «Herramienta MCP → Método GeoFinder → …» (convertirla en «Método GeoFinder → Método PeliasClient → Endpoint ICGC» si aporta, o quitarla), los ejemplos de flujo que empiezan en «[Herramienta MCP]» (reescribirlos empezando en el método de GeoFinder), las referencias a líneas de mcp_server.py, la frase «Aunque hay 9 herramientas MCP…» y el enlace a geofinder/mcp_server.py; renumerar las secciones si hace falta
-- [ ] T014 [P] [US3] COOKBOOK.md: quitar el bloque `# With MCP server for AI` / `pip install -e ".[mcp,pyproj]"` y el enlace a README-MCP.md; revisar con `grep -n -i mcp COOKBOOK.md` que no queda ninguna receta del servidor (si la hay, reescribirla con la API de la librería o quitarla)
-- [ ] T015 [P] [US3] FORK.md: en los añadidos del fork, sustituir la línea de `geofinder/mcp_server.py` y «✅ MCP (Model Context Protocol) server for AI assistants» por una nota: el servidor MCP estuvo incluido hasta 2.4.2 y desde 3.0.0 vive en un repositorio aparte
+- [X] T010 [P] [US3] Eliminar README-MCP.md y assets/media/reverse.mp4; si assets/media/ queda vacío, eliminar también el directorio; comprobar con `git grep -n "reverse.mp4\|README-MCP"` que no queda ninguna referencia fuera de specs/ y CHANGELOG.md
+- [X] T011 [P] [US3] README.md: quitar el bloque de instalación «With MCP server support (AI integration)» / `pip install geofinder-icgc[mcp]`, el enlace a README-MCP.md de «Documentation» y el de modelcontextprotocol.io de «Resources»; añadir una frase en «Documentation» o junto a «Custom HTTP transport»: el servidor MCP se distribuye aparte (repositorio sobre `mcp-secure-core`) desde 3.0.0
+- [X] T012 [P] [US3] README-DEV.md: quitar `mcp_server/` del árbol de tests, la sección «🌐 MCP Server Development» completa (instalación `[mcp,...]`, ejecución, testing, «Estructura del Código MCP») y el enlace a la documentación de FastMCP; revisar que el índice o enlaces internos del documento no apunten a la sección borrada
+- [X] T013 [P] [US3] README-ARQ.md: quitar el MCP de la capa de presentación (texto y diagrama: queda solo la API pública), la sección «3. `mcp_server.py` - Servidor MCP (Async)», la tabla «Herramienta MCP → Método GeoFinder → …» (convertirla en «Método GeoFinder → Método PeliasClient → Endpoint ICGC» si aporta, o quitarla), los ejemplos de flujo que empiezan en «[Herramienta MCP]» (reescribirlos empezando en el método de GeoFinder), las referencias a líneas de mcp_server.py, la frase «Aunque hay 9 herramientas MCP…» y el enlace a geofinder/mcp_server.py; renumerar las secciones si hace falta
+- [X] T014 [P] [US3] COOKBOOK.md: quitar el bloque `# With MCP server for AI` / `pip install -e ".[mcp,pyproj]"` y el enlace a README-MCP.md; revisar con `grep -n -i mcp COOKBOOK.md` que no queda ninguna receta del servidor (si la hay, reescribirla con la API de la librería o quitarla)
+- [X] T015 [P] [US3] FORK.md: en los añadidos del fork, sustituir la línea de `geofinder/mcp_server.py` y «✅ MCP (Model Context Protocol) server for AI assistants» por una nota: el servidor MCP estuvo incluido hasta 2.4.2 y desde 3.0.0 vive en un repositorio aparte
 
 ### Verificación US3
 
-- [ ] T016 [US3] Ejecutar `git grep -n -i -e mcp -e fastapi -- . ':!specs' ':!.specify' ':!.claude' ':!CHANGELOG.md'` (quickstart §4) y comprobar que solo aparecen las referencias a `mcp-secure-core`/`SafeHTTP` de geofinder/transport.py y tests/unit/test_transport_geofinder.py y las notas de separación de README.md y FORK.md (`uv.lock` no debe aparecer); anotar el resultado en «Notas de ejecución»
+- [X] T016 [US3] Ejecutar `git grep -n -i -e mcp -e fastapi -- . ':!specs' ':!.specify' ':!.claude' ':!CHANGELOG.md'` (quickstart §4) y comprobar que solo aparecen las referencias a `mcp-secure-core`/`SafeHTTP` de geofinder/transport.py y tests/unit/test_transport_geofinder.py y las notas de separación de README.md y FORK.md (`uv.lock` no debe aparecer); anotar el resultado en «Notas de ejecución»
 
 ---
 
@@ -117,3 +117,13 @@ Sin tareas: no hay infraestructura compartida que preparar.
   `ModuleNotFoundError`.
 - T006: se eliminan los 52 tests de tests/mcp_server/; suite 384 passed (431 − 52 + 5 nuevos),
   17 skipped.
+- T010: `assets/media/` queda vacío y desaparece (git no guarda directorios); `assets/pics/` sigue.
+- T012: README-DEV no tenía `.env.example` ni la librería lee variables de entorno; la sección
+  del servidor se quita entera y «Verificar Compatibilidad» y «API Dual» pasan a «Async and Sync
+  APIs».
+- T013: README-ARQ: capa de presentación solo con la API pública, tabla «Mapeo de Llamadas» sin
+  columna MCP, ejemplos que empiezan en el método de GeoFinder (pasos renumerados).
+- T016: además de las menciones previstas aparecen (a) los tests nuevos que comprueban que el MCP
+  no está (`test_packaging.py`, `test_no_mcp_server`) y (b) las recetas FastAPI de COOKBOOK.md:
+  enseñan a usar la librería dentro de una app FastAPI del usuario, no son parte del paquete ni
+  una dependencia; se mantienen. `uv.lock` no aparece.

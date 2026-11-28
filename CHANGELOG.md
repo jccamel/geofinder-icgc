@@ -20,6 +20,14 @@ Search results change in 3.0.0. Each row has a test.
 | Searching after `close()` failed | Works (a new client is created) | — |
 | `find_reverse(..., layers="topo1")` → no results | Translated to `tops` | — |
 | `find_reverse_response` from cache had `time_ms=None` | Time of the cache hit | — |
+| `pip install geofinder-icgc[mcp]` installed `fastmcp` | The `mcp` extra no longer exists (installers warn and install the library only) | Pin `geofinder-icgc<3` until the new MCP server (separate repository on `mcp-secure-core`) is released |
+| The `geofinder-icgc` command started the MCP server | The command no longer exists | Pin `geofinder-icgc<3` until the new MCP server (separate repository on `mcp-secure-core`) is released |
+| `geofinder.mcp_server` (`python -m geofinder.mcp_server`, `fastmcp run geofinder/mcp_server.py:mcp`) | The module no longer exists (`ModuleNotFoundError`) | Pin `geofinder-icgc<3` until the new MCP server (separate repository on `mcp-secure-core`) is released |
+
+### Removed
+- The bundled MCP server (`geofinder.mcp_server`, the `geofinder-icgc` command and the `mcp`
+  extra): the package is now the library only. The MCP server moves to a separate repository
+  built on `mcp-secure-core`, which uses this library as a dependency.
 
 ### Fixed
 - `find_batch` passed `use_cache` into the `size` slot of `find_response`: every batch query
