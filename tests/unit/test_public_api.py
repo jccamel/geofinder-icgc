@@ -43,6 +43,11 @@ ALLOWED_ADDITIONS = {
         ["transport", "None", "KEYWORD_ONLY"],
         ["total_timeout", "None", "KEYWORD_ONLY"],
     ],
+    # Feature 003 (B2): las variantes síncronas aceptan lo mismo que las asíncronas
+    "GeoFinder.find_sync": [["size", "None", "KEYWORD_ONLY"]],
+    "GeoFinder.find_response_sync": [["size", "None", "KEYWORD_ONLY"]],
+    "GeoFinder.find_batch_sync": [["ignore_errors", "False", "KEYWORD_ONLY"]],
+    "GeoFinder.find_reverse_batch_sync": [["ignore_errors", "False", "KEYWORD_ONLY"]],
 }
 
 

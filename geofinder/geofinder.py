@@ -63,6 +63,24 @@ def _rank_placenames(results: list[GeoResult]) -> list[GeoResult]:
     return sorted(results, key=_placename_priority)
 
 
+# Los topónimos se llaman topo1/topo2 en la búsqueda directa y tops en la inversa
+_LAYER_ALIASES: dict[str, dict[str, tuple[str, ...]]] = {
+    "invers": {"topo1": ("tops",), "topo2": ("tops",)},
+    "cerca": {"tops": ("topo1", "topo2")},
+}
+
+
+def _layers_for(endpoint: str, layers: str) -> str:
+    """Traduce los nombres de capa de topónimo al endpoint, sin duplicados y en orden."""
+    aliases = _LAYER_ALIASES.get(endpoint, {})
+    result: list[str] = []
+    for layer in (part.strip() for part in layers.split(",") if part.strip()):
+        for name in aliases.get(layer, (layer,)):
+            if name not in result:
+                result.append(name)
+    return ",".join(result)
+
+
 def _with_budget(
     *, outer_wait: bool = True
 ) -> Callable[
@@ -257,9 +275,11 @@ class GeoFinder:
                 self._icgc_client = None
 
     async def close(self) -> None:
-        client = self._icgc_client
-        if client:
-            await client.close()
+        """Cierra el cliente; la siguiente búsqueda crea uno nuevo con la misma configuración.
+
+        Idempotente. Un ``http_client`` o ``transport`` inyectado no se cierra.
+        """
+        await self._reset_client()
 
     async def __aenter__(self) -> "GeoFinder":
         """Soporte para async context manager."""
@@ -401,10 +421,14 @@ class GeoFinder:
         cache_key = self._get_cache_key("find_reverse", x, y, epsg, layers, final_size)
 
         if use_cache and self._cache is not None:
+            start_time = time.time()
             cached = self._cache.get(cache_key)
             if cached is not None:
                 self.log.info("[CACHE_HIT] find_reverse: %s", query_text)
-                return GeoResponse(query=query_text, results=cached, count=len(cached))
+                elapsed_ms = (time.time() - start_time) * 1000
+                return GeoResponse(
+                    query=query_text, results=cached, count=len(cached), time_ms=elapsed_ms
+                )
 
         self.log.debug("[CACHE_MISS] find_reverse: %s", query_text)
         start_time = time.time()
@@ -587,11 +611,8 @@ class GeoFinder:
         seen_keys = set()
         results = []
         for r in all_results:
-            # Usar ID si está disponible, si no una clave compuesta
-            if r.id:
-                key: Any = f"id:{r.id}"
-            else:
-                key = (r.nom, r.nomTipus, round(r.x, 6), round(r.y, 6))
+            # El ICGC no envía id: misma capa, nombre, tipo y coordenadas = mismo resultado
+            key = (r.layer, r.nom, r.nomTipus, round(r.x, 6), round(r.y, 6))
 
             if key not in seen_keys:
                 seen_keys.add(key)
@@ -650,7 +671,7 @@ class GeoFinder:
 
             client = await self.get_icgc_client()
             res_dict = await client.reverse(
-                query_y, query_x, layers=layers, size=size, **extra_params
+                query_y, query_x, layers=_layers_for("invers", layers), size=size, **extra_params
             )
         except Exception as e:
             self.log.exception("ICGC geocoder error: %s", e)
@@ -756,8 +777,11 @@ class GeoFinder:
     # =========================================================================
 
     def is_rectangle(self, results: list[GeoResult]) -> bool:
-        """Comprueba si los resultados son de tipo rectángulo."""
-        return len(results) == 1 and results[0].west is not None
+        """Comprueba si los resultados son de una búsqueda por rectángulo.
+
+        Busca la entrada «Rectangle» que añade la búsqueda por rectángulo al final.
+        """
+        return any(r.nomTipus == "Rectangle" and r.west is not None for r in results)
 
     def get_rectangle(self, results: list[GeoResult]) -> tuple[float | None, float | None, float | None, float | None, int | None]:
         """Extrae coordenadas de un resultado de tipo rectángulo.
@@ -765,7 +789,9 @@ class GeoFinder:
         Returns:
             tuple: (west, north, east, south, epsg)
         """
-        r = results[0]
+        r = next(
+            (r for r in results if r.nomTipus == "Rectangle" and r.west is not None), results[0]
+        )
         return r.west, r.north, r.east, r.south, r.epsg
 
     def get_point(self, results: list[GeoResult], index: int = 0) -> tuple[float, float, int]:
@@ -966,9 +992,15 @@ class GeoFinder:
         default_epsg: int = 25831,
         max_concurrency: int = 5,
         use_cache: bool = True,
+        *,
+        ignore_errors: bool = False,
     ) -> list[GeoResponse]:
         """Versión síncrona de find_batch."""
-        return self._sync(self.find_batch(queries, default_epsg, max_concurrency, use_cache)) # type: ignore[no-any-return]
+        return self._sync(  # type: ignore[no-any-return]
+            self.find_batch(
+                queries, default_epsg, max_concurrency, use_cache, ignore_errors=ignore_errors
+            )
+        )
 
     def find_reverse_batch_sync(
         self,
@@ -978,11 +1010,16 @@ class GeoFinder:
         size: int = 5,
         max_concurrency: int = 5,
         use_cache: bool = True,
+        *,
+        ignore_errors: bool = False,
     ) -> list[GeoResponse]:
         """Versión síncrona de find_reverse_batch."""
-        return self._sync(
-            self.find_reverse_batch(coordinates, epsg, layers, size, max_concurrency, use_cache)
-        ) # type: ignore[no-any-return]
+        return self._sync(  # type: ignore[no-any-return]
+            self.find_reverse_batch(
+                coordinates, epsg, layers, size, max_concurrency, use_cache,
+                ignore_errors=ignore_errors,
+            )
+        )
 
     def _sync(self, coro: Coroutine[Any, Any, T]) -> T:
         """Ejecuta una corrutina de forma síncrona en un loop propio.
@@ -1018,13 +1055,17 @@ class GeoFinder:
             if client is not None:
                 await client.close()
 
-    def find_sync(self, user_text: str, default_epsg: int = 25831, use_cache: bool = True) -> list[GeoResult]:
+    def find_sync(
+        self, user_text: str, default_epsg: int = 25831, use_cache: bool = True, *, size: int | None = None
+    ) -> list[GeoResult]:
         """Busca ubicaciones a partir de un texto (versión síncrona)."""
-        return self._sync(self.find(user_text, default_epsg, use_cache=use_cache)) # type: ignore[no-any-return]
+        return self._sync(self.find(user_text, default_epsg, size=size, use_cache=use_cache)) # type: ignore[no-any-return]
 
-    def find_response_sync(self, user_text: str, default_epsg: int = 25831, use_cache: bool = True) -> GeoResponse:
+    def find_response_sync(
+        self, user_text: str, default_epsg: int = 25831, use_cache: bool = True, *, size: int | None = None
+    ) -> GeoResponse:
         """Busca ubicaciones y devuelve un objeto GeoResponse (versión síncrona)."""
-        return self._sync(self.find_response(user_text, default_epsg, use_cache=use_cache)) # type: ignore[no-any-return]
+        return self._sync(self.find_response(user_text, default_epsg, size=size, use_cache=use_cache)) # type: ignore[no-any-return]
 
     def find_reverse_sync(
         self, x: float, y: float, epsg: int = 25831, layers: str = "address,tops,pk", size: int = 5, use_cache: bool = True

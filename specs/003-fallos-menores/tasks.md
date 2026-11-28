@@ -99,23 +99,23 @@ que tocan ese fichero van en serie.
 
 ### Tests US4 (escribir primero, deben fallar)
 
-- [ ] T018 [P] [US4] B1 en tests/unit/test_api_consistency.py: `find_reverse_response` repetida con caché devuelve `time_ms` no `None` en la segunda llamada
-- [ ] T019 [P] [US4] B2 en tests/unit/test_api_consistency.py: `find_sync(t, size=2)` y `find_response_sync(t, size=2)` devuelven ≤ 2; `find_batch_sync([...], ignore_errors=True)` y `find_reverse_batch_sync([...], ignore_errors=True)` no lanzan con una consulta que falla y la devuelven con `error`; sin `ignore_errors` lanzan como las asíncronas
-- [ ] T020 [P] [US4] B3 en tests/unit/test_api_consistency.py: `find(texto, size=3)` dos veces con caché; la segunda sale de caché (una sola petición al transporte) y es igual a la primera, también para una búsqueda de coordenadas (que añade «Coordenada»)
-- [ ] T021 [P] [US4] B4 en tests/unit/test_api_consistency.py: con un transporte que devuelve `size` features completas en cada petición inversa (no solo las 2 por capa de la fixture), `is_rectangle(await gf.find("1.0 42.0 2.0 41.0 EPSG:4326"))` es `True` y `get_rectangle` devuelve los límites de la entrada «Rectangle»; `is_rectangle` de un topónimo y de `[]` es `False`
-- [ ] T022 [P] [US4] B5 en tests/unit/test_api_consistency.py: `await gf.close()` y luego `await gf.find(...)` funciona; `close()` dos veces no falla; con `transport=` el transporte no se cierra y la instancia sigue usable
-- [ ] T023 [P] [US4] B10 en tests/unit/test_api_consistency.py: `find_reverse(..., layers="topo1,address")` y `search_nearby(..., layers="topo1,address")` envían `layers=tops,address` a `/invers`; `layers="topo1,topo2"` envía `tops` una sola vez; capas desconocidas se envían sin cambios; test unitario del helper en sentido contrario: `_layers_for("cerca", "tops,address")` → `"topo1,topo2,address"`
-- [ ] T024 [P] [US4] B11 en tests/unit/test_api_consistency.py: en una búsqueda por coordenadas cuyas dos peticiones devuelven la misma feature real (misma capa, nombre, tipo y coordenadas), aparece una vez; dos features con mismo nombre y coordenadas pero distinta capa aparecen ambas
+- [X] T018 [P] [US4] B1 en tests/unit/test_api_consistency.py: `find_reverse_response` repetida con caché devuelve `time_ms` no `None` en la segunda llamada
+- [X] T019 [P] [US4] B2 en tests/unit/test_api_consistency.py: `find_sync(t, size=2)` y `find_response_sync(t, size=2)` devuelven ≤ 2; `find_batch_sync([...], ignore_errors=True)` y `find_reverse_batch_sync([...], ignore_errors=True)` no lanzan con una consulta que falla y la devuelven con `error`; sin `ignore_errors` lanzan como las asíncronas
+- [X] T020 [P] [US4] B3 en tests/unit/test_api_consistency.py: `find(texto, size=3)` dos veces con caché; la segunda sale de caché (una sola petición al transporte) y es igual a la primera, también para una búsqueda de coordenadas (que añade «Coordenada»)
+- [X] T021 [P] [US4] B4 en tests/unit/test_api_consistency.py: con un transporte que devuelve `size` features completas en cada petición inversa (no solo las 2 por capa de la fixture), `is_rectangle(await gf.find("1.0 42.0 2.0 41.0 EPSG:4326"))` es `True` y `get_rectangle` devuelve los límites de la entrada «Rectangle»; `is_rectangle` de un topónimo y de `[]` es `False`
+- [X] T022 [P] [US4] B5 en tests/unit/test_api_consistency.py: `await gf.close()` y luego `await gf.find(...)` funciona; `close()` dos veces no falla; con `transport=` el transporte no se cierra y la instancia sigue usable
+- [X] T023 [P] [US4] B10 en tests/unit/test_api_consistency.py: `find_reverse(..., layers="topo1,address")` y `search_nearby(..., layers="topo1,address")` envían `layers=tops,address` a `/invers`; `layers="topo1,topo2"` envía `tops` una sola vez; capas desconocidas se envían sin cambios; test unitario del helper en sentido contrario: `_layers_for("cerca", "tops,address")` → `"topo1,topo2,address"`
+- [X] T024 [P] [US4] B11 en tests/unit/test_api_consistency.py: en una búsqueda por coordenadas cuyas dos peticiones devuelven la misma feature real (misma capa, nombre, tipo y coordenadas), aparece una vez; dos features con mismo nombre y coordenadas pero distinta capa aparecen ambas
 
 ### Implementación US4
 
-- [ ] T025 [US4] B1 y B3 en geofinder/geofinder.py: comprobar que tras T013 `find` guarda en caché exactamente lo que devuelve (B3 queda resuelto por T013; si T020 falla, corregirlo aquí); `find_reverse_response` pone `time_ms` del acierto de caché
-- [ ] T026 [US4] B2 en geofinder/geofinder.py: añadir `*, size: int | None = None` a `find_sync` y `find_response_sync`, y `*, ignore_errors: bool = False` a `find_batch_sync` y `find_reverse_batch_sync`, pasándolos a los métodos asíncronos; añadir los cuatro a `ALLOWED_ADDITIONS` en tests/unit/test_public_api.py
-- [ ] T027 [US4] B4 en geofinder/geofinder.py: `is_rectangle` = `any(r.nomTipus == "Rectangle" and r.west is not None for r in results)`; `get_rectangle` usa esa entrada y, si no la hay, `results[0]` como hoy
-- [ ] T028 [US4] B5 en geofinder/geofinder.py: `close()` llama a `_reset_client()`
-- [ ] T029 [US4] B10 en geofinder/geofinder.py: helper privado `_layers_for(endpoint, layers)` según la tabla de data-model.md (sin duplicados, orden conservado) y su uso en `find_point_coordinate_icgc`
-- [ ] T030 [US4] B11 en geofinder/geofinder.py: clave de deduplicación `(layer, nom, nomTipus, round(x, 6), round(y, 6))` en `_find_point_coordinate`, sin la rama por `id`
-- [ ] T031 [US4] Ejecutar la suite completa
+- [X] T025 [US4] B1 y B3 en geofinder/geofinder.py: comprobar que tras T013 `find` guarda en caché exactamente lo que devuelve (B3 queda resuelto por T013; si T020 falla, corregirlo aquí); `find_reverse_response` pone `time_ms` del acierto de caché
+- [X] T026 [US4] B2 en geofinder/geofinder.py: añadir `*, size: int | None = None` a `find_sync` y `find_response_sync`, y `*, ignore_errors: bool = False` a `find_batch_sync` y `find_reverse_batch_sync`, pasándolos a los métodos asíncronos; añadir los cuatro a `ALLOWED_ADDITIONS` en tests/unit/test_public_api.py
+- [X] T027 [US4] B4 en geofinder/geofinder.py: `is_rectangle` = `any(r.nomTipus == "Rectangle" and r.west is not None for r in results)`; `get_rectangle` usa esa entrada y, si no la hay, `results[0]` como hoy
+- [X] T028 [US4] B5 en geofinder/geofinder.py: `close()` llama a `_reset_client()`
+- [X] T029 [US4] B10 en geofinder/geofinder.py: helper privado `_layers_for(endpoint, layers)` según la tabla de data-model.md (sin duplicados, orden conservado) y su uso en `find_point_coordinate_icgc`
+- [X] T030 [US4] B11 en geofinder/geofinder.py: clave de deduplicación `(layer, nom, nomTipus, round(x, 6), round(y, 6))` en `_find_point_coordinate`, sin la rama por `id`
+- [X] T031 [US4] Ejecutar la suite completa
 
 ---
 
@@ -163,3 +163,5 @@ que tocan ese fichero van en serie.
   (FR-017 de la 002) y `_kind_2_4_2` sigue siendo una referencia independiente. Para `find` el
   efecto es el mismo (usa `parse_query`).
 - T017: 418 passed, 16 skipped.
+- T020/T025: el test de B3 ya pasaba antes de US4 (lo resolvió T013); T025 solo añade `time_ms`.
+- T031: 431 passed, 16 skipped.
