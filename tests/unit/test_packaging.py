@@ -18,7 +18,9 @@ def dist() -> importlib.metadata.Distribution:
 
 
 def test_extras(dist):
-    assert set(dist.metadata.get_all("Provides-Extra") or []) == {"gdal", "pyproj", "all", "dev", "docs"}
+    # Las herramientas de desarrollo y documentación van en [dependency-groups], no en extras
+    # (constitución VII, MEJORAS D8): solo quedan los extras que necesita un usuario.
+    assert set(dist.metadata.get_all("Provides-Extra") or []) == {"gdal", "pyproj", "all"}
 
 
 def test_sin_dependencias_de_servidor(dist):

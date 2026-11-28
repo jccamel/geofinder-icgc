@@ -5,12 +5,18 @@
 ### 1. Install the project in development mode
 
 ```bash
-# Install the package in editable mode with development dependencies
-uv pip install -e ".[dev,pyproj]"
+# Editable install plus the `dev` dependency group (pytest, ruff, mypy, pyproj)
+uv sync
 
-# Or install everything (dev + pyproj + http + docs)
-uv pip install -e ".[dev,pyproj,http,docs]"
+# Also the documentation tools (`docs` group)
+uv sync --group docs
+
+# With pip >= 25.1 instead of uv
+pip install -e . --group dev
 ```
+
+Development and documentation tools are [dependency groups](https://peps.python.org/pep-0735/)
+(`[dependency-groups]` in `pyproject.toml`), not extras: they are not published with the package.
 
 ### 2. Verify installation
 
@@ -43,7 +49,7 @@ uv run pytest-watch
 uv run pytest tests/unit/test_parsing.py::test_find_with_size
 
 # Run on another supported Python version (3.10, 3.11, 3.12)
-uv run --python 3.10 --isolated --extra dev pytest
+uv run --python 3.10 --isolated pytest
 ```
 
 **Network access in tests.** Tests without the `integration` marker cannot reach the
@@ -112,17 +118,15 @@ uv run ruff check . && uv run mypy geofinder && uv run pytest
 # Then sync:
 uv pip install -e .
 
-# Development dependency
-# Add to [project.optional-dependencies.dev] in pyproject.toml
-# Then:
-uv pip install -e ".[dev]"
+# Development dependency (goes to the `dev` group)
+uv add --group dev <package>
 ```
 
 ### Update dependencies
 
 ```bash
 # Update all dependencies
-uv pip install --upgrade -e ".[dev,pyproj]"
+uv lock --upgrade && uv sync
 ```
 
 ### View installed dependencies

@@ -66,6 +66,9 @@ Search results change in 3.0.0. Each row has a test.
 - Tests without the `integration` marker can no longer reach the network; 36 offline tests in
   `tests/integration/` that were skipped by mistake now run by default.
 - ruff targets Python 3.10, the minimum supported version.
+- The `dev` and `docs` extras are now dependency groups (`[dependency-groups]`, PEP 735) and are
+  no longer published as extras: use `uv sync` (`dev` is installed by default),
+  `uv sync --group docs`, or `pip install -e . --group dev` with pip >= 25.1.
 - `PeliasClient.client` is annotated `httpx.AsyncClient | None`: it is `None` only when a
   custom `transport=` is injected; otherwise it is the httpx client in use, as before.
 - After a failed request, `PeliasClient.last_sent()` returns the URL actually sent, query

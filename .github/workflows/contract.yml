@@ -27,7 +27,8 @@ jobs:
           enable-cache: true
 
       - name: Install dependencies
-        run: uv sync --extra dev
+        # Sin --extra: el grupo `dev` ([dependency-groups]) se instala por defecto
+        run: uv sync
 
       - name: Contract tests
         run: uv run --no-sync pytest --integration -m contract -v --no-cov

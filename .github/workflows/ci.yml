@@ -15,7 +15,7 @@ jobs:
     name: checks (${{ matrix.python-version }})
     runs-on: ubuntu-latest
     env:
-      # Sin esto, cada `uv run` vuelve a sincronizar con .python-version (3.12) y sin extras
+      # Sin esto, cada `uv run` vuelve a sincronizar con .python-version (3.12)
       UV_PYTHON: ${{ matrix.python-version }}
     strategy:
       fail-fast: false
@@ -30,7 +30,8 @@ jobs:
           enable-cache: true
 
       - name: Install dependencies
-        run: uv sync --extra dev
+        # Sin --extra: el grupo `dev` ([dependency-groups]) se instala por defecto
+        run: uv sync
 
       - name: Lint (ruff)
         run: uv run --no-sync ruff check .
