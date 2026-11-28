@@ -4,6 +4,7 @@ Test de integración que simula instalación limpia.
 Verifica que todos los imports y funcionalidad básica funcionan.
 """
 
+import importlib.metadata
 import sys
 from pathlib import Path
 
@@ -96,7 +97,7 @@ class TestPackageMetadata:
 
         assert hasattr(geofinder, '__version__')
         assert isinstance(geofinder.__version__, str)
-        assert geofinder.__version__ == "2.4.0"
+        assert geofinder.__version__ == importlib.metadata.version("geofinder-icgc")
 
     def test_author_available(self):
         """Verifica que __author__ está disponible."""
