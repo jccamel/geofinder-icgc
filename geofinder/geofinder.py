@@ -989,30 +989,38 @@ class GeoFinder:
         ) # type: ignore[no-any-return]
 
     def _sync(self, coro: Coroutine[Any, Any, T]) -> T:
-        """Ejecuta una corrutina de forma síncrona, gestionando el loop."""
+        """Ejecuta una corrutina de forma síncrona en un loop propio.
+
+        Raises:
+            RuntimeError: si el hilo actual ya ejecuta un event loop; en ese caso hay que
+                usar el método asíncrono con ``await``.
+        """
         try:
-            loop = asyncio.get_event_loop()
-            if loop.is_running():
-                # Estamos en un entorno asíncrono, no deberíamos usar wrappers síncronos
-                raise RuntimeError(
-                    "No se pueden usar métodos '_sync' dentro de un entorno asíncrono. "
-                    "Usa 'await' con el método asíncrono correspondiente."
-                )
-            return loop.run_until_complete(coro)
+            asyncio.get_running_loop()
         except RuntimeError:
-            # No hay loop en este hilo o asyncio.run es preferible si el loop no existe
-            # NOTA: asyncio.run cierra el loop al terminar.
-            # Esto invalida el cliente Pelias interno si fue creado en ese loop.
-            # Forzamos un reset del cliente para que la siguiente llamada cree uno nuevo.
-            try:
-                return asyncio.run(coro)
-            finally:
-                # Reset seguro del cliente (el loop de run ya se cerró)
-                try:
-                    # Usamos un loop temporal para el reset
-                    asyncio.run(self._reset_client())
-                except Exception:
-                    pass
+            pass  # Sin loop en este hilo: es el caso de uso de la API síncrona
+        else:
+            coro.close()  # Evita el aviso «coroutine was never awaited»
+            raise RuntimeError(
+                "No se pueden usar métodos '_sync' dentro de un entorno asíncrono. "
+                "Usa 'await' con el método asíncrono correspondiente."
+            )
+        return asyncio.run(self._run_then_reset(coro))
+
+    async def _run_then_reset(self, coro: Coroutine[Any, Any, T]) -> T:
+        """Espera la corrutina y cierra el cliente en el mismo loop que lo creó.
+
+        ``asyncio.run`` cierra su loop al terminar, así que el cliente httpx y el lock creados
+        en él no sirven para la siguiente llamada síncrona: se descartan aquí.
+        """
+        try:
+            return await coro
+        finally:
+            client = self._icgc_client
+            self._icgc_client = None
+            self._client_lock = asyncio.Lock()
+            if client is not None:
+                await client.close()
 
     def find_sync(self, user_text: str, default_epsg: int = 25831, use_cache: bool = True) -> list[GeoResult]:
         """Busca ubicaciones a partir de un texto (versión síncrona)."""

@@ -76,15 +76,15 @@ fallos ocultos que las historias corrigen.
 
 ### Tests for User Story 2 ⚠️ (deben fallar antes de T017)
 
-- [ ] T014 [P] [US2] Crear `tests/unit/test_sync_api.py` con `test_sync_inside_running_loop_raises_clear_error` (test `async`): `gf.find_sync("Barcelona")` lanza `RuntimeError` cuyo mensaje contiene `"await"`; marcar con `@pytest.mark.filterwarnings("error::RuntimeWarning")` para detectar «coroutine was never awaited»
-- [ ] T015 [P] [US2] En `tests/unit/test_sync_api.py`, `test_sync_twice_without_loop` (test síncrono, con `pelias_mock`): dos `gf.find_sync("Barcelona")` seguidos devuelven resultados; `test_sync_after_network_failure`: primera llamada con el mock devolviendo `httpx.ConnectError` (y `max_retries=0`) → `ServiceError`, segunda llamada con respuesta correcta → devuelve resultados (caso límite de spec.md); y `test_sync_emits_no_deprecation_warning` con `@pytest.mark.filterwarnings("error::DeprecationWarning")`
-- [ ] T016 [P] [US2] En `tests/unit/test_sync_api.py`, `test_sync_from_thread_without_loop`: llamar a `find_sync` desde un `threading.Thread` mientras el hilo principal ejecuta un loop → devuelve resultados (solo cuenta el loop del hilo actual)
+- [X] T014 [P] [US2] Crear `tests/unit/test_sync_api.py` con `test_sync_inside_running_loop_raises_clear_error` (test `async`): `gf.find_sync("Barcelona")` lanza `RuntimeError` cuyo mensaje contiene `"await"`; marcar con `@pytest.mark.filterwarnings("error::RuntimeWarning")` para detectar «coroutine was never awaited»
+- [X] T015 [P] [US2] En `tests/unit/test_sync_api.py`, `test_sync_twice_without_loop` (test síncrono, con `pelias_mock`): dos `gf.find_sync("Barcelona")` seguidos devuelven resultados; `test_sync_after_network_failure`: primera llamada con el mock devolviendo `httpx.ConnectError` (y `max_retries=0`) → `ServiceError`, segunda llamada con respuesta correcta → devuelve resultados (caso límite de spec.md); y `test_sync_emits_no_deprecation_warning` con `@pytest.mark.filterwarnings("error::DeprecationWarning")`
+- [X] T016 [P] [US2] En `tests/unit/test_sync_api.py`, `test_sync_from_thread_without_loop`: llamar a `find_sync` desde un `threading.Thread` mientras el hilo principal ejecuta un loop → devuelve resultados (solo cuenta el loop del hilo actual)
 
 ### Implementation for User Story 2
 
-- [ ] T017 [US2] En `geofinder/geofinder.py`, reescribir `_sync` según research.md R3: `try: asyncio.get_running_loop()` → si hay loop, `coro.close()` y `raise RuntimeError("No se pueden usar métodos '_sync' dentro de un entorno asíncrono. Usa 'await' con el método asíncrono correspondiente.")`; si no, `return asyncio.run(self._run_then_reset(coro))`
-- [ ] T018 [US2] En `geofinder/geofinder.py`, añadir `async def _run_then_reset(self, coro: Coroutine[Any, Any, T]) -> T`: `try: return await coro` / `finally:` cerrar `self._icgc_client` si existe, ponerlo a `None` y recrear `self._client_lock = asyncio.Lock()`; eliminar la llamada `asyncio.run(self._reset_client())` y el `except Exception: pass` (mantener `_reset_client` para el resto de usos)
-- [ ] T019 [US2] Ejecutar `uv run pytest tests/unit/test_sync_api.py tests/integration -W error::DeprecationWarning` → verde
+- [X] T017 [US2] En `geofinder/geofinder.py`, reescribir `_sync` según research.md R3: `try: asyncio.get_running_loop()` → si hay loop, `coro.close()` y `raise RuntimeError("No se pueden usar métodos '_sync' dentro de un entorno asíncrono. Usa 'await' con el método asíncrono correspondiente.")`; si no, `return asyncio.run(self._run_then_reset(coro))`
+- [X] T018 [US2] En `geofinder/geofinder.py`, añadir `async def _run_then_reset(self, coro: Coroutine[Any, Any, T]) -> T`: `try: return await coro` / `finally:` cerrar `self._icgc_client` si existe, ponerlo a `None` y recrear `self._client_lock = asyncio.Lock()`; eliminar la llamada `asyncio.run(self._reset_client())` y el `except Exception: pass` (mantener `_reset_client` para el resto de usos)
+- [X] T019 [US2] Ejecutar `uv run pytest tests/unit/test_sync_api.py tests/integration -W error::DeprecationWarning` → verde
 
 **Checkpoint**: US1 y US2 completas.
 
