@@ -1,7 +1,7 @@
 # GeoFinder ICGC Architecture
 
 > **Technical documentation of the internal operation of the GeoFinder project**  
-> Last updated: 2025-12-19 (v2.1.0)
+> Describes the current `develop` branch; the version is `geofinder.__version__`.
 
 ---
 
@@ -117,10 +117,12 @@
 
 #### Características Técnicas:
 
-- **Cliente HTTP:** `httpx.AsyncClient` (no bloquea event loop)
-- **Retry Strategy:** 3 reintentos con transporte httpx
-- **Status Codes Retry:** 429, 500, 502, 503, 504
-- **Timeout:** Configurable (default: 5 segundos)
+- **Cliente HTTP:** `httpx.AsyncClient` por defecto (no bloquea el event loop), detrás de un
+  transporte inyectable (`transport=`)
+- **Reintentos:** `max_retries=3` por defecto, con backoff exponencial; se reintentan timeouts,
+  errores de conexión y respuestas 5xx (`retry_on_5xx`); los 4xx no se reintentan
+- **Timeout:** por petición configurable (default: 5 segundos) y presupuesto total opcional
+  (`total_timeout`)
 - **Context Manager:** Soporte para `async with`
 
 ---
@@ -503,4 +505,4 @@ Todos los métodos públicos usan solo:
 ---
 
 **Autor:** Documentación generada para el proyecto GeoFinder ICGC  
-**Licencia:** MIT
+**Licencia:** GPL-2.0-or-later

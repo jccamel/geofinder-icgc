@@ -5,7 +5,7 @@
 - **Name**: Open ICGC Plugin for QGIS
 - **Repository**: https://github.com/OpenICGC/QgisPlugin
 - **Author**: Institut Cartogràfic i Geològic de Catalunya (ICGC)
-- **License**: GPL-2.0
+- **License**: GPL-2.0-or-later
 - **Component Used**: `geofinder3/` (geocoding functionality)
 - **Base Version**: v1.1.28 (2025-11-25)
 - **Base Commit**: `7f8c283`
@@ -19,7 +19,7 @@
 | Current File | Original File | Modifications |
 |--------------|---------------|---------------|
 | `geofinder/geofinder.py` | `geofinder3/geofinder.py` | Removed cadastral search, simplified API, improved error handling |
-| `geofinder/pelias.py` | `geofinder3/pelias.py` | Migrated from `urllib` to `requests`, added retry logic and custom exceptions |
+| `geofinder/pelias.py` | `geofinder3/pelias.py` | Migrated from `urllib` to async `httpx`, added an injectable HTTP transport, retry logic and custom exceptions |
 
 ### New Files (Not from Fork)
 
@@ -53,7 +53,7 @@ on `mcp-secure-core`.
 - ✅ Standalone Python package (pip installable)
 
 #### Modernizations
-- 🔄 HTTP client: `urllib` → `requests` with session management
+- 🔄 HTTP client: `urllib` → async `httpx` (`httpx.AsyncClient`), behind an injectable transport
 - 🔄 Error handling: Generic exceptions → Specific exception classes
 - 🔄 Dependencies: Heavy QGIS stack → Minimal (stdlib + optional pyproj)
 - 🔄 Structure: QGIS plugin → Standard Python package
@@ -61,7 +61,7 @@ on `mcp-secure-core`.
 
 ## GPL-2.0 Compliance
 
-✅ **License Maintained**: Same GPL-2.0 license as original  
+✅ **License Maintained**: GPL-2.0-or-later, as the original  
 ✅ **Attribution**: ICGC credited as original author in all files  
 ✅ **Source Available**: Public repository on GitHub  
 ✅ **Changes Documented**: This file and commit history  
