@@ -22,11 +22,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   3.11 and 3.12. Publishing to PyPI now requires those checks and a tag equal to `__version__`.
 - Weekly contract tests against the ICGC service (`.github/workflows/contract.yml`) and real
   response fixtures captured with `scripts/capture_icgc_fixtures.py`.
+- Injectable HTTP transport: `HTTPTransport` protocol (GET to a full URL returning
+  `TransportResponse(status_code, text, url)`), default `HttpxTransport`, and `transport=` in
+  `PeliasClient` and `GeoFinder`. Retries, status handling, JSON parsing and `features`
+  validation behave the same with any transport. Passing `http_client=` and `transport=`
+  together raises `ConfigurationError`.
+- `total_timeout=` in `PeliasClient` and `GeoFinder`: a time budget for each public call, all its
+  requests (serial or parallel), retries and backoff included; it ends with
+  `ServiceTimeoutError`. Nested calls never extend it; batches keep the results obtained in time.
+- Public query parser: `parse_query(text, default_epsg)` and `GeoFinder.parse_query`, returning
+  `RectangleQuery`, `CoordinateQuery`, `RoadQuery`, `AddressQuery` or `PlacenameQuery`.
+  `find()` now dispatches on it, so classification and search always agree.
 
 ### Changed
 - Tests without the `integration` marker can no longer reach the network; 36 offline tests in
   `tests/integration/` that were skipped by mistake now run by default.
 - ruff targets Python 3.10, the minimum supported version.
+- `PeliasClient.client` is annotated `httpx.AsyncClient | None`: it is `None` only when a
+  custom `transport=` is injected; otherwise it is the httpx client in use, as before.
+- After a failed request, `PeliasClient.last_sent()` returns the URL actually sent, query
+  included (2.4.2 returned the base URL without parameters). After a success it is unchanged.
+- The `__cause__` of the final errors raised by `PeliasClient` is now the library exception
+  reported by the transport (whose own cause is the httpx exception) instead of the httpx
+  exception itself. Types, messages and `details` are unchanged.
+- The bundled MCP tool `parse_search_query` uses `parse_query` instead of private methods. A
+  text with an empty street, such as `", 10, Barcelona"`, is now reported as `placename`, which
+  is how `find()` already searched it.
 
 ## [2.4.2] - 2026-02-17
 

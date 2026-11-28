@@ -32,6 +32,15 @@ Tipos de búsqueda soportados:
 Modelos de Datos (Pydantic):
     Los resultados son objetos GeoResult validados, permitiendo acceso
     tanto por atributo (r.nom) como por clave (r['nom']).
+
+Clasificación de consultas:
+    parse_query("C-32 km 10") devuelve un RoadQuery (kind="road"). find() decide
+    la búsqueda con este mismo parser.
+
+Transporte HTTP inyectable:
+    Las peticiones salen por un HTTPTransport (por defecto HttpxTransport). Para usar
+    un cliente de red propio: GeoFinder(transport=mi_transporte). total_timeout limita
+    cada llamada pública entera, reintentos incluidos.
 """
 
 from .exceptions import (

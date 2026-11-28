@@ -117,21 +117,21 @@ excepción y tiempo.
 
 **Independent Test**: suite previa + guarda de API.
 
-- [ ] T030 [P] [US4] Tests en tests/unit/test_transport.py y tests/unit/test_transport_geofinder.py: `http_client=` + `transport=` → `ConfigurationError` en `PeliasClient(...)` y en `GeoFinder(...)` (en el constructor, sin petición); `PeliasClient(url, http_client=c)` usa `c`, `client is c`, `close()` no lo cierra
-- [ ] T031 [US4] Implementar la validación `http_client` + `transport` en `PeliasClient.__init__` (geofinder/pelias.py) y en `GeoFinder.__init__` (geofinder/geofinder.py)
-- [ ] T032 [US4] Actualizar tests/unit/test_public_api.py (research R11): `__all__` debe contener todo lo de la referencia y, como añadidos, exactamente `HTTPTransport`, `HttpxTransport`, `TransportResponse`, `parse_query`, `ParsedQuery`, `RectangleQuery`, `CoordinateQuery`, `RoadQuery`, `AddressQuery`, `PlacenameQuery`; `ALLOWED_ADDITIONS` con `transport=None` y `total_timeout=None` en `PeliasClient.__init__` y `GeoFinder.__init__`. Justificar el cambio en el mensaje del commit (research R11, constitución III)
-- [ ] T033 [US4] Exportar los nuevos nombres en geofinder/__init__.py (`__all__` e imports) y mencionar transporte y parser en el docstring del paquete
-- [ ] T034 [US4] Ejecutar la suite completa y tests/integration/test_dependency_injection.py sin cambios
+- [X] T030 [P] [US4] Tests en tests/unit/test_transport.py y tests/unit/test_transport_geofinder.py: `http_client=` + `transport=` → `ConfigurationError` en `PeliasClient(...)` y en `GeoFinder(...)` (en el constructor, sin petición); `PeliasClient(url, http_client=c)` usa `c`, `client is c`, `close()` no lo cierra
+- [X] T031 [US4] Implementar la validación `http_client` + `transport` en `PeliasClient.__init__` (geofinder/pelias.py) y en `GeoFinder.__init__` (geofinder/geofinder.py)
+- [X] T032 [US4] Actualizar tests/unit/test_public_api.py (research R11): `__all__` debe contener todo lo de la referencia y, como añadidos, exactamente `HTTPTransport`, `HttpxTransport`, `TransportResponse`, `parse_query`, `ParsedQuery`, `RectangleQuery`, `CoordinateQuery`, `RoadQuery`, `AddressQuery`, `PlacenameQuery`; `ALLOWED_ADDITIONS` con `transport=None` y `total_timeout=None` en `PeliasClient.__init__` y `GeoFinder.__init__`. Justificar el cambio en el mensaje del commit (research R11, constitución III)
+- [X] T033 [US4] Exportar los nuevos nombres en geofinder/__init__.py (`__all__` e imports) y mencionar transporte y parser en el docstring del paquete
+- [X] T034 [US4] Ejecutar la suite completa y tests/integration/test_dependency_injection.py sin cambios
 
 ---
 
 ## Phase 7: Polish & Cross-Cutting
 
-- [ ] T035 [P] Documentar transporte, presupuesto y `parse_query` en README.md (sección de uso con ejemplo del adaptador de contracts/transport.md) y la ayuda de test `pelias_mock` en README-DEV.md
-- [ ] T036 [P] Añadir en CHANGELOG.md, bajo [Unreleased]: Added (transporte, `total_timeout`, `parse_query` y modelos) y Changed (anotación de `PeliasClient.client`, `last_sent()` tras fallo incluye la query, `__cause__` de errores finales, `parse_search_query` con calle vacía → `placename`), según contracts/public-api.md
-- [ ] T037 [P] Marcar B6 y el principio V como hechos en MEJORAS.md (local) con referencia a esta feature
-- [ ] T038 Gate final: `uv run --no-sync ruff check .`, `uv run --no-sync mypy geofinder`, `uv run --no-sync pytest` con `UV_PYTHON=3.10`, `3.11` y `3.12`; y `uv run --no-sync pytest --integration -m contract -v --no-cov` contra el ICGC (FR-012); anotar resultados en «Notas de ejecución»
-- [ ] T039 Recorrer specs/002-transporte-parser/quickstart.md completo y comprobar SC-001..SC-006
+- [X] T035 [P] Documentar transporte, presupuesto y `parse_query` en README.md (sección de uso con ejemplo del adaptador de contracts/transport.md) y la ayuda de test `pelias_mock` en README-DEV.md
+- [X] T036 [P] Añadir en CHANGELOG.md, bajo [Unreleased]: Added (transporte, `total_timeout`, `parse_query` y modelos) y Changed (anotación de `PeliasClient.client`, `last_sent()` tras fallo incluye la query, `__cause__` de errores finales, `parse_search_query` con calle vacía → `placename`), según contracts/public-api.md
+- [X] T037 [P] Marcar B6 y el principio V como hechos en MEJORAS.md (local) con referencia a esta feature
+- [X] T038 Gate final: `uv run --no-sync ruff check .`, `uv run --no-sync mypy geofinder`, `uv run --no-sync pytest` con `UV_PYTHON=3.10`, `3.11` y `3.12`; y `uv run --no-sync pytest --integration -m contract -v --no-cov` contra el ICGC (FR-012); anotar resultados en «Notas de ejecución»
+- [X] T039 Recorrer specs/002-transporte-parser/quickstart.md completo y comprobar SC-001..SC-006
 
 ---
 
@@ -175,3 +175,12 @@ excepción y tiempo.
 - T026: los cuatro detectores se movieron a geofinder/query.py; `GeoFinder._parse_*` son
   `staticmethod` que apuntan a ellos (mismo retorno, tests de parsing previos sin cambios).
 - T029 (US3): 370 passed / 16 skipped; `grep _parse_ geofinder/mcp_server.py` vacío.
+- T034 (US4): test_public_api + test_dependency_injection: 46 passed, sin cambios en este último.
+- T037: MEJORAS.md marca B6 y el punto de inyección de transporte (sección E); añade B13 (coma
+  decimal ambigua).
+- T038: ruff OK, mypy OK (15 ficheros); 370 passed / 16 skipped en 3.10, 3.11 y 3.12; cobertura
+  89 % (antes 83 %); contrato contra el ICGC real: 9 passed con el transporte por defecto.
+- T039: quickstart contra el ICGC real: `find_sync` por defecto, `find_sync` con transporte propio
+  y `total_timeout=8`, presupuesto de 0,01 s cortado en 0,011 s, `search_nearby` con 5 s → 31
+  resultados. Hallazgo: un cliente httpx inyectado no puede compartirse entre varias llamadas
+  `*_sync` (cada una abre su loop); ya pasaba con `http_client=` en 2.4.2. Documentado en README.

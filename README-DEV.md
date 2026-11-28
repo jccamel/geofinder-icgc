@@ -51,6 +51,14 @@ network: an autouse fixture in `tests/conftest.py` blocks sockets and raises
 `RuntimeError("Acceso a red bloqueado…")`. Use the `pelias_mock` fixture or the real-response
 fixtures in `tests/fixtures/icgc/` instead.
 
+- `pelias_mock` (in `tests/conftest.py`) replaces the `get` of every `PeliasClient`'s httpx
+  client. `add_pattern_response(pattern, ...)` matches `pattern` against the URL path or any
+  decoded query value (query parameters travel in the URL, not in `params=`).
+- `tests/fakes.py` has `RecordingTransport`, a transport double that records every URL and
+  timeout, and `icgc_fixture_handler`, which answers with the real captures in
+  `tests/fixtures/icgc/` according to the endpoint and layers. Use it with
+  `GeoFinder(transport=RecordingTransport(icgc_fixture_handler))`.
+
 ```bash
 # Tests against the real ICGC service (skipped unless --integration is given)
 uv run pytest --integration
