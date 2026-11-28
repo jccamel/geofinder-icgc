@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-11-28
+
 ### Migration
 Search results change in 3.0.0. Each row has a test.
 
@@ -226,6 +228,9 @@ Search results change in 3.0.0. Each row has a test.
 
 ---
 
+[Unreleased]: https://github.com/jccamel/geofinder-icgc/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/jccamel/geofinder-icgc/compare/v2.4.2...v3.0.0
+[2.4.2]: https://github.com/jccamel/geofinder-icgc/compare/v2.4.0...v2.4.2
 [2.4.0]: https://github.com/jccamel/geofinder-icgc/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/jccamel/geofinder-icgc/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/jccamel/geofinder-icgc/compare/v2.0.0...v2.2.0

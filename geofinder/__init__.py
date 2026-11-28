@@ -67,7 +67,7 @@ from .query import (
 )
 from .transport import HTTPTransport, HttpxTransport, TransportResponse
 
-__version__ = "2.4.2"
+__version__ = "3.0.0"
 __author__ = "ICGC / Adapted for standalone use by Goalnefesh"
 __all__ = [
     "GeoFinder",
