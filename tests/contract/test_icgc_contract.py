@@ -55,3 +55,19 @@ async def test_observation_size_is_per_layer(icgc_client: PeliasClient) -> None:
         f"CONTRATO: {SEARCH} size_por_capa: size=1 devuelve {dict(per_layer)}; "
         "se esperaba como mucho 1 feature por capa"
     )
+
+
+# Lo que la librería promete sobre el servicio real (feature 003, SC-001, SC-002).
+
+
+async def test_geofinder_municipio_primero_y_size_maximo(icgc_client: PeliasClient) -> None:
+    from geofinder import GeoFinder
+
+    async with GeoFinder(cache_size=0) as gf:
+        first = (await gf.find("Barcelona"))[0]
+        assert (first.nom, first.idTipus) == ("Barcelona", 1), (
+            f"CONTRATO: {SEARCH} municipio_primero: find('Barcelona')[0] es "
+            f"{first.nom!r} (idTipus={first.idTipus}); el ICGC ya no marca el municipio como "
+            "topo1 con id_tipus 1"
+        )
+        assert len(await gf.autocomplete("Barc", size=5)) <= 5

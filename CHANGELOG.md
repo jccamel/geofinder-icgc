@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Migration
+Search results change in 3.0.0. Each row has a test.
+
+| Before (2.4.2) | Now | How to adapt |
+|---|---|---|
+| `find("Barcelona")` with `size=10` returned 10 addresses («Carretera de Barcelona», …) and `search_nearby` used the first one | Toponyms are ranked: municipality, other `topo1`, `topo2`, other layers; `find("Barcelona")[0]` is the city | To get a street, search it as an address (`"Carrer X 10, Municipi"`) or use `find_address` |
+| `autocomplete` kept the ICGC order | Same ranking as toponyms | — |
+| `autocomplete`, `find_placename`, `find_road`, `find_address`, `find_reverse` could return up to 3×`size` (the ICGC `size` is per layer) | At most `size` ICGC results (plus the `Coordenada`/`Rectangle` entry where it applies); `search_nearby` at most `max_results` | Ask for a larger `size` if you need more |
+| `"430000,5 4580000,5"` → rectangle (430000, 5, 4580000, 5) | Point (430000.5, 4580000.5); only when numbers are space-separated | — |
+| `is_rectangle(find("x1 y1 x2 y2"))` → `False`; `find` trimmed to `size` and could drop the `Rectangle`/`Coordenada` entry | `True`; the own entry is always kept (up to `size` ICGC results + 1) | Code expecting exactly `size` items for coordinate or rectangle searches gets one more |
+| `find(text, size=0)` → `[]` | `size <= 0` → `default_size` in every method | To skip a search, don't call it |
+| Searching after `close()` failed | Works (a new client is created) | — |
+| `find_reverse(..., layers="topo1")` → no results | Translated to `tops` | — |
+| `find_reverse_response` from cache had `time_ms=None` | Time of the cache hit | — |
+
 ### Fixed
 - `find_batch` passed `use_cache` into the `size` slot of `find_response`: every batch query
   returned a single result and `use_cache=False` was ignored.
@@ -16,6 +31,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   argument (as in 2.4.0) and the `ServiceError` raised for responses without `features`.
 - `geofinder.utils.logging` (and therefore the MCP server) failed to import on Python 3.10
   (`datetime.UTC`).
+- `find()` caches exactly the list it returns. Duplicate results of a coordinate search are
+  detected by layer, name, type and coordinates (the ICGC sends no `id`); results with the same
+  name in different layers are both kept.
 
 ### Added
 - CI on push and pull request to `develop` and `master`: ruff, mypy and pytest on Python 3.10,
@@ -33,6 +51,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Public query parser: `parse_query(text, default_epsg)` and `GeoFinder.parse_query`, returning
   `RectangleQuery`, `CoordinateQuery`, `RoadQuery`, `AddressQuery` or `PlacenameQuery`.
   `find()` now dispatches on it, so classification and search always agree.
+- `find_sync` and `find_response_sync` accept `size=`; `find_batch_sync` and
+  `find_reverse_batch_sync` accept `ignore_errors=` (keyword-only), like their async versions.
 
 ### Changed
 - Tests without the `integration` marker can no longer reach the network; 36 offline tests in

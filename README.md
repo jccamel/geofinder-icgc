@@ -60,6 +60,14 @@ Automatically detects the search type based on input:
 - **Roads:** `"C-32 km 10"`
 - **Rectangles:** `"X1 Y1 X2 Y2"`
 
+Toponym results come municipality first, then other `topo1` places, `topo2` places and any other
+layer, so `find("Barcelona")[0]` is the city. `size` is a maximum (`None` or `<= 0` means
+`default_size`); coordinate and rectangle searches add their own `Coordenada`/`Rectangle` entry on
+top of the `size` results from the ICGC. With space-separated numbers a comma is a decimal
+separator (`"430000,5 4580000,5"` is a point); without spaces it separates numbers
+(`"430000,4580000"`, `"1,2,3,4"`). An empty or blank text returns `[]` without calling the
+service.
+
 ### 2. Reverse Geocoding (`find_reverse` / `find_reverse_sync`)
 Find places or addresses from coordinates.
 ```python

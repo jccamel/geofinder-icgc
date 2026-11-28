@@ -121,12 +121,12 @@ que tocan ese fichero van en serie.
 
 ## Phase 7: Polish & Cross-Cutting
 
-- [ ] T032 [P] Test de contrato en tests/contract/test_icgc_contract.py (marca `contract` e `integration`, como los existentes): contra el ICGC real, `GeoFinder().find("Barcelona")[0]` es el municipio (`nom == "Barcelona"`, `idTipus == 1`) y `len(autocomplete("Barc", size=5)) <= 5`
-- [ ] T033 [P] Documentar en README.md: los topónimos se ordenan (municipio primero), `size` es un máximo (más la entrada propia en coordenadas/rectángulo), coma decimal con espacios, búsqueda sin texto devuelve `[]` sin consultar el servicio (B12)
-- [ ] T034 [P] Añadir a CHANGELOG.md, bajo [Unreleased], una sección «Migración» (o completarla) con cada fila de contracts/behaviour-changes.md, y en Added los nuevos parámetros de los `*_sync`
-- [ ] T035 [P] Marcar B1–B5, B8–B13 como hechos en MEJORAS.md (local) con referencia a esta feature
-- [ ] T036 Gate final: ruff, mypy y pytest con `UV_PYTHON=3.10`, `3.11` y `3.12`; `uv run --no-sync pytest --integration -m contract -v --no-cov`; anotar resultados
-- [ ] T037 Recorrer specs/003-fallos-menores/quickstart.md y comprobar SC-001..SC-005
+- [X] T032 [P] Test de contrato en tests/contract/test_icgc_contract.py (marca `contract` e `integration`, como los existentes): contra el ICGC real, `GeoFinder().find("Barcelona")[0]` es el municipio (`nom == "Barcelona"`, `idTipus == 1`) y `len(autocomplete("Barc", size=5)) <= 5`
+- [X] T033 [P] Documentar en README.md: los topónimos se ordenan (municipio primero), `size` es un máximo (más la entrada propia en coordenadas/rectángulo), coma decimal con espacios, búsqueda sin texto devuelve `[]` sin consultar el servicio (B12)
+- [X] T034 [P] Añadir a CHANGELOG.md, bajo [Unreleased], una sección «Migración» (o completarla) con cada fila de contracts/behaviour-changes.md, y en Added los nuevos parámetros de los `*_sync`
+- [X] T035 [P] Marcar B1–B5, B8–B13 como hechos en MEJORAS.md (local) con referencia a esta feature
+- [X] T036 Gate final: ruff, mypy y pytest con `UV_PYTHON=3.10`, `3.11` y `3.12`; `uv run --no-sync pytest --integration -m contract -v --no-cov`; anotar resultados
+- [X] T037 Recorrer specs/003-fallos-menores/quickstart.md y comprobar SC-001..SC-005
 
 ---
 
@@ -165,3 +165,8 @@ que tocan ese fichero van en serie.
 - T017: 418 passed, 16 skipped.
 - T020/T025: el test de B3 ya pasaba antes de US4 (lo resolvió T013); T025 solo añade `time_ms`.
 - T031: 431 passed, 16 skipped.
+- T036: ruff, mypy y pytest en verde con 3.10, 3.11 y 3.12 (431 passed, 17 skipped; el skip
+  nuevo es el test de contrato añadido); contrato contra el ICGC real: 10 passed.
+- T037: quickstart contra el ICGC real: `find_sync("Barcelona")[0]` = Barcelona «Cap de
+  municipi»; `autocomplete_sync("Barc", size=5)` → 5; `"430000,5 4580000,5"` → «Punt 430000.50
+  4580000.50»; `is_rectangle` → True; `find_reverse(layers="topo1")` = mismo resultado que `tops`.
