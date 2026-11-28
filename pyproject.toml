@@ -63,6 +63,7 @@ dev = [
     "mypy>=1.5",
     "fastmcp>=2.13.0",  # Para desarrollo del servidor MCP
     "pytest-asyncio>=0.23.0",
+    "pyproj>=3.0",  # Tests de transformaciones y búsqueda por coordenadas (research R7)
 ]
 
 
@@ -93,7 +94,7 @@ version = {attr = "geofinder.__version__"}
 # Configuración de Ruff (linter y formatter)
 [tool.ruff]
 line-length = 100
-target-version = "py312"
+target-version = "py310"
 
 [tool.ruff.lint]
 select = [
@@ -144,6 +145,7 @@ addopts = [
 asyncio_mode = "auto"
 markers = [
     "integration: tests that require real connectivity to ICGC services",
+    "contract: tests de contrato contra el servicio real del ICGC (requieren --integration)",
 ]
 
 # Configuración de coverage

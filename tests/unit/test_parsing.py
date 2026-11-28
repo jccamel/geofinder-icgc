@@ -30,12 +30,36 @@ async def test_parse_address_robustness():
         result = gf._parse_address(text)
         assert result == expected, f"Fallo en: {text}. Esperado {expected}, obtenido {result}"
 
+def _features(n, layer="topo1"):
+    """Features con la forma real del ICGC (ver tests/fixtures/icgc/)."""
+    return {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [2.17 + i / 1000, 41.38]},
+                "properties": {
+                    "layer": layer,
+                    "nom": f"Lloc {i}",
+                    "etiqueta": f"Lloc {i}, Barcelona",
+                    "municipi": "Barcelona",
+                    "comarca": "Barcelonès",
+                    "id_municipi": "080193",
+                    "id_comarca": "13",
+                    "addendum": {"id_tipus": 1, "tipus": "Cap de municipi"},
+                },
+            }
+            for i in range(n)
+        ],
+    }
+
+
 @pytest.mark.asyncio
-async def test_find_with_size():
+async def test_find_with_size(pelias_mock):
     """Verifica que el parámetro size limita los resultados."""
+    pelias_mock.add_response(json_data=_features(5))
     gf = GeoFinder()
 
-    # Buscar algo que devuelva muchos resultados (ej: 'Barcelona')
     results_5 = await gf.find("Barcelona", size=5)
     assert len(results_5) <= 5
 
@@ -45,8 +69,9 @@ async def test_find_with_size():
     await gf.close()
 
 @pytest.mark.asyncio
-async def test_response_performance_metadata():
+async def test_response_performance_metadata(pelias_mock):
     """Verifica que GeoResponse incluye el tiempo de ejecución."""
+    pelias_mock.add_response(json_data=_features(2))
     gf = GeoFinder()
 
     response = await gf.find_response("Montserrat")

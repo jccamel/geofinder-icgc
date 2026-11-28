@@ -24,9 +24,9 @@ comprueba que **falla** antes de tocar el código.
 
 **Purpose**: dependencias de desarrollo y configuración de herramientas
 
-- [ ] T001 Añadir `"pyproj>=3.0"` al extra `dev` de `pyproject.toml` (comentario: «tests de transformaciones y búsqueda por coordenadas; R7») y ejecutar `uv lock` para actualizar `uv.lock`
-- [ ] T002 [P] Cambiar `[tool.ruff] target-version = "py312"` a `"py310"` en `pyproject.toml` (D6, FR-009)
-- [ ] T003 [P] Registrar el marcador `"contract: tests de contrato contra el servicio real del ICGC (requieren --integration)"` en `[tool.pytest.ini_options] markers` de `pyproject.toml`
+- [X] T001 Añadir `"pyproj>=3.0"` al extra `dev` de `pyproject.toml` (comentario: «tests de transformaciones y búsqueda por coordenadas; R7») y ejecutar `uv lock` para actualizar `uv.lock`
+- [X] T002 [P] Cambiar `[tool.ruff] target-version = "py312"` a `"py310"` en `pyproject.toml` (D6, FR-009)
+- [X] T003 [P] Registrar el marcador `"contract: tests de contrato contra el servicio real del ICGC (requieren --integration)"` en `[tool.pytest.ini_options] markers` de `pyproject.toml`
 
 ---
 
@@ -37,11 +37,11 @@ fallos ocultos que las historias corrigen.
 
 **⚠️ CRITICAL**: ninguna historia empieza hasta terminar esta fase
 
-- [ ] T004 En `tests/conftest.py`, `pytest_collection_modifyitems`: sustituir `if "integration" in item.keywords` por `if item.get_closest_marker("integration")` (hoy el nombre del paquete `tests/integration` cuenta como keyword y salta sus 36 tests sin red)
-- [ ] T005 En `tests/conftest.py`, añadir un fixture `autouse` que, salvo en tests con marca `integration`, parchee `socket.socket.connect` y `asyncio.base_events.BaseEventLoop.create_connection` para lanzar `RuntimeError("Acceso a red bloqueado en tests sin marca integration")` (R7, FR-014; sin dependencias nuevas)
-- [ ] T006 [P] Añadir `pytestmark = pytest.mark.integration` a `tests/integration/test_batch.py` (sus 3 tests llaman al ICGC real)
-- [ ] T007 [P] Reescribir `test_find_with_size` y `test_response_performance_metadata` en `tests/unit/test_parsing.py` para usar el fixture `pelias_mock` de `tests/conftest.py` en lugar del servicio real (mock con ≥5 features para «Barcelona»; mismas aserciones)
-- [ ] T008 Ejecutar `uv run pytest --no-cov -q` y anotar en el commit los fallos que aparecen (esperados: `test_malformed_json_response`, `test_latency_spike_causing_timeout` en `tests/integration/test_complex_failures.py`, y `test_version_available`); no corregirlos aquí
+- [X] T004 En `tests/conftest.py`, `pytest_collection_modifyitems`: sustituir `if "integration" in item.keywords` por `if item.get_closest_marker("integration")` (hoy el nombre del paquete `tests/integration` cuenta como keyword y salta sus 36 tests sin red)
+- [X] T005 En `tests/conftest.py`, añadir un fixture `autouse` que, salvo en tests con marca `integration`, parchee `socket.socket.connect` y `asyncio.base_events.BaseEventLoop.create_connection` para lanzar `RuntimeError("Acceso a red bloqueado en tests sin marca integration")` (R7, FR-014; sin dependencias nuevas)
+- [X] T006 [P] Añadir `pytestmark = pytest.mark.integration` a `tests/integration/test_batch.py` (sus 3 tests llaman al ICGC real)
+- [X] T007 [P] Reescribir `test_find_with_size` y `test_response_performance_metadata` en `tests/unit/test_parsing.py` para usar el fixture `pelias_mock` de `tests/conftest.py` en lugar del servicio real (mock con ≥5 features para «Barcelona»; mismas aserciones)
+- [X] T008 Ejecutar `uv run pytest --no-cov -q` y anotar en el commit los fallos que aparecen (esperados: `test_malformed_json_response`, `test_latency_spike_causing_timeout` en `tests/integration/test_complex_failures.py`, y `test_version_available`); no corregirlos aquí
 
 **Checkpoint**: suite sin red completa en ejecución; los fallos restantes son los de las historias.
 

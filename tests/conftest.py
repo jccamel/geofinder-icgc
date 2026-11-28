@@ -1,8 +1,30 @@
+import asyncio
+import socket
 
 import httpx
 import pytest
 
 from geofinder import GeoFinder
+
+NETWORK_BLOCKED = "Acceso a red bloqueado en tests sin marca integration"
+
+
+@pytest.fixture(autouse=True)
+def _block_network(request, monkeypatch):
+    """Bloquea la red en todo test sin marca ``integration`` (constitución III, FR-014)."""
+    if request.node.get_closest_marker("integration"):
+        return
+
+    def blocked_connect(*args, **kwargs):
+        raise RuntimeError(NETWORK_BLOCKED)
+
+    async def blocked_create_connection(*args, **kwargs):
+        raise RuntimeError(NETWORK_BLOCKED)
+
+    monkeypatch.setattr(socket.socket, "connect", blocked_connect)
+    monkeypatch.setattr(
+        asyncio.base_events.BaseEventLoop, "create_connection", blocked_create_connection
+    )
 
 
 @pytest.fixture
@@ -107,5 +129,6 @@ def pytest_collection_modifyitems(config, items):
         return
     skip_integration = pytest.mark.skip(reason="need --integration option to run")
     for item in items:
-        if "integration" in item.keywords:
+        # get_closest_marker: el nombre del paquete tests/integration NO cuenta como marca
+        if item.get_closest_marker("integration"):
             item.add_marker(skip_integration)

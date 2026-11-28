@@ -15,6 +15,9 @@ import pytest
 
 from geofinder import GeoFinder
 
+# Estos tests llaman al servicio real del ICGC.
+pytestmark = pytest.mark.integration
+
 
 @pytest.fixture
 async def gf():
