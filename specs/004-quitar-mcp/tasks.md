@@ -87,9 +87,9 @@ Sin tareas: no hay infraestructura compartida que preparar.
 
 ## Phase 6: Polish & Cross-Cutting
 
-- [ ] T017 Marcar D1, D2 y D10 como hechos en MEJORAS.md (local) con referencia a esta feature
-- [ ] T018 Gate final: ruff, mypy y pytest con `UV_PYTHON=3.10`, `3.11` y `3.12` (`uv run --extra dev ...`); comprobar con `-rs` que los únicos tests saltados son los de `--integration`; anotar resultados
-- [ ] T019 Quickstart §3: `uv build --wheel -o <scratchpad>/dist`, y con `unzip -l` comprobar que el wheel no contiene `mcp_server.py` ni `entry_points.txt`; anotar el resultado
+- [X] T017 Marcar D1, D2 y D10 como hechos en MEJORAS.md (local) con referencia a esta feature
+- [X] T018 Gate final: ruff, mypy y pytest con `UV_PYTHON=3.10`, `3.11` y `3.12` (`uv run --extra dev ...`); comprobar con `-rs` que los únicos tests saltados son los de `--integration`; anotar resultados
+- [X] T019 Quickstart §3: `uv build --wheel -o <scratchpad>/dist`, y con `unzip -l` comprobar que el wheel no contiene `mcp_server.py` ni `entry_points.txt`; anotar el resultado
 
 ---
 
@@ -127,3 +127,8 @@ Sin tareas: no hay infraestructura compartida que preparar.
   no está (`test_packaging.py`, `test_no_mcp_server`) y (b) las recetas FastAPI de COOKBOOK.md:
   enseñan a usar la librería dentro de una app FastAPI del usuario, no son parte del paquete ni
   una dependencia; se mantienen. `uv.lock` no aparece.
+- T018: ruff, mypy y pytest en verde con 3.10, 3.11 y 3.12: 384 passed, 17 skipped; los 17 saltos
+  son todos «need --integration option to run».
+- T019: `uv build --wheel`: el wheel contiene solo `geofinder/` (14 módulos) y `dist-info`; sin
+  `mcp_server.py` ni `entry_points.txt`; METADATA sin extra `mcp`, sin `fastmcp`/`fastapi`, sin
+  `Framework :: FastAPI` y con keywords sin `mcp`/`fastapi`.
