@@ -1,0 +1,205 @@
+{
+  "_captured": {
+    "date": "2026-11-28",
+    "endpoint": "/geocodificador/cerca",
+    "params": {
+      "text": "Manresa",
+      "size": 10
+    }
+  },
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.1853958,
+          41.48376596
+        ]
+      },
+      "properties": {
+        "layer": "address",
+        "addendum": {
+          "bbox": "2.18521818,41.48369269,2.18557342,41.48383923",
+          "bbox_utm": "431978.71,4592774.19,432008.52,4592790.18",
+          "coordinates_utm": [
+            431993.62,
+            4592782.18
+          ]
+        },
+        "nom": "Passatge de Manresa",
+        "id_municipi": "081252",
+        "municipi": "Montcada i Reixac",
+        "id_comarca": "40",
+        "comarca": "Vallès Occidental",
+        "portal": "",
+        "llogaret": "Montcada",
+        "tipus_via": "Passatge",
+        "tipus_via_a": "ptge.",
+        "nexe_via": "de",
+        "nom_via": "Manresa",
+        "codi_via_ine": "00000",
+        "codi_postal": "0",
+        "etiqueta": "Passatge de Manresa, Montcada i Reixac (Montcada) - [primer portal]"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1.89844084,
+          41.51955748
+        ]
+      },
+      "properties": {
+        "layer": "address",
+        "addendum": {
+          "bbox": "1.8984406,41.5136005,1.8997741,41.51968813",
+          "bbox_utm": "408079.34,4596359.84,408199.22,4597034.29",
+          "coordinates_utm": [
+            408087.79,
+            4597021.2
+          ]
+        },
+        "nom": "Carrer de Manresa",
+        "id_municipi": "080018",
+        "municipi": "Abrera",
+        "id_comarca": "11",
+        "comarca": "Baix Llobregat",
+        "portal": "",
+        "llogaret": "Abrera",
+        "tipus_via": "Carrer",
+        "tipus_via_a": "c.",
+        "nexe_via": "de",
+        "nom_via": "Manresa",
+        "codi_via_ine": "00094",
+        "codi_postal": "08630",
+        "etiqueta": "Carrer de Manresa, Abrera - [primer portal]"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1.82699748,
+          41.72326357
+        ]
+      },
+      "properties": {
+        "layer": "topo1",
+        "addendum": {
+          "id_tipus": 1,
+          "tipus": "Cap de municipi",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            402434,
+            4619716
+          ]
+        },
+        "nom": "Manresa",
+        "id_municipi": "81136",
+        "municipi": "Manresa",
+        "id_comarca": "07",
+        "comarca": "Bages",
+        "etiqueta": "Manresa"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.26316985,
+          41.4607879
+        ]
+      },
+      "properties": {
+        "layer": "topo1",
+        "addendum": {
+          "id_tipus": 16,
+          "tipus": "Barri",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            438465,
+            4590173
+          ]
+        },
+        "nom": "el Manresà",
+        "id_municipi": "80155",
+        "municipi": "Badalona",
+        "id_comarca": "13",
+        "comarca": "Barcelonès",
+        "etiqueta": "el Manresà, Badalona"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1.15614452,
+          41.15808927
+        ]
+      },
+      "properties": {
+        "layer": "topo2",
+        "addendum": {
+          "id_tipus": 4,
+          "tipus": "Edificació",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            345296,
+            4557945
+          ]
+        },
+        "nom": "Mas Manresa",
+        "id_municipi": "430477",
+        "municipi": "Constantí",
+        "id_comarca": "36",
+        "comarca": "Tarragonès",
+        "etiqueta": "Mas Manresa, Constantí"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1.27094336,
+          42.49718387
+        ]
+      },
+      "properties": {
+        "layer": "topo2",
+        "addendum": {
+          "id_tipus": 4,
+          "tipus": "Edificació",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            357922,
+            4706429
+          ]
+        },
+        "nom": "Cal Manresà",
+        "id_municipi": "250899",
+        "municipi": "Farrera",
+        "id_comarca": "26",
+        "comarca": "Pallars Sobirà",
+        "etiqueta": "Cal Manresà, Farrera"
+      }
+    }
+  ],
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  }
+}

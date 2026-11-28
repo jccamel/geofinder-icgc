@@ -1,0 +1,205 @@
+{
+  "_captured": {
+    "date": "2026-11-28",
+    "endpoint": "/geocodificador/cerca",
+    "params": {
+      "text": "Girona",
+      "size": 10
+    }
+  },
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1.87389342,
+          41.70018379
+        ]
+      },
+      "properties": {
+        "layer": "address",
+        "addendum": {
+          "bbox": "1.87370387,41.70009071,1.87601305,41.70051376",
+          "bbox_utm": "406285.42,4617091.3,406478.18,4617135.76",
+          "coordinates_utm": [
+            406301.33,
+            4617101.43
+          ]
+        },
+        "nom": "Carrer de Girona",
+        "id_municipi": "081825",
+        "municipi": "el Pont de Vilomara i Rocafort",
+        "id_comarca": "7",
+        "comarca": "Bages",
+        "portal": "",
+        "llogaret": "el Pont de Vilomara",
+        "tipus_via": "Carrer",
+        "tipus_via_a": "c.",
+        "nexe_via": "de",
+        "nom_via": "Girona",
+        "codi_via_ine": "00176",
+        "codi_postal": "0",
+        "etiqueta": "Carrer de Girona, el Pont de Vilomara i Rocafort (el Pont de Vilomara) - [primer portal]"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.51310095,
+          41.58189534
+        ]
+      },
+      "properties": {
+        "layer": "address",
+        "addendum": {
+          "bbox": "2.51289492,41.58166028,2.51361644,41.58198998",
+          "bbox_utm": "459395.91,4603444.7,459456.26,4603480.96",
+          "coordinates_utm": [
+            459413.24,
+            4603470.7
+          ]
+        },
+        "nom": "Carrer de Girona",
+        "id_municipi": "082649",
+        "municipi": "Sant Vicenç de Montalt",
+        "id_comarca": "21",
+        "comarca": "Maresme",
+        "portal": "",
+        "llogaret": "Sant Vicenç de Montalt",
+        "tipus_via": "Carrer",
+        "tipus_via_a": "c.",
+        "nexe_via": "de",
+        "nom_via": "Girona",
+        "codi_via_ine": "00372",
+        "codi_postal": "08394",
+        "etiqueta": "Carrer de Girona, Sant Vicenç de Montalt - [primer portal]"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.82466634,
+          41.98319092
+        ]
+      },
+      "properties": {
+        "layer": "topo1",
+        "addendum": {
+          "id_tipus": 1,
+          "tipus": "Cap de municipi",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            485475,
+            4647925
+          ]
+        },
+        "nom": "Girona",
+        "id_municipi": "170792",
+        "municipi": "Girona",
+        "id_comarca": "20",
+        "comarca": "Gironès",
+        "etiqueta": "Girona"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.81597915,
+          41.96223543
+        ]
+      },
+      "properties": {
+        "layer": "topo1",
+        "addendum": {
+          "id_tipus": 3,
+          "tipus": "Entitat de població",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            484751,
+            4645600
+          ]
+        },
+        "nom": "Girona Dos",
+        "id_municipi": "170792",
+        "municipi": "Girona",
+        "id_comarca": "20",
+        "comarca": "Gironès",
+        "etiqueta": "Girona Dos, Girona"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1.44025683,
+          41.78885896
+        ]
+      },
+      "properties": {
+        "layer": "topo2",
+        "addendum": {
+          "id_tipus": 11,
+          "tipus": "Indret",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            370398,
+            4627510
+          ]
+        },
+        "nom": "la Girona",
+        "id_municipi": "80608",
+        "municipi": "Castellfollit de Riubregós",
+        "id_comarca": "06",
+        "comarca": "Anoia",
+        "etiqueta": "la Girona, Castellfollit de Riubregós"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.33105198,
+          42.24556801
+        ]
+      },
+      "properties": {
+        "layer": "topo2",
+        "addendum": {
+          "id_tipus": 4,
+          "tipus": "Edificació",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            444813,
+            4677259
+          ]
+        },
+        "nom": "la Girona",
+        "id_municipi": "171674",
+        "municipi": "Sant Joan de les Abadesses",
+        "id_comarca": "31",
+        "comarca": "Ripollès",
+        "etiqueta": "la Girona, Sant Joan de les Abadesses"
+      }
+    }
+  ],
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  }
+}

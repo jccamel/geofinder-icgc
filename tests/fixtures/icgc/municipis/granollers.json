@@ -1,0 +1,205 @@
+{
+  "_captured": {
+    "date": "2026-11-28",
+    "endpoint": "/geocodificador/cerca",
+    "params": {
+      "text": "Granollers",
+      "size": 10
+    }
+  },
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.13566142,
+          41.47932499
+        ]
+      },
+      "properties": {
+        "layer": "address",
+        "addendum": {
+          "bbox": "2.13506192,41.47878018,2.13622978,41.47938839",
+          "bbox_utm": "427785.97,4592269.46,427884.15,4592336.01",
+          "coordinates_utm": [
+            427836.63,
+            4592329.44
+          ]
+        },
+        "nom": "Carrer de Granollers",
+        "id_municipi": "082665",
+        "municipi": "Cerdanyola del Vallès",
+        "id_comarca": "40",
+        "comarca": "Vallès Occidental",
+        "portal": "",
+        "llogaret": "Cerdanyola del Vallès",
+        "tipus_via": "Carrer",
+        "tipus_via_a": "c.",
+        "nexe_via": "de",
+        "nom_via": "Granollers",
+        "codi_via_ine": "00126",
+        "codi_postal": "08290",
+        "etiqueta": "Carrer de Granollers, Cerdanyola del Vallès - [primer portal]"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1.99969849,
+          41.39382583
+        ]
+      },
+      "properties": {
+        "layer": "address",
+        "addendum": {
+          "bbox": "1.9984082,41.39361124,2.00060243,41.3944709",
+          "bbox_utm": "416267.16,4582937.1,416451.7,4583030.42",
+          "coordinates_utm": [
+            416375.31,
+            4582959.68
+          ]
+        },
+        "nom": "Carrer de Granollers",
+        "id_municipi": "082634",
+        "municipi": "Sant Vicenç dels Horts",
+        "id_comarca": "11",
+        "comarca": "Baix Llobregat",
+        "portal": "",
+        "llogaret": "Sant Vicenç dels Horts",
+        "tipus_via": "Carrer",
+        "tipus_via_a": "c.",
+        "nexe_via": "de",
+        "nom_via": "Granollers",
+        "codi_via_ine": "00105",
+        "codi_postal": "08620",
+        "etiqueta": "Carrer de Granollers, Sant Vicenç dels Horts - [primer portal]"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.28754997,
+          41.60795645
+        ]
+      },
+      "properties": {
+        "layer": "topo1",
+        "addendum": {
+          "id_tipus": 1,
+          "tipus": "Cap de municipi",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            440636,
+            4606495
+          ]
+        },
+        "nom": "Granollers",
+        "id_municipi": "80961",
+        "municipi": "Granollers",
+        "id_comarca": "41",
+        "comarca": "Vallès Oriental",
+        "etiqueta": "Granollers"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1.25596122,
+          41.83413205
+        ]
+      },
+      "properties": {
+        "layer": "topo1",
+        "addendum": {
+          "id_tipus": 22,
+          "tipus": "Disseminat",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            355186,
+            4632831
+          ]
+        },
+        "nom": "Granollers",
+        "id_municipi": "259078",
+        "municipi": "Torrefeta i Florejacs",
+        "id_comarca": "32",
+        "comarca": "Segarra",
+        "etiqueta": "Granollers, Torrefeta i Florejacs"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.87343828,
+          42.38236841
+        ]
+      },
+      "properties": {
+        "layer": "topo2",
+        "addendum": {
+          "id_tipus": 11,
+          "tipus": "Indret",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            324938,
+            4694422
+          ]
+        },
+        "nom": "Granollers",
+        "id_municipi": "252017",
+        "municipi": "Sarroca de Bellera",
+        "id_comarca": "25",
+        "comarca": "Pallars Jussà",
+        "etiqueta": "Granollers, Sarroca de Bellera"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.92270851,
+          42.08424182
+        ]
+      },
+      "properties": {
+        "layer": "topo2",
+        "addendum": {
+          "id_tipus": 11,
+          "tipus": "Indret",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            328187,
+            4661218
+          ]
+        },
+        "nom": "Granollers",
+        "id_municipi": "251288",
+        "municipi": "Llimiana",
+        "id_comarca": "25",
+        "comarca": "Pallars Jussà",
+        "etiqueta": "Granollers, Llimiana"
+      }
+    }
+  ],
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  }
+}

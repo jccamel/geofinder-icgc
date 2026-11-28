@@ -1,0 +1,205 @@
+{
+  "_captured": {
+    "date": "2026-11-28",
+    "endpoint": "/geocodificador/cerca",
+    "params": {
+      "text": "Tarragona",
+      "size": 10
+    }
+  },
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1.8561323,
+          41.63020337
+        ]
+      },
+      "properties": {
+        "layer": "address",
+        "addendum": {
+          "bbox": "1.85607986,41.63011526,1.85630377,41.63047615",
+          "bbox_utm": "404715.85,4609341.61,404735.03,4609381.43",
+          "coordinates_utm": [
+            404720.35,
+            4609351.33
+          ]
+        },
+        "nom": "Carrer de Tarragona",
+        "id_municipi": "080538",
+        "municipi": "Castellbell i el Vilar",
+        "id_comarca": "7",
+        "comarca": "Bages",
+        "portal": "",
+        "llogaret": "el Borràs",
+        "tipus_via": "Carrer",
+        "tipus_via_a": "c.",
+        "nexe_via": "de",
+        "nom_via": "Tarragona",
+        "codi_via_ine": "00293",
+        "codi_postal": "0",
+        "etiqueta": "Carrer de Tarragona, Castellbell i el Vilar (el Borràs) - [primer portal]"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1.67101195,
+          41.2066597
+        ]
+      },
+      "properties": {
+        "layer": "address",
+        "addendum": {
+          "bbox": "1.66986775,41.20657352,1.6717313,41.20711859",
+          "bbox_utm": "388482.49,4562541.93,388639.66,4562600.05",
+          "coordinates_utm": [
+            388578.57,
+            4562550.03
+          ]
+        },
+        "nom": "Carrer de Tarragona",
+        "id_municipi": "080749",
+        "municipi": "Cubelles",
+        "id_comarca": "17",
+        "comarca": "Garraf",
+        "portal": "",
+        "llogaret": "Cubelles",
+        "tipus_via": "Carrer",
+        "tipus_via_a": "c.",
+        "nexe_via": "de",
+        "nom_via": "Tarragona",
+        "codi_via_ine": "00800",
+        "codi_postal": "08880",
+        "etiqueta": "Carrer de Tarragona, Cubelles - [primer portal]"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1.25533043,
+          41.1169279
+        ]
+      },
+      "properties": {
+        "layer": "topo1",
+        "addendum": {
+          "id_tipus": 1,
+          "tipus": "Cap de municipi",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            353527,
+            4553204
+          ]
+        },
+        "nom": "Tarragona",
+        "id_municipi": "431482",
+        "municipi": "Tarragona",
+        "id_comarca": "36",
+        "comarca": "Tarragonès",
+        "etiqueta": "Tarragona"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1.29415613,
+          41.14449303
+        ]
+      },
+      "properties": {
+        "layer": "topo1",
+        "addendum": {
+          "id_tipus": 3,
+          "tipus": "Entitat de població",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            356847,
+            4556200
+          ]
+        },
+        "nom": "els Boscos de Tarragona",
+        "id_municipi": "431482",
+        "municipi": "Tarragona",
+        "id_comarca": "36",
+        "comarca": "Tarragonès",
+        "etiqueta": "els Boscos de Tarragona, Tarragona"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          3.1044794,
+          42.42113626
+        ]
+      },
+      "properties": {
+        "layer": "topo2",
+        "addendum": {
+          "id_tipus": 4,
+          "tipus": "Edificació",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            508595,
+            4696542
+          ]
+        },
+        "nom": "Mas Tarragona",
+        "id_municipi": "170545",
+        "municipi": "Colera",
+        "id_comarca": "02",
+        "comarca": "Alt Empordà",
+        "etiqueta": "Mas Tarragona, Colera"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1.28630693,
+          42.08821626
+        ]
+      },
+      "properties": {
+        "layer": "topo2",
+        "addendum": {
+          "id_tipus": 4,
+          "tipus": "Edificació",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            358270,
+            4660992
+          ]
+        },
+        "nom": "Cal Tarragona",
+        "id_municipi": "251654",
+        "municipi": "Peramola",
+        "id_comarca": "04",
+        "comarca": "Alt Urgell",
+        "etiqueta": "Cal Tarragona, Peramola"
+      }
+    }
+  ],
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  }
+}

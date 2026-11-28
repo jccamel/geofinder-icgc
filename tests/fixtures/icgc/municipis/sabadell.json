@@ -1,0 +1,206 @@
+{
+  "_captured": {
+    "date": "2026-11-28",
+    "endpoint": "/geocodificador/cerca",
+    "params": {
+      "text": "Sabadell",
+      "size": 10
+    }
+  },
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.01091394,
+          41.75907404
+        ]
+      },
+      "properties": {
+        "layer": "address",
+        "addendum": {
+          "bbox": "2.01092442,41.75827802,2.01301987,41.75985798",
+          "bbox_utm": "417777.37,4623411.35,417953.58,4623584.76",
+          "coordinates_utm": [
+            417777.52,
+            4623499.74
+          ]
+        },
+        "nom": "Carretera de Sabadell",
+        "id_municipi": "081287",
+        "municipi": "Monistrol de Calders",
+        "id_comarca": "42",
+        "comarca": "Moianès",
+        "portal": "",
+        "llogaret": "Monistrol de Calders",
+        "tipus_via": "Carretera",
+        "tipus_via_a": "ctra.",
+        "nexe_via": "de",
+        "nom_via": "Sabadell",
+        "codi_via_ine": "00091",
+        "codi_postal": "08275",
+        "etiqueta": "Carretera de Sabadell, Monistrol de Calders - [primer portal]"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.35779024,
+          41.64358408
+        ]
+      },
+      "properties": {
+        "layer": "address",
+        "addendum": {
+          "bbox": "2.35605019,41.64362437,2.35825555,41.64364905",
+          "bbox_utm": "446372.95,4610409.73,446556.63,4610411.11",
+          "coordinates_utm": [
+            446517.82,
+            4610404.18
+          ]
+        },
+        "nom": "Carrer de Sabadell",
+        "id_municipi": "080462",
+        "municipi": "Cardedeu",
+        "id_comarca": "41",
+        "comarca": "Vallès Oriental",
+        "portal": "",
+        "bloc": "s/n",
+        "llogaret": "Cardedeu",
+        "tipus_via": "Carrer",
+        "tipus_via_a": "c.",
+        "nexe_via": "de",
+        "nom_via": "Sabadell",
+        "codi_via_ine": "01852",
+        "codi_postal": "08440",
+        "etiqueta": "Carrer de Sabadell, s/n, Cardedeu - [primer portal]"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.10827649,
+          41.54622002
+        ]
+      },
+      "properties": {
+        "layer": "topo1",
+        "addendum": {
+          "id_tipus": 1,
+          "tipus": "Cap de municipi",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            425627,
+            4599779
+          ]
+        },
+        "nom": "Sabadell",
+        "id_municipi": "81878",
+        "municipi": "Sabadell",
+        "id_comarca": "40",
+        "comarca": "Vallès Occidental",
+        "etiqueta": "Sabadell"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.12069989,
+          41.54541586
+        ]
+      },
+      "properties": {
+        "layer": "topo1",
+        "addendum": {
+          "id_tipus": 22,
+          "tipus": "Disseminat",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            426662,
+            4599680
+          ]
+        },
+        "nom": "Laietana",
+        "id_municipi": "81878",
+        "municipi": "Sabadell",
+        "id_comarca": "40",
+        "comarca": "Vallès Occidental",
+        "etiqueta": "Laietana, Sabadell"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.62131619,
+          41.74726484
+        ]
+      },
+      "properties": {
+        "layer": "topo2",
+        "addendum": {
+          "id_tipus": 4,
+          "tipus": "Edificació",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            468514,
+            4621785
+          ]
+        },
+        "nom": "Mas Sabadell",
+        "id_municipi": "171595",
+        "municipi": "Sant Feliu de Buixalleu",
+        "id_comarca": "34",
+        "comarca": "Selva",
+        "etiqueta": "Mas Sabadell, Sant Feliu de Buixalleu"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.19759019,
+          41.42554161
+        ]
+      },
+      "properties": {
+        "layer": "topo2",
+        "addendum": {
+          "id_tipus": 4,
+          "tipus": "Edificació",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            432952,
+            4586309
+          ]
+        },
+        "nom": "Can Sabadell",
+        "id_municipi": "80193",
+        "municipi": "Barcelona",
+        "id_comarca": "13",
+        "comarca": "Barcelonès",
+        "etiqueta": "Can Sabadell, Barcelona"
+      }
+    }
+  ],
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "_captured": {
+    "date": "2026-11-28",
+    "endpoint": "/geocodificador/cerca",
+    "params": {
+      "text": "Terrassa",
+      "size": 10
+    }
+  },
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.18219965,
+          41.48319635
+        ]
+      },
+      "properties": {
+        "layer": "address",
+        "addendum": {
+          "bbox": "2.1802579,41.48286257,2.18365686,41.4833934",
+          "bbox_utm": "431563.73,4592685.94,431848.05,4592742.19",
+          "coordinates_utm": [
+            431726.19,
+            4592721.46
+          ]
+        },
+        "nom": "Carrer de Terrassa",
+        "id_municipi": "081252",
+        "municipi": "Montcada i Reixac",
+        "id_comarca": "40",
+        "comarca": "Vallès Occidental",
+        "portal": "",
+        "llogaret": "Montcada",
+        "tipus_via": "Carrer",
+        "tipus_via_a": "c.",
+        "nexe_via": "de",
+        "nom_via": "Terrassa",
+        "codi_via_ine": "01235",
+        "codi_postal": "08110",
+        "etiqueta": "Carrer de Terrassa, Montcada i Reixac (Montcada) - [primer portal]"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1.96324323,
+          41.52689361
+        ]
+      },
+      "properties": {
+        "layer": "address",
+        "addendum": {
+          "bbox": "1.95942758,41.52690866,1.96367457,41.52849894",
+          "bbox_utm": "413186.32,4597774.28,413542.76,4597946.57",
+          "coordinates_utm": [
+            413504.64,
+            4597768.78
+          ]
+        },
+        "nom": "Avinguda de Terrassa",
+        "id_municipi": "082900",
+        "municipi": "Ullastrell",
+        "id_comarca": "40",
+        "comarca": "Vallès Occidental",
+        "portal": "",
+        "bloc": "Granja del Lleonard",
+        "llogaret": "Ullastrell",
+        "tipus_via": "Avinguda",
+        "tipus_via_a": "av.",
+        "nexe_via": "de",
+        "nom_via": "Terrassa",
+        "codi_via_ine": "00011",
+        "codi_postal": "08231",
+        "etiqueta": "Avinguda de Terrassa, Granja del Lleonard, Ullastrell - [primer portal]"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.01033341,
+          41.56341547
+        ]
+      },
+      "properties": {
+        "layer": "topo1",
+        "addendum": {
+          "id_tipus": 1,
+          "tipus": "Cap de municipi",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            417480,
+            4601777
+          ]
+        },
+        "nom": "Terrassa",
+        "id_municipi": "82798",
+        "municipi": "Terrassa",
+        "id_comarca": "40",
+        "comarca": "Vallès Occidental",
+        "etiqueta": "Terrassa"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.0388445,
+          41.55794537
+        ]
+      },
+      "properties": {
+        "layer": "topo1",
+        "addendum": {
+          "id_tipus": 22,
+          "tipus": "Disseminat",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            419850,
+            4601143
+          ]
+        },
+        "nom": "Vilardell",
+        "id_municipi": "82798",
+        "municipi": "Terrassa",
+        "id_comarca": "40",
+        "comarca": "Vallès Occidental",
+        "etiqueta": "Vilardell, Terrassa"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1.41191138,
+          42.35401542
+        ]
+      },
+      "properties": {
+        "layer": "topo2",
+        "addendum": {
+          "id_tipus": 11,
+          "tipus": "Indret",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            369208,
+            4690305
+          ]
+        },
+        "nom": "Terrassa",
+        "id_municipi": "251403",
+        "municipi": "Montferrer i Castellbò",
+        "id_comarca": "04",
+        "comarca": "Alt Urgell",
+        "etiqueta": "Terrassa, Montferrer i Castellbò"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.86121191,
+          41.82166137
+        ]
+      },
+      "properties": {
+        "layer": "topo2",
+        "addendum": {
+          "id_tipus": 11,
+          "tipus": "Indret",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            322372,
+            4632187
+          ]
+        },
+        "nom": "Terrassa",
+        "id_municipi": "250621",
+        "municipi": "Camarasa",
+        "id_comarca": "23",
+        "comarca": "Noguera",
+        "etiqueta": "Terrassa, Camarasa"
+      }
+    }
+  ],
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  }
+}

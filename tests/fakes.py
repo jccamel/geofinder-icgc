@@ -67,3 +67,53 @@ def icgc_fixture_handler(url: str) -> str:
     if "pk" in layers and "address" not in layers:
         return load_fixture("punto_km.json")
     return load_fixture("toponimo.json")
+
+
+MUNICIPIS_DIR = FIXTURES / "municipis"
+
+
+def municipi_fixture_handler(name: str) -> Callable[[str], str]:
+    """Sirve la captura del municipio para ``cerca``/``autocompletar``; el resto, como siempre."""
+    body = load_fixture(f"municipis/{name}.json")
+
+    def handler(url: str) -> str:
+        path = urlsplit(url).path
+        if path.endswith("/cerca") and not params_of(url).get("layers"):
+            return body
+        if path.endswith("/autocompletar"):
+            return body
+        return icgc_fixture_handler(url)
+
+    return handler
+
+
+def layered_handler(layers: tuple[str, ...] = ("address", "topo1", "topo2")) -> Callable[[str], str]:
+    """Responde como el ICGC con ``size`` por capa: ``size`` features por cada capa de ``layers``.
+
+    Las features salen de capturas reales (toponimo.json, inversa_toponimo.json) con
+    coordenadas distintas para que no se deduplican entre sí.
+    """
+    base = {
+        f["properties"]["layer"]: f
+        for name in ("toponimo.json", "inversa_toponimo.json", "punto_km.json")
+        for f in json.loads(load_fixture(name))["features"]
+    }
+
+    def handler(url: str) -> str:
+        params = params_of(url)
+        size = int(params.get("size", "10"))
+        is_reverse = urlsplit(url).path.endswith("/invers")
+        wanted = [lay for lay in layers if not is_reverse or lay != "topo2"]
+        if is_reverse:
+            wanted = ["tops" if lay == "topo1" else lay for lay in wanted]
+        features = []
+        for layer in wanted:
+            for i in range(size):
+                f = json.loads(json.dumps(base[layer]))
+                lon, lat = f["geometry"]["coordinates"]
+                f["geometry"]["coordinates"] = [lon + i * 0.001, lat + i * 0.001]
+                f["properties"]["nom"] = f"{f['properties'].get('nom') or 'pk'} {layer} {i}"
+                features.append(f)
+        return json.dumps({"type": "FeatureCollection", "features": features})
+
+    return handler

@@ -1,0 +1,205 @@
+{
+  "_captured": {
+    "date": "2026-11-28",
+    "endpoint": "/geocodificador/cerca",
+    "params": {
+      "text": "Lleida",
+      "size": 10
+    }
+  },
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1.87527143,
+          41.70071985
+        ]
+      },
+      "properties": {
+        "layer": "address",
+        "addendum": {
+          "bbox": "1.8752666,41.70039649,1.87598527,41.7023108",
+          "bbox_utm": "406415.9,4617123.55,406478.47,4617335.31",
+          "coordinates_utm": [
+            406416.77,
+            4617159.45
+          ]
+        },
+        "nom": "Carrer de Lleida",
+        "id_municipi": "081825",
+        "municipi": "el Pont de Vilomara i Rocafort",
+        "id_comarca": "7",
+        "comarca": "Bages",
+        "portal": "",
+        "llogaret": "el Pont de Vilomara",
+        "tipus_via": "Carrer",
+        "tipus_via_a": "c.",
+        "nexe_via": "de",
+        "nom_via": "Lleida",
+        "codi_via_ine": "00175",
+        "codi_postal": "08254",
+        "etiqueta": "Carrer de Lleida, el Pont de Vilomara i Rocafort (el Pont de Vilomara) - [primer portal]"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1.67479882,
+          41.20258491
+        ]
+      },
+      "properties": {
+        "layer": "address",
+        "addendum": {
+          "bbox": "1.67402262,41.20217925,1.67931183,41.2041562",
+          "bbox_utm": "388823.4,4562048.77,389270.22,4562261.5",
+          "coordinates_utm": [
+            388889.17,
+            4562092.81
+          ]
+        },
+        "nom": "Carrer de Lleida",
+        "id_municipi": "080749",
+        "municipi": "Cubelles",
+        "id_comarca": "17",
+        "comarca": "Garraf",
+        "portal": "",
+        "llogaret": "Cubelles",
+        "tipus_via": "Carrer",
+        "tipus_via_a": "c.",
+        "nexe_via": "de",
+        "nom_via": "Lleida",
+        "codi_via_ine": "00696",
+        "codi_postal": "08880",
+        "etiqueta": "Carrer de Lleida, Cubelles - [primer portal]"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.62664877,
+          41.61481376
+        ]
+      },
+      "properties": {
+        "layer": "topo1",
+        "addendum": {
+          "id_tipus": 1,
+          "tipus": "Cap de municipi",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            302257,
+            4609732
+          ]
+        },
+        "nom": "Lleida",
+        "id_municipi": "251207",
+        "municipi": "Lleida",
+        "id_comarca": "33",
+        "comarca": "Segrià",
+        "etiqueta": "Lleida"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.70367123,
+          41.55179061
+        ]
+      },
+      "properties": {
+        "layer": "topo1",
+        "addendum": {
+          "id_tipus": 1,
+          "tipus": "Cap de municipi",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            308489,
+            4602560
+          ]
+        },
+        "nom": "Artesa de Lleida",
+        "id_municipi": "250334",
+        "municipi": "Artesa de Lleida",
+        "id_comarca": "33",
+        "comarca": "Segrià",
+        "etiqueta": "Artesa de Lleida"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.65647285,
+          41.60501059
+        ]
+      },
+      "properties": {
+        "layer": "topo2",
+        "addendum": {
+          "id_tipus": 12,
+          "tipus": "Equipament",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            304712,
+            4608575
+          ]
+        },
+        "nom": "Lleida Park",
+        "id_municipi": "251207",
+        "municipi": "Lleida",
+        "id_comarca": "33",
+        "comarca": "Segrià",
+        "etiqueta": "Lleida Park, Lleida"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.42588409,
+          41.63404672
+        ]
+      },
+      "properties": {
+        "layer": "topo2",
+        "addendum": {
+          "id_tipus": 7,
+          "tipus": "Orografia",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            285592,
+            4612347
+          ]
+        },
+        "nom": "Pla de Lleida",
+        "id_municipi": "250117",
+        "municipi": "Alcarràs",
+        "id_comarca": "33",
+        "comarca": "Segrià",
+        "etiqueta": "Pla de Lleida, Alcarràs"
+      }
+    }
+  ],
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  }
+}

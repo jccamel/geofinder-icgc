@@ -1,0 +1,205 @@
+{
+  "_captured": {
+    "date": "2026-11-28",
+    "endpoint": "/geocodificador/cerca",
+    "params": {
+      "text": "Reus",
+      "size": 10
+    }
+  },
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.07258459,
+          41.47665489
+        ]
+      },
+      "properties": {
+        "layer": "address",
+        "addendum": {
+          "bbox": "2.07251063,41.47639504,2.07383567,41.47916451",
+          "bbox_utm": "422560.64,4592058.77,422674.57,4592365.05",
+          "coordinates_utm": [
+            422567.13,
+            4592087.55
+          ]
+        },
+        "nom": "Carrer de Reus",
+        "id_municipi": "082055",
+        "municipi": "Sant Cugat del Vallès",
+        "id_comarca": "40",
+        "comarca": "Vallès Occidental",
+        "portal": "",
+        "llogaret": "Sant Cugat del Vallès",
+        "tipus_via": "Carrer",
+        "tipus_via_a": "c.",
+        "nexe_via": "de",
+        "nom_via": "Reus",
+        "codi_via_ine": "04043",
+        "codi_postal": "08173",
+        "etiqueta": "Carrer de Reus, Sant Cugat del Vallès - [primer portal]"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.2192183,
+          41.43848196
+        ]
+      },
+      "properties": {
+        "layer": "address",
+        "addendum": {
+          "bbox": "2.21864829,41.43811224,2.21980739,41.43897495",
+          "bbox_utm": "434723.92,4587688.11,434821.62,4587783.01",
+          "coordinates_utm": [
+            434771.91,
+            4587728.72
+          ]
+        },
+        "nom": "Carrer de Reus",
+        "id_municipi": "080155",
+        "municipi": "Badalona",
+        "id_comarca": "13",
+        "comarca": "Barcelonès",
+        "portal": "",
+        "llogaret": "Badalona",
+        "tipus_via": "Carrer",
+        "tipus_via_a": "c.",
+        "nexe_via": "de",
+        "nom_via": "Reus",
+        "codi_via_ine": "04680",
+        "codi_postal": "08913",
+        "etiqueta": "Carrer de Reus, Badalona - [primer portal]"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1.10876299,
+          41.15510545
+        ]
+      },
+      "properties": {
+        "layer": "topo1",
+        "addendum": {
+          "id_tipus": 1,
+          "tipus": "Cap de municipi",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            341314,
+            4557699
+          ]
+        },
+        "nom": "Reus",
+        "id_municipi": "431233",
+        "municipi": "Reus",
+        "id_comarca": "08",
+        "comarca": "Baix Camp",
+        "etiqueta": "Reus"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1.09277627,
+          41.07042516
+        ]
+      },
+      "properties": {
+        "layer": "topo1",
+        "addendum": {
+          "id_tipus": 3,
+          "tipus": "Entitat de població",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            339766,
+            4548327
+          ]
+        },
+        "nom": "Reus Mediterrània",
+        "id_municipi": "430385",
+        "municipi": "Cambrils",
+        "id_comarca": "08",
+        "comarca": "Baix Camp",
+        "etiqueta": "Reus Mediterrània, Cambrils"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1.1001336,
+          41.16048709
+        ]
+      },
+      "properties": {
+        "layer": "topo2",
+        "addendum": {
+          "id_tipus": 13,
+          "tipus": "Comunicacions",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            340603,
+            4558313
+          ]
+        },
+        "nom": "Estació Reus",
+        "id_municipi": "431233",
+        "municipi": "Reus",
+        "id_comarca": "08",
+        "comarca": "Baix Camp",
+        "etiqueta": "Estació Reus, Reus"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1.11099041,
+          41.16672374
+        ]
+      },
+      "properties": {
+        "layer": "topo2",
+        "addendum": {
+          "id_tipus": 12,
+          "tipus": "Equipament",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            341529,
+            4558985
+          ]
+        },
+        "nom": "Reus Deportiu",
+        "id_municipi": "431233",
+        "municipi": "Reus",
+        "id_comarca": "08",
+        "comarca": "Baix Camp",
+        "etiqueta": "Reus Deportiu, Reus"
+      }
+    }
+  ],
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  }
+}

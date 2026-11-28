@@ -1,0 +1,206 @@
+{
+  "_captured": {
+    "date": "2026-11-28",
+    "endpoint": "/geocodificador/cerca",
+    "params": {
+      "text": "Barcelona",
+      "size": 10
+    }
+  },
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1.77910752,
+          41.36145195
+        ]
+      },
+      "properties": {
+        "layer": "address",
+        "addendum": {
+          "bbox": "1.76775563,41.36093821,1.77933596,41.36186548",
+          "bbox_utm": "396932.74,4579558.32,397902.81,4579647.57",
+          "coordinates_utm": [
+            397883.06,
+            4579601.93
+          ]
+        },
+        "nom": "Carretera de Barcelona",
+        "id_municipi": "080137",
+        "municipi": "Avinyonet del Penedès",
+        "id_comarca": "3",
+        "comarca": "Alt Penedès",
+        "portal": "",
+        "bloc": "Cal Salvet",
+        "llogaret": "Avinyó Nou",
+        "tipus_via": "Carretera",
+        "tipus_via_a": "ctra.",
+        "nexe_via": "de",
+        "nom_via": "Barcelona",
+        "codi_via_ine": "00208",
+        "codi_postal": "08793",
+        "etiqueta": "Carretera de Barcelona, Cal Salvet, Avinyonet del Penedès (Avinyó Nou) - [primer portal]"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.18793686,
+          41.48734295
+        ]
+      },
+      "properties": {
+        "layer": "address",
+        "addendum": {
+          "bbox": "2.18797717,41.48677263,2.1880781,41.48760085",
+          "bbox_utm": "432212.25,4593113.96,432221.54,4593205.83",
+          "coordinates_utm": [
+            432209.48,
+            4593177.31
+          ]
+        },
+        "nom": "Carrer Barcelona Centre",
+        "id_municipi": "081252",
+        "municipi": "Montcada i Reixac",
+        "id_comarca": "40",
+        "comarca": "Vallès Occidental",
+        "portal": "",
+        "llogaret": "Montcada",
+        "tipus_via": "Carrer",
+        "tipus_via_a": "c.",
+        "nexe_via": "",
+        "nom_via": "Barcelona Centre",
+        "codi_via_ine": "00115",
+        "codi_postal": "08110",
+        "etiqueta": "Carrer Barcelona Centre, Montcada i Reixac (Montcada) - [primer portal]"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.17703293,
+          41.38272127
+        ]
+      },
+      "properties": {
+        "layer": "topo1",
+        "addendum": {
+          "id_tipus": 1,
+          "tipus": "Cap de municipi",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            431189,
+            4581571
+          ]
+        },
+        "nom": "Barcelona",
+        "id_municipi": "80193",
+        "municipi": "Barcelona",
+        "id_comarca": "13",
+        "comarca": "Barcelonès",
+        "etiqueta": "Barcelona"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.19011907,
+          42.19820417
+        ]
+      },
+      "properties": {
+        "layer": "topo1",
+        "addendum": {
+          "id_tipus": 16,
+          "tipus": "Barri",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            433136,
+            4672100
+          ]
+        },
+        "nom": "Raval de Barcelona",
+        "id_municipi": "171479",
+        "municipi": "Ripoll",
+        "id_comarca": "31",
+        "comarca": "Ripollès",
+        "etiqueta": "Raval de Barcelona, Ripoll"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.79513903,
+          41.80762896
+        ]
+      },
+      "properties": {
+        "layer": "topo2",
+        "addendum": {
+          "id_tipus": 4,
+          "tipus": "Edificació",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            482983,
+            4628438
+          ]
+        },
+        "nom": "Can Barcelona",
+        "id_municipi": "172137",
+        "municipi": "Vidreres",
+        "id_comarca": "34",
+        "comarca": "Selva",
+        "etiqueta": "Can Barcelona, Vidreres"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          3.01120012,
+          41.80986647
+        ]
+      },
+      "properties": {
+        "layer": "topo2",
+        "addendum": {
+          "id_tipus": 4,
+          "tipus": "Edificació",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            500930,
+            4628666
+          ]
+        },
+        "nom": "Can Barcelona",
+        "id_municipi": "171812",
+        "municipi": "Santa Cristina d'Aro",
+        "id_comarca": "10",
+        "comarca": "Baix Empordà",
+        "etiqueta": "Can Barcelona, Santa Cristina d'Aro"
+      }
+    }
+  ],
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  }
+}

@@ -45,6 +45,24 @@ P = ParamSpec("P")
 R = TypeVar("R")
 
 
+def _placename_priority(result: GeoResult) -> int:
+    """0 = municipio (``topo1`` con ``idTipus == 1``), 1 = otro ``topo1``, 2 = ``topo2``, 3 = resto."""
+    if result.layer == "topo1":
+        return 0 if result.idTipus == 1 else 1
+    if result.layer == "topo2":
+        return 2
+    return 3
+
+
+def _rank_placenames(results: list[GeoResult]) -> list[GeoResult]:
+    """Ordena los resultados de topónimo por prioridad conservando el orden del ICGC.
+
+    El ICGC devuelve ``size`` resultados por capa y en bloques (``address``, ``topo1``,
+    ``topo2``), así que sin ordenar el municipio buscado queda detrás de las direcciones.
+    """
+    return sorted(results, key=_placename_priority)
+
+
 def _with_budget(
     *, outer_wait: bool = True
 ) -> Callable[
@@ -201,6 +219,10 @@ class GeoFinder:
             self.log = logging.getLogger("geofinder")
             self.log.addHandler(logging.NullHandler())
 
+    def _size(self, size: int | None) -> int:
+        """Tamaño efectivo: ``None`` o ``<= 0`` → ``default_size``."""
+        return size if size is not None and size > 0 else self._default_size
+
     def _budget_error(self) -> ServiceTimeoutError:
         return ServiceTimeoutError(
             f"Presupuesto de tiempo agotado ({self._total_timeout}s)",
@@ -310,8 +332,7 @@ class GeoFinder:
 
         self.log.debug("[CACHE_MISS] find: %s", user_text)
         start_time = time.time()
-        final_size = size if size is not None else self._default_size
-        results = await self._find_data(user_text, default_epsg, size=final_size)
+        results = await self._find_data(user_text, default_epsg, size=self._size(size))
         elapsed = (time.time() - start_time) * 1000
 
         self.log.info(
@@ -319,12 +340,12 @@ class GeoFinder:
             user_text, len(results), elapsed
         )
 
-        # Guardar en caché
+        # Cada búsqueda ya recorta a size; las de coordenadas y rectángulo añaden su entrada
+        # propia, que no cuenta para size y no se puede perder.
         if use_cache and self._cache is not None:
             self._cache.set(cache_key, results)
 
-        # Asegurar que respetamos el size final solicitado
-        return results[:final_size]
+        return results
 
     @_with_budget()
     async def find_response(self, user_text: str, default_epsg: int = 25831, size: int | None = None, use_cache: bool = True) -> GeoResponse:
@@ -375,7 +396,7 @@ class GeoFinder:
                  details={"x_type": type(x).__name__, "y_type": type(y).__name__}
              )
 
-        final_size = size if size is not None else self._default_size
+        final_size = self._size(size)
         query_text = f"{x} {y} EPSG:{epsg}"
         cache_key = self._get_cache_key("find_reverse", x, y, epsg, layers, final_size)
 
@@ -414,7 +435,7 @@ class GeoFinder:
     @_with_budget()
     async def autocomplete(self, partial_text: str, size: int | None = None, use_cache: bool = True) -> list[GeoResult]:
         """Obtiene sugerencias de autocompletado."""
-        final_size = size if size is not None else self._default_size
+        final_size = self._size(size)
         cache_key = self._get_cache_key("autocomplete", partial_text, final_size)
         if use_cache and self._cache is not None:
             cached = self._cache.get(cache_key)
@@ -427,7 +448,7 @@ class GeoFinder:
         try:
             client = await self.get_icgc_client()
             res_dict = await client.autocomplete(partial_text, size=final_size)
-            results = self._parse_icgc_response(res_dict)
+            results = _rank_placenames(self._parse_icgc_response(res_dict))[:final_size]
             elapsed = (time.time() - start_time) * 1000
 
             self.log.info(
@@ -459,7 +480,7 @@ class GeoFinder:
 
     async def _find_data(self, text: str, default_epsg: int, size: int | None = None) -> list[GeoResult]:
         """Ejecuta la búsqueda que corresponde a la clasificación de ``parse_query``."""
-        final_size = size or self._default_size
+        final_size = self._size(size)
         q = parse_query(text, default_epsg)
 
         match q:
@@ -544,7 +565,7 @@ class GeoFinder:
         """Busca lugares en un punto de coordenadas."""
         self.log.info("Search coordinate: %s %s EPSG:%s", x, y, epsg)
 
-        final_size = size or self._default_size
+        final_size = self._size(size)
         # Dividir el size entre los dos tipos de búsqueda (direcciones y topónimos)
         size_addr = max(1, final_size // 2)
         size_tops = max(1, final_size - size_addr)
@@ -611,6 +632,7 @@ class GeoFinder:
         size: int = 2
     ) -> list[GeoResult]:
         """Busca en el geocodificador ICGC por coordenadas."""
+        size = self._size(size)
         # Transformar a WGS84 para la consulta
         query_x, query_y = transform_point(x, y, epsg, self.geoencoder_epsg)
 
@@ -640,13 +662,13 @@ class GeoFinder:
                 ) from e
             raise
 
-        return self._parse_icgc_response(res_dict)
+        return self._parse_icgc_response(res_dict)[:size]
 
     @_with_budget()
     async def find_road(self, road: str, km: str, size: int | None = None) -> list[GeoResult]:
         """Busca un punto kilométrico de carretera."""
         self.log.info("Search road: %s km %s", road, km)
-        final_size = size or self._default_size
+        final_size = self._size(size)
 
         try:
             client = await self.get_icgc_client()
@@ -660,7 +682,7 @@ class GeoFinder:
                 ) from e
             raise
 
-        return self._parse_icgc_response(res_dict, default_type="Punt quilomètric")
+        return self._parse_icgc_response(res_dict, default_type="Punt quilomètric")[:final_size]
 
     @_with_budget()
     async def find_address(
@@ -673,7 +695,7 @@ class GeoFinder:
     ) -> list[GeoResult]:
         """Busca una dirección."""
         self.log.info("Search address: %s, %s %s %s", municipality, street_type, street, number)
-        final_size = size or self._default_size
+        final_size = self._size(size)
 
         # Usar street_type si está disponible, si no defecto "Carrer"
         final_street_type = street_type.strip() if street_type else "Carrer"
@@ -696,13 +718,13 @@ class GeoFinder:
                 ) from e
             raise
 
-        return self._parse_icgc_response(res_dict, default_type="Adreça")
+        return self._parse_icgc_response(res_dict, default_type="Adreça")[:final_size]
 
     @_with_budget()
     async def find_placename(self, text: str, size: int | None = None) -> list[GeoResult]:
         """Busca un topónimo."""
         self.log.info("Search placename: %s", text)
-        final_size = size or self._default_size
+        final_size = self._size(size)
 
         try:
             client = await self.get_icgc_client()
@@ -716,7 +738,7 @@ class GeoFinder:
                 ) from e
             raise
 
-        return self._parse_icgc_response(res_dict)
+        return _rank_placenames(self._parse_icgc_response(res_dict))[:final_size]
 
     # =========================================================================
     # Parsing de respuestas
@@ -823,6 +845,7 @@ class GeoFinder:
             if key not in seen:
                 seen.add(key)
                 unique_results.append(r)
+        unique_results = unique_results[:max_results]
 
         if use_cache and self._cache is not None:
             self._cache.set(cache_key, unique_results)

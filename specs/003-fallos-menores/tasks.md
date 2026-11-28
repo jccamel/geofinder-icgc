@@ -18,15 +18,15 @@ que tocan ese fichero van en serie.
 
 ## Phase 1: Setup
 
-- [ ] T001 Ejecutar la línea base (`uv run --no-sync ruff check .`, `uv run --no-sync mypy geofinder`, `uv run --no-sync pytest`) y anotar el resultado (esperado 370 passed, 16 skipped) en «Notas de ejecución» de specs/003-fallos-menores/tasks.md
+- [X] T001 Ejecutar la línea base (`uv run --no-sync ruff check .`, `uv run --no-sync mypy geofinder`, `uv run --no-sync pytest`) y anotar el resultado (esperado 370 passed, 16 skipped) en «Notas de ejecución» de specs/003-fallos-menores/tasks.md
 
 ---
 
 ## Phase 2: Foundational (bloquea US1 y US2)
 
-- [ ] T002 Añadir a scripts/capture_icgc_fixtures.py el conjunto `MUNICIPIS` (Barcelona, Terrassa, Sabadell, Mataró, Reus, Girona, Tarragona, Lleida, Manresa, Granollers), capturado con `PeliasClient.geocode(nombre, size=10)`, recortado con `trim` (2 features por capa) y validado con `validate_response`; escribir en tests/fixtures/icgc/municipis/<nombre en minúsculas sin acentos>.json con `_captured` como las fixtures existentes; no escribir nada si alguna incumple el contrato; opción `--only {contrato,municipis}` (por defecto ambos) (research R11)
-- [ ] T003 Ejecutar `uv run python scripts/capture_icgc_fixtures.py --only municipis` y comprobar que cada fichero de tests/fixtures/icgc/municipis/ contiene capas `address`, `topo1` y `topo2` y que el primer `topo1` tiene `addendum.id_tipus == 1`; `git status` no debe mostrar cambios en las 7 fixtures existentes
-- [ ] T004 [P] Extender tests/fakes.py con `municipi_fixture_handler(name)`: sirve tests/fixtures/icgc/municipis/<name>.json para `cerca`/`autocompletar` y `icgc_fixture_handler` para el resto
+- [X] T002 Añadir a scripts/capture_icgc_fixtures.py el conjunto `MUNICIPIS` (Barcelona, Terrassa, Sabadell, Mataró, Reus, Girona, Tarragona, Lleida, Manresa, Granollers), capturado con `PeliasClient.geocode(nombre, size=10)`, recortado con `trim` (2 features por capa) y validado con `validate_response`; escribir en tests/fixtures/icgc/municipis/<nombre en minúsculas sin acentos>.json con `_captured` como las fixtures existentes; no escribir nada si alguna incumple el contrato; opción `--only {contrato,municipis}` (por defecto ambos) (research R11)
+- [X] T003 Ejecutar `uv run python scripts/capture_icgc_fixtures.py --only municipis` y comprobar que cada fichero de tests/fixtures/icgc/municipis/ contiene capas `address`, `topo1` y `topo2` y que el primer `topo1` tiene `addendum.id_tipus == 1`; `git status` no debe mostrar cambios en las 7 fixtures existentes
+- [X] T004 [P] Extender tests/fakes.py con `municipi_fixture_handler(name)`: sirve tests/fixtures/icgc/municipis/<name>.json para `cerca`/`autocompletar` y `icgc_fixture_handler` para el resto
 
 **Checkpoint**: fixtures reales listas; suite previa en verde.
 
@@ -40,15 +40,15 @@ que tocan ese fichero van en serie.
 
 ### Tests US1 (escribir primero, deben fallar)
 
-- [ ] T005 [P] [US1] Tests en tests/unit/test_ranking.py: para cada fixture de tests/fixtures/icgc/municipis/, `GeoFinder(transport=RecordingTransport(municipi_fixture_handler(n)), cache_size=0).find(nombre)[0]` tiene `nom == nombre`, `layer == "topo1"` e `idTipus == 1` (SC-001); `find_placename` igual
-- [ ] T006 [P] [US1] Tests en tests/unit/test_ranking.py de la función de orden con `GeoResult` construidos a mano: prioridades 0–3 de data-model.md, estabilidad a igual prioridad, lista sin topónimos sin cambios, lista vacía, `layer=None` va al grupo 3
-- [ ] T007 [P] [US1] Tests en tests/unit/test_ranking.py: `search_nearby("Barcelona")` envía a `/invers` las coordenadas del municipio de la fixture (lat/lon de la feature `topo1` Barcelona), y el primer resultado es ese municipio; `autocomplete` aplica el mismo orden (con tests/fixtures/icgc/autocompletado.json: los `topo1` antes que `address`)
+- [X] T005 [P] [US1] Tests en tests/unit/test_ranking.py: para cada fixture de tests/fixtures/icgc/municipis/, `GeoFinder(transport=RecordingTransport(municipi_fixture_handler(n)), cache_size=0).find(nombre)[0]` tiene `nom == nombre`, `layer == "topo1"` e `idTipus == 1` (SC-001); `find_placename` igual
+- [X] T006 [P] [US1] Tests en tests/unit/test_ranking.py de la función de orden con `GeoResult` construidos a mano: prioridades 0–3 de data-model.md, estabilidad a igual prioridad, lista sin topónimos sin cambios, lista vacía, `layer=None` va al grupo 3
+- [X] T007 [P] [US1] Tests en tests/unit/test_ranking.py: `search_nearby("Barcelona")` envía a `/invers` las coordenadas del municipio de la fixture (lat/lon de la feature `topo1` Barcelona), y el primer resultado es ese municipio; `autocomplete` aplica el mismo orden (con tests/fixtures/icgc/autocompletado.json: los `topo1` antes que `address`)
 
 ### Implementación US1
 
-- [ ] T008 [US1] Implementar `_rank_placenames(results: list[GeoResult]) -> list[GeoResult]` (privada, módulo geofinder/geofinder.py) con `sorted` estable y la clave de prioridad de data-model.md
-- [ ] T009 [US1] Aplicar `_rank_placenames` en `find_placename` y `autocomplete` de geofinder/geofinder.py justo después de `_parse_icgc_response`
-- [ ] T010 [US1] Ejecutar la suite; revisar los tests previos que fallen por el nuevo orden (p. ej. los que comprueban `results[0]` con mocks de varias capas): si el fallo es el cambio de US1, ajustar la expectativa, anotarlo en «Notas de ejecución» y justificarlo en el mensaje del commit (constitución III); si no, arreglar el código
+- [X] T008 [US1] Implementar `_rank_placenames(results: list[GeoResult]) -> list[GeoResult]` (privada, módulo geofinder/geofinder.py) con `sorted` estable y la clave de prioridad de data-model.md
+- [X] T009 [US1] Aplicar `_rank_placenames` en `find_placename` y `autocomplete` de geofinder/geofinder.py justo después de `_parse_icgc_response`
+- [X] T010 [US1] Ejecutar la suite; revisar los tests previos que fallen por el nuevo orden (p. ej. los que comprueban `results[0]` con mocks de varias capas): si el fallo es el cambio de US1, ajustar la expectativa, anotarlo en «Notas de ejecución» y justificarlo en el mensaje del commit (constitución III); si no, arreglar el código
 
 **Checkpoint**: `find("Barcelona")[0]` es la ciudad con datos reales.
 
@@ -62,13 +62,13 @@ que tocan ese fichero van en serie.
 
 ### Tests US2 (escribir primero, deben fallar)
 
-- [ ] T011 [P] [US2] Tests en tests/unit/test_size_limit.py con un transporte que devuelve 3 capas × `size` features (construido con features reales de tests/fixtures/icgc/toponimo.json repetidas con coordenadas distintas): `autocomplete`, `find_placename`, `find_road`, `find_address`, `find_point_coordinate_icgc`, `find_reverse`, `find_reverse_response` devuelven ≤ `size` (SC-002); `size=None`, `size=0` y `size=-1` usan `default_size` en todos los métodos, también en `find`; `find` de coordenadas con un transporte que devuelve `size` features por petición devuelve ≤ `size` del ICGC **y siempre** la entrada «Coordenada» al final; `find` de rectángulo igual con «Rectangle»; `search_nearby(max_results=N)` ≤ N
-- [ ] T012 [P] [US2] Test en tests/unit/test_size_limit.py: con la fixture de Barcelona, `find("Barcelona", size=3)` devuelve los 3 de mayor prioridad (el municipio primero, ningún `address` si hay ≥ 3 topónimos)
+- [X] T011 [P] [US2] Tests en tests/unit/test_size_limit.py con un transporte que devuelve 3 capas × `size` features (construido con features reales de tests/fixtures/icgc/toponimo.json repetidas con coordenadas distintas): `autocomplete`, `find_placename`, `find_road`, `find_address`, `find_point_coordinate_icgc`, `find_reverse`, `find_reverse_response` devuelven ≤ `size` (SC-002); `size=None`, `size=0` y `size=-1` usan `default_size` en todos los métodos, también en `find`; `find` de coordenadas con un transporte que devuelve `size` features por petición devuelve ≤ `size` del ICGC **y siempre** la entrada «Coordenada» al final; `find` de rectángulo igual con «Rectangle»; `search_nearby(max_results=N)` ≤ N
+- [X] T012 [P] [US2] Test en tests/unit/test_size_limit.py: con la fixture de Barcelona, `find("Barcelona", size=3)` devuelve los 3 de mayor prioridad (el municipio primero, ningún `address` si hay ≥ 3 topónimos)
 
 ### Implementación US2
 
-- [ ] T013 [US2] En geofinder/geofinder.py: helper privado `_size(size)` (`None` o `<= 0` → `default_size`) usado por todos los métodos públicos de búsqueda; recortar a ese tamaño en `find_placename`, `autocomplete`, `find_road`, `find_address` y `find_point_coordinate_icgc` (después del orden en los dos primeros) y a `max_results` el resultado final de `search_nearby`; `find` deja de hacer `results[:final_size]` y guarda en caché y devuelve la lista tal cual (research R3)
-- [ ] T014 [US2] Ejecutar la suite; mismo criterio que T010 para los tests previos (incluida la justificación en el commit)
+- [X] T013 [US2] En geofinder/geofinder.py: helper privado `_size(size)` (`None` o `<= 0` → `default_size`) usado por todos los métodos públicos de búsqueda; recortar a ese tamaño en `find_placename`, `autocomplete`, `find_road`, `find_address` y `find_point_coordinate_icgc` (después del orden en los dos primeros) y a `max_results` el resultado final de `search_nearby`; `find` deja de hacer `results[:final_size]` y guarda en caché y devuelve la lista tal cual (research R3)
+- [X] T014 [US2] Ejecutar la suite; mismo criterio que T010 para los tests previos (incluida la justificación en el commit)
 
 **Checkpoint**: US1 + US2 entregan el cambio visible principal de la 3.0.0.
 
@@ -152,4 +152,9 @@ que tocan ese fichero van en serie.
 
 ## Notas de ejecución
 
-(se rellena durante /speckit-implement)
+- T001: línea base 370 passed, 16 skipped; ruff y mypy limpios.
+- T002/T003: en la búsqueda «Mataró» el ICGC devuelve una dirección incompleta (`nom_via` vacío,
+  sin `tipus_via`, bbox `0,0,0,0`). Para las fixtures de municipios el contrato completo se exige
+  solo a `topo1`/`topo2` (lo que prueban); de `address` basta con que esté. La librería no usa
+  `tipus_via`. Las 7 fixtures existentes no cambian.
+- T010/T014: ningún test previo cambia (394 passed, 16 skipped).

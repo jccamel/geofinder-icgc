@@ -1,0 +1,202 @@
+{
+  "_captured": {
+    "date": "2026-11-28",
+    "endpoint": "/geocodificador/cerca",
+    "params": {
+      "text": "Mataró",
+      "size": 10
+    }
+  },
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.78984177,
+          41.86144291
+        ]
+      },
+      "properties": {
+        "layer": "address",
+        "addendum": {
+          "bbox": "0,0,0,0",
+          "bbox_utm": "0,0,0,0",
+          "coordinates_utm": [
+            482557.49,
+            4634413.92
+          ]
+        },
+        "nom": "Mataró",
+        "id_municipi": "170335",
+        "municipi": "Caldes de Malavella",
+        "id_comarca": "34",
+        "comarca": "Selva",
+        "portal": "8",
+        "area": "Disseminat Franciac",
+        "llogaret": "Veïnat de Franciac (disseminat)",
+        "nom_via": "",
+        "codi_postal": "17456",
+        "etiqueta": "Mataró, Disseminat Franciac 8, Caldes de Malavella (Veïnat de Franciac (disseminat))"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.04306347,
+          41.38864978
+        ]
+      },
+      "properties": {
+        "layer": "address",
+        "addendum": {
+          "bbox": "2.04019982,41.38823316,2.04335369,41.39365902",
+          "bbox_utm": "419754.36,4582300.49,420024.7,4582899.94",
+          "coordinates_utm": [
+            419994.29,
+            4582344.09
+          ]
+        },
+        "nom": "Carrer de Mataró",
+        "id_municipi": "082114",
+        "municipi": "Sant Feliu de Llobregat",
+        "id_comarca": "11",
+        "comarca": "Baix Llobregat",
+        "portal": "",
+        "llogaret": "Sant Feliu de Llobregat",
+        "tipus_via": "Carrer",
+        "tipus_via_a": "c.",
+        "nexe_via": "de",
+        "nom_via": "Mataró",
+        "codi_via_ine": "00534",
+        "codi_postal": "08980",
+        "etiqueta": "Carrer de Mataró, Sant Feliu de Llobregat - [primer portal]"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.44625862,
+          41.54082572
+        ]
+      },
+      "properties": {
+        "layer": "topo1",
+        "addendum": {
+          "id_tipus": 1,
+          "tipus": "Cap de municipi",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            453812,
+            4598945
+          ]
+        },
+        "nom": "Mataró",
+        "id_municipi": "81213",
+        "municipi": "Mataró",
+        "id_comarca": "21",
+        "comarca": "Maresme",
+        "etiqueta": "Mataró"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.43183455,
+          41.84353669
+        ]
+      },
+      "properties": {
+        "layer": "topo1",
+        "addendum": {
+          "id_tipus": 22,
+          "tipus": "Disseminat",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            452831,
+            4632561
+          ]
+        },
+        "nom": "el Mataró",
+        "id_municipi": "170097",
+        "municipi": "Arbúcies",
+        "id_comarca": "34",
+        "comarca": "Selva",
+        "etiqueta": "el Mataró, Arbúcies"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.96151166,
+          41.34100378
+        ]
+      },
+      "properties": {
+        "layer": "topo2",
+        "addendum": {
+          "id_tipus": 11,
+          "tipus": "Indret",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            329442,
+            4578617
+          ]
+        },
+        "nom": "Mataró",
+        "id_municipi": "431687",
+        "municipi": "Vilanova de Prades",
+        "id_comarca": "16",
+        "comarca": "Conca de Barberà",
+        "etiqueta": "Mataró, Vilanova de Prades"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.78984177,
+          41.86144291
+        ]
+      },
+      "properties": {
+        "layer": "topo2",
+        "addendum": {
+          "id_tipus": 4,
+          "tipus": "Edificació",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            482557,
+            4634414
+          ]
+        },
+        "nom": "Mataró",
+        "id_municipi": "170335",
+        "municipi": "Caldes de Malavella",
+        "id_comarca": "34",
+        "comarca": "Selva",
+        "etiqueta": "Mataró, Caldes de Malavella"
+      }
+    }
+  ],
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  }
+}
