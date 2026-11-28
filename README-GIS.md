@@ -1,262 +1,272 @@
 # GIS Terms Glossary
 
-This document provides clear definitions of GIS (Geographic Information Systems) terms and concepts used in GeoFinder. It is designed to reduce the learning curve for users unfamiliar with geographic information systems.
+This document defines the GIS (Geographic Information Systems) terms and concepts used in
+GeoFinder. It is meant for users who are new to geographic information systems.
 
 ---
 
 ## Coordinate Reference Systems
 
 ### EPSG
-**European Petroleum Survey Group** - Organization that created and maintains a registry of numerical codes for coordinate reference systems.
+**European Petroleum Survey Group** - Organization that created and maintains a registry of
+numerical codes for coordinate reference systems.
 
-Each EPSG code uniquely identifies a specific coordinate system. For example:
+Each EPSG code identifies one coordinate system. For example:
 - `EPSG:4326` for WGS84
 - `EPSG:25831` for ETRS89 UTM 31N
 
 **Usage in GeoFinder:**
 ```python
-# Coordinates can be specified with EPSG codes
-finder.find_by_coordinates(lat=41.9876, lon=2.8260, epsg=4326)
+from geofinder import GeoFinder
+
+gf = GeoFinder()
+
+# In a search text
+results = gf.find_sync("2.1734 41.3851 EPSG:4326")
+
+# As an argument
+results = gf.find_reverse_sync(2.1734, 41.3851, epsg=4326)
 ```
+
+Texts without `EPSG:` use `default_epsg` (25831 unless you pass another one to `find`).
 
 ---
 
 ### WGS84 (EPSG:4326)
-**World Geodetic System 1984** - Global standard geographic coordinate system used by GPS.
+**World Geodetic System 1984** - Global geographic coordinate system used by GPS.
 
 **Features:**
 - Uses **latitude** and **longitude** in decimal degrees
 - Latitude: `-90°` to `+90°` (South to North)
 - Longitude: `-180°` to `+180°` (West to East)
-- It is the most common system in web and mobile applications
+- The most common system in web and mobile applications
 
 **Example:**
 ```python
-# Barcelona coordinates in WGS84
-lat = 41.3851  # Latitude (decimal degrees)
-lon = 2.1734   # Longitude (decimal degrees)
+# Barcelona in WGS84: x is the longitude, y the latitude
+lon = 2.1734
+lat = 41.3851
 
-result = finder.find_reverse(lat=lat, lon=lon)
+results = gf.find_reverse_sync(lon, lat, epsg=4326)
 ```
 
-- Datos de GPS
-- APIs web (Google Maps, OpenStreetMap)
-- Aplicaciones móviles
-- Cuando trabajas con coordenadas globales
+**When to use WGS84:**
+- GPS data
+- Web APIs (Google Maps, OpenStreetMap)
+- Mobile applications
+- Global coordinates
 
 ---
 
 ### ETRS89 UTM 31N (EPSG:25831)
 **European Terrestrial Reference System 1989 - Universal Transverse Mercator Zone 31 North**
 
-**Características:**
-- Sistema oficial de coordenadas en **Cataluña** y España
-- Usa **metros** en lugar de grados
-- Coordenada X (Este): ~200,000 a ~900,000 metros
-- Coordenada Y (Norte): ~4,000,000 a ~5,000,000 metros
-- Más preciso para mediciones locales y cálculos de distancia
+**Features:**
+- Official coordinate system in **Catalonia** and Spain
+- Uses **metres** instead of degrees
+- X coordinate (East): ~200,000 to ~900,000 metres
+- Y coordinate (North): ~4,000,000 to ~5,000,000 metres
+- More accurate for local measurements and distance calculations
 
-**Ejemplo:**
+**Example:**
 ```python
-# Coordenadas de Barcelona en ETRS89 UTM 31N
-x = 431394  # Este (metros)
-y = 4582357 # Norte (metros)
+# Barcelona in ETRS89 UTM 31N
+x = 431394   # East (metres)
+y = 4582357  # North (metres)
 
-result = finder.find_by_coordinates(lat=y, lon=x, epsg=25831)
+results = gf.find_reverse_sync(x, y, epsg=25831)
+# or as text: gf.find_sync("431394 4582357 EPSG:25831")
 ```
 
-**¿Cuándo usar ETRS89 UTM 31N?**
-- Proyectos en Cataluña o España
-- Cartografía oficial española
-- Cálculos precisos de distancia y área
-- Datos del Institut Cartogràfic i Geològic de Catalunya (ICGC)
+**When to use ETRS89 UTM 31N:**
+- Projects in Catalonia or Spain
+- Official Spanish cartography
+- Accurate distance and area calculations
+- Data from the Institut Cartogràfic i Geològic de Catalunya (ICGC)
 
 ---
 
-## Operaciones de Geocodificación
+## Geocoding Operations
 
-### Geocodificación
-**Texto → Coordenadas**
+### Geocoding
+**Text → Coordinates**
 
-Proceso de convertir una dirección o nombre de lugar en coordenadas geográficas (latitud, longitud).
+Converts an address or place name into geographic coordinates.
 
-**Ejemplo:**
+**Example:**
 ```python
-# De texto a coordenadas
-result = finder.find_address(
-    street="Carrer de Balmes",
-    number="1",
-    city="Barcelona"
-)
-
-# Resultado: lat=41.3851, lon=2.1734
-print(f"Coordenadas: {result.lat}, {result.lon}")
+# Free text: GeoFinder detects that it is an address
+results = gf.find_sync("Carrer de Balmes 1, Barcelona")
 ```
 
-**Casos de uso:**
-- Localizar direcciones en un mapa
-- Calcular rutas entre direcciones
-- Obtener coordenadas para almacenar en base de datos
-- Validar direcciones ingresadas por usuarios
+Structured address (`find_address` is async only):
+
+```python
+import asyncio
+
+async def main():
+    async with GeoFinder() as gf:
+        results = await gf.find_address("Barcelona", "Carrer", "Balmes", "1")
+        r = results[0]
+        print(f"{r.nom}: {r.x}, {r.y} (EPSG:{r.epsg})")
+
+asyncio.run(main())
+```
+
+**Use cases:**
+- Locate addresses on a map
+- Compute routes between addresses
+- Store coordinates in a database
+- Validate addresses entered by users
 
 ---
 
-### Geocodificación Inversa
-**Coordenadas → Texto**
+### Reverse Geocoding
+**Coordinates → Text**
 
-Proceso inverso: convertir coordenadas geográficas en una dirección o descripción de lugar.
+The inverse process: converts geographic coordinates into an address or place description.
 
-**Ejemplo:**
+**Example:**
 ```python
-# De coordenadas a dirección
-result = finder.find_reverse(
-    lat=41.3851,
-    lon=2.1734
-)
-
-# Resultado: "Carrer de Balmes, 1, Barcelona"
-print(f"Dirección: {result.label}")
+results = gf.find_reverse_sync(2.1734, 41.3851, epsg=4326)
+print(results[0].nom)  # nearest address, place name or road kilometre point
 ```
 
-**Casos de uso:**
-- Mostrar dirección de la ubicación del usuario
-- Etiquetar fotos con ubicación
-- Convertir puntos GPS en direcciones legibles
-- Análisis de datos geoespaciales
+**Use cases:**
+- Show the address of the user's location
+- Tag photos with a location
+- Turn GPS points into readable addresses
+- Geospatial data analysis
 
 ---
 
-## Términos Adicionales
+## Additional Terms
 
-### Bbox (Bounding Box)
-Rectángulo definido por coordenadas que limita el área de búsqueda.
+### Bounding box (rectangle)
+Rectangle defined by its corner coordinates.
 
-**Formato:** `[lon_min, lat_min, lon_max, lat_max]`
+**Format in GeoFinder:** `"west north east south"`, optionally followed by `EPSG:code`.
 
-**Ejemplo:**
+**Example:**
 ```python
-# Buscar solo dentro de Barcelona
-bbox = [2.0522, 41.3201, 2.2280, 41.4694]
-result = finder.find_place(text="hospital", bbox=bbox)
+results = gf.find_sync("2.0522 41.4694 2.2280 41.3201 EPSG:4326")
+gf.is_rectangle(results)   # True
+gf.get_rectangle(results)  # (west, north, east, south, epsg)
 ```
+
+GeoFinder searches around the centre of the rectangle and adds an entry of type `Rectangle`
+with its bounds.
 
 ---
 
-### Punto Focal (Focus Point)
-Coordenadas que priorizan resultados cercanos a ese punto.
+### Proximity search
+Finds places within a radius of a named place.
 
-**Ejemplo:**
+**Example:**
 ```python
-# Buscar "cafetería" cerca de mi ubicación
-result = finder.find_place(
-    text="cafetería",
-    focus_lat=41.3851,
-    focus_lon=2.1734
-)
-```
+import asyncio
 
----
+async def main():
+    async with GeoFinder() as gf:
+        nearby = await gf.search_nearby("Sagrada Família, Barcelona", radius_km=1.0)
 
-### Autocompletado
-Sugerencias de lugares mientras el usuario escribe.
-
-**Ejemplo:**
-```python
-# Sugerencias mientras escribes "barcel..."
-suggestions = finder.autocomplete(text="barcel")
-# → ["Barcelona", "Barcelona, Carrer de Barcelona", ...]
+asyncio.run(main())
 ```
 
 ---
 
-## Conversión entre Sistemas
+### Autocomplete
+Place suggestions while the user types.
 
-### De WGS84 a ETRS89 UTM 31N
-
-GeoFinder maneja la conversión automáticamente cuando especificas el código EPSG:
-
+**Example:**
 ```python
-# Entrada en WGS84
-result = finder.find_reverse(lat=41.3851, lon=2.1734, epsg=4326)
-
-# El sistema convierte internamente según sea necesario
-```
-
-### De ETRS89 UTM 31N a WGS84
-
-```python
-# Entrada en ETRS89 UTM 31N (metros)
-result = finder.find_by_coordinates(lat=4582357, lon=431394, epsg=25831)
-
-# Los resultados se devuelven en el sistema original
+suggestions = gf.autocomplete_sync("barcel", size=5)
+print([s.nom for s in suggestions])
 ```
 
 ---
 
-## Preguntas Frecuentes
+## Conversion between Systems
 
-### ¿Qué sistema de coordenadas debo usar?
+GeoFinder transforms the input coordinates as needed (with `pyproj` or GDAL installed:
+`pip install geofinder-icgc[pyproj]`). **Results are always returned in WGS84
+(`EPSG:4326`)**, whatever the input system; each `GeoResult` carries its `epsg`.
 
-| Situación | Sistema Recomendado |
-|-----------|-------------------|
-| App móvil con GPS | WGS84 (EPSG:4326) |
-| Proyecto en Cataluña | ETRS89 UTM 31N (EPSG:25831) |
-| Mapa web global | WGS84 (EPSG:4326) |
-| Datos oficiales españoles | ETRS89 UTM 31N (EPSG:25831) |
-| Cálculos de distancia precisos | ETRS89 UTM 31N (EPSG:25831) |
+```python
+# Input in ETRS89 UTM 31N (metres)
+results = gf.find_reverse_sync(431394, 4582357, epsg=25831)
+results[0].epsg  # 4326
+```
 
-### ¿Cómo sé en qué sistema están mis coordenadas?
+To convert a point yourself:
 
-- **Valores entre -180 y 180:** Probablemente WGS84 (grados)
-- **Valores en cientos de miles:** Probablemente ETRS89 UTM (metros)
+```python
+from geofinder.transformations import transform_point
 
-### ¿GeoFinder convierte entre sistemas automáticamente?
-
-Sí, GeoFinder acepta coordenadas en diferentes sistemas EPSG y las procesa correctamente. Sin embargo, los resultados se devuelven en el mismo sistema que la entrada.
-
----
-
-## Recursos Adicionales
-
-- [EPSG.io](https://epsg.io/) - Explorador de códigos EPSG
-- [Documentación Oficial ICGC](https://www.icgc.cat/) - Instituto Cartográfico de Cataluña
-- [Pelias Geocoder](https://pelias.io/) - Motor de geocodificación usado por GeoFinder
+x, y = transform_point(431394, 4582357, 25831, 4326)
+```
 
 ---
 
-## Ejemplos Prácticos
+## Frequently Asked Questions
 
-### Buscar un lugar por nombre
+### Which coordinate system should I use?
+
+| Situation | Recommended system |
+|-----------|--------------------|
+| Mobile app with GPS | WGS84 (EPSG:4326) |
+| Project in Catalonia | ETRS89 UTM 31N (EPSG:25831) |
+| Global web map | WGS84 (EPSG:4326) |
+| Official Spanish data | ETRS89 UTM 31N (EPSG:25831) |
+| Accurate distance calculations | ETRS89 UTM 31N (EPSG:25831) |
+
+### How do I know which system my coordinates are in?
+
+- **Values between -180 and 180:** probably WGS84 (degrees)
+- **Values in the hundreds of thousands:** probably ETRS89 UTM (metres)
+
+### Does GeoFinder convert between systems automatically?
+
+It accepts input in any EPSG system that `pyproj` or GDAL can transform, and returns the
+results in WGS84.
+
+---
+
+## Additional Resources
+
+- [EPSG.io](https://epsg.io/) - EPSG code explorer
+- [ICGC](https://www.icgc.cat/) - Institut Cartogràfic i Geològic de Catalunya
+- [Pelias Geocoder](https://pelias.io/) - Geocoding engine behind the ICGC service
+
+---
+
+## Practical Examples
+
+### Find a place by name
 ```python
 from geofinder import GeoFinder
 
-finder = GeoFinder()
+gf = GeoFinder()
 
-# Geocodificación: texto → coordenadas
-result = finder.find_place(text="Sagrada Familia, Barcelona")
-print(f"Ubicación: {result.lat}, {result.lon}")
+results = gf.find_sync("Sagrada Família, Barcelona")
+r = results[0]
+print(f"{r.nom}: {r.y}, {r.x}")  # latitude, longitude
 ```
 
-### Obtener dirección de coordenadas GPS
+### Get the address of GPS coordinates
 ```python
-# Geocodificación inversa: coordenadas → texto
-result = finder.find_reverse(lat=41.4036, lon=2.1744)
-print(f"Estás en: {result.label}")
+results = gf.find_reverse_sync(2.1744, 41.4036, epsg=4326)
+print(f"You are at: {results[0].nom}")
 ```
 
-### Buscar dirección completa
+### Find a full address
 ```python
-# Búsqueda estructurada de dirección
-result = finder.find_address(
-    street="Passeig de Gràcia",
-    number="92",
-    city="Barcelona",
-    postcode="08008"
-)
-print(f"Coordenadas: {result.lat}, {result.lon}")
-print(f"Dirección completa: {result.label}")
+results = gf.find_sync("Passeig de Gràcia 92, Barcelona")
+r = results[0]
+print(f"{r.nom} ({r.nomMunicipi}): {r.y}, {r.x}")
 ```
 
 ---
 
-**¿Tienes dudas?** Consulta el [README.md](README.md) principal o el [COOKBOOK.md](COOKBOOK.md) para más ejemplos de uso.
+**Questions?** See the main [README.md](README.md) or the [COOKBOOK.md](COOKBOOK.md) for more
+examples.

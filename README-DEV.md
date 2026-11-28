@@ -210,29 +210,29 @@ Create `.vscode/settings.json`:
 
 ## Async and Sync APIs
 
-### Verificar Compatibilidad
+### Check compatibility
 
 ```bash
-# Las pruebas existentes deben seguir pasando
+# The existing tests must keep passing
 uv run pytest
 
-# El uso como biblioteca (API sync) debe funcionar
+# Library usage (sync API) must work
 python -c "from geofinder import GeoFinder; gf = GeoFinder(); print(gf.find_sync('Barcelona')[:1])"
 
-# El uso como biblioteca (API async)
+# Library usage (async API)
 python -c "import asyncio; from geofinder import GeoFinder; gf = GeoFinder(); print(asyncio.run(gf.find('Barcelona'))[:1])"
 ```
 
-### API Dual: Async vs Sync
+### Dual API: async vs sync
 
 ```python
-# API Async (recomendada para batch processing)
+# Async API (recommended for batch processing)
 import asyncio
 from geofinder import GeoFinder
 
 async def batch_geocode():
     gf = GeoFinder()
-    # Procesar múltiples queries en paralelo
+    # Run several queries in parallel
     results = await asyncio.gather(
         gf.find("Barcelona"),
         gf.find("Girona"),
@@ -241,22 +241,24 @@ async def batch_geocode():
     await gf.close()
     return results
 
-# API Sync (para scripts simples)
+# Sync API (for simple scripts)
 from geofinder import GeoFinder
 gf = GeoFinder()
-results = gf.find_sync("Barcelona")  # Usa asyncio.run() internamente
+results = gf.find_sync("Barcelona")  # uses asyncio.run() internally
 ```
 
-## Manejo de SSL
+## SSL handling
 
-La clase `PeliasClient` y por extensión `GeoFinder` permiten desactivar la verificación SSL mediante el parámetro `verify_ssl=False`.
+`PeliasClient`, and therefore `GeoFinder`, accept `verify_ssl=False` to disable TLS certificate
+verification (it is enabled by default).
 
-Implementación técnica:
-- Se pasa el parámetro `verify` al `httpx.AsyncClient`.
-- Si se desactiva, se usa `warnings.filterwarnings('ignore', category=InsecureRequestWarning)` para evitar ruido en los logs.
-- **Importante**: Debido a la naturaleza del módulo `warnings` de Python, esta supresión es **global** para el proceso actual.
+How it works:
+- The value is passed as `verify` to the `httpx.AsyncClient` that the client creates.
+- When verification is disabled, a warning is logged on the `geofinder.pelias` logger.
+- With an injected `http_client=` or `transport=`, `verify_ssl` is ignored (with a logged
+  warning): TLS is whatever the injected client or transport does.
 
-## Recursos
+## Resources
 
 - [uv Documentation](https://github.com/astral-sh/uv)
 - [Ruff Documentation](https://docs.astral.sh/ruff/)

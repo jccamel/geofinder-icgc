@@ -1,6 +1,6 @@
 # GeoFinder ICGC Architecture
 
-> **Technical documentation of the internal operation of the GeoFinder project**  
+> **Technical documentation of how GeoFinder works internally**
 > Describes the current `develop` branch; the version is `geofinder.__version__`.
 
 ---
@@ -9,24 +9,28 @@
 
 - [Overview](#overview)
 - [Layered Architecture](#layered-architecture)
-- [Main Components](#componentes-principales)
-- [Data Flow](#flujo-de-datos)
-- [Call Mapping](#mapeo-de-llamadas)
-- [ICGC Endpoints](#endpoints-del-icgc)
-- [Full Flow Examples](#ejemplos-de-flujo-completo)
+- [Main Components](#main-components)
+- [Data Flow](#data-flow)
+- [Call Mapping](#call-mapping)
+- [ICGC Endpoints](#icgc-endpoints)
+- [Full Flow Examples](#full-flow-examples)
+- [Key Points](#key-points)
+- [References](#references)
 
 ---
 
 ## Overview
 
 1. **Presentation Layer** - Public API (async + sync wrappers)
-2. **Business Logic Layer** - GeoFinder (async, parsing, detection, transformations)
+2. **Business Logic Layer** - GeoFinder (query classification, ranking, transformations)
 3. **Cache Layer** - AsyncLRUCache (in-memory, LRU + TTL)
-4. **Communication Layer** - PeliasClient (httpx.AsyncClient, retries, errors)
+4. **Communication Layer** - PeliasClient (injectable HTTP transport, retries, errors)
 
-> **Data Models**: Inter-layer communication is performed using **Pydantic** (`GeoResult`, `GeoResponse`), ensuring integrity and strong typing.
+> **Data models**: layers exchange **Pydantic** models (`GeoResult`, `GeoResponse` and the
+> query models of `parse_query`), which keeps the data validated and typed.
 
-> **Dual API**: The core is async for maximum performance, but offers sync wrappers (`find_sync()`, etc.) for simple scripts.
+> **Dual API**: the core is async; sync wrappers (`find_sync()`, etc.) are provided for simple
+> scripts.
 
 > **No server**: since 3.0.0 the package is the library only. The MCP server lives in a separate
 > repository built on `mcp-secure-core` and uses this library through its public API.
@@ -50,37 +54,35 @@
 └─────────────────────────────┼─────────────────────────────────────┘
                               ↓
 ┌───────────────────────────────────────────────────────────────────┐
-│                 CAPA DE LÓGICA DE NEGOCIO (ASYNC)                 │
+│                 BUSINESS LOGIC LAYER (ASYNC)                      │
 │  ┌─────────────────────────────────────────────────────────────┐  │
 │  │               GeoFinder (geofinder.py), ASYNC               │  │
 │  │                                                             │  │
-│  │  Lógica principal y orquestación                            │  │
+│  │  Classification (query.py), ranking, orchestration          │  │
 │  └──────────────────────────┬──────────────────────────────────┘  │
 └─────────────────────────────┼─────────────────────────────────────┘
                               │
                               ↓
 ┌───────────────────────────────────────────────────────────────────┐
-│                 CAPA DE CACHÉ (ASYNC)                             │
+│                 CACHE LAYER (ASYNC)                               │
 │  ┌─────────────────────────────────────────────────────────────┐  │
 │  │              AsyncLRUCache (utils/cache.py)                 │  │
 │  │                                                             │  │
-│  │  - Almacenamiento en memoria (LRU)                          │  │
-│  │  - Expiración por tiempo (TTL)                              │  │
+│  │  - In-memory storage (LRU)                                  │  │
+│  │  - Time-based expiry (TTL)                                  │  │
 │  └──────────────────────────┬──────────────────────────────────┘  │
 └─────────────────────────────┼─────────────────────────────────────┘
                               │
                               ↓
 ┌───────────────────────────────────────────────────────────────────┐
-│                 CAPA DE COMUNICACIÓN HTTP (ASYNC)                 │
+│                 HTTP COMMUNICATION LAYER (ASYNC)                  │
 │  ┌─────────────────────────────────────────────────────────────┐  │
-│  │         PeliasClient (pelias.py), httpx.AsyncClient         │  │
+│  │     PeliasClient (pelias.py) + HTTPTransport (transport.py) │  │
 │  └──────────────────────────┬──────────────────────────────────┘  │
 └─────────────────────────────┼─────────────────────────────────────┘
                               ↓
               ┌───────────────────────────┐
-              │   Servidor ICGC           │
-              │   Pelias API              │
-              │                           │
+              │   ICGC server             │
               │   Pelias API              │
               │                           │
               │  /geocodificador/cerca    │
@@ -91,274 +93,269 @@
 
 ---
 
-## Componentes Principales
+## Main Components
 
-### 1. `pelias.py` - Cliente HTTP Async
+### 1. `pelias.py` - Async HTTP client
 
-**Responsabilidad:** Comunicación asíncrona con el servidor Pelias del ICGC.
+**Responsibility:** talk to the ICGC Pelias service: build the URL, send it through the
+transport, retry transient failures and turn the response into a dict or a library error.
 
-#### Clases:
+#### Class: `PeliasClient`
 
-- **`PeliasClient`** - Cliente async principal (httpx.AsyncClient)
-- **`PeliasError`** - Excepción base
-- **`PeliasConnectionError`** - Error de conexión
-- **`PeliasTimeoutError`** - Error de timeout
-
-#### Métodos Async:
-
-| Método | Descripción | Endpoint |
+| Method | Description | Endpoint |
 |--------|-------------|----------|
-| `async geocode(query, **params)` | Búsqueda general (texto → coordenadas) | `/geocodificador/cerca` |
-| `async reverse(lat, lon, **params)` | Geocodificación inversa (coords → lugar) | `/geocodificador/invers` |
-| `async autocomplete(query, **params)` | Sugerencias de autocompletado | `/geocodificador/autocompletar` |
-| `async call(endpoint, **params)` | Ejecuta petición HTTP genérica | Variable |
-| `last_sent()` | Retorna última URL ejecutada (debug) | - |
-| `async close()` | Cierra cliente httpx | - |
+| `async geocode(query, **params)` | General search (text → coordinates) | `/geocodificador/cerca` |
+| `async reverse(lat, lon, **params)` | Reverse geocoding (coordinates → place) | `/geocodificador/invers` |
+| `async autocomplete(query, **params)` | Autocomplete suggestions | `/geocodificador/autocompletar` |
+| `async call(endpoint, **params)` | Generic request | Any |
+| `last_sent()` | Last URL sent (debugging) | - |
+| `async close()` | Closes the httpx client it created (never an injected one) | - |
 
-#### Características Técnicas:
+#### Technical details
 
-- **Cliente HTTP:** `httpx.AsyncClient` por defecto (no bloquea el event loop), detrás de un
-  transporte inyectable (`transport=`)
-- **Reintentos:** `max_retries=3` por defecto, con backoff exponencial; se reintentan timeouts,
-  errores de conexión y respuestas 5xx (`retry_on_5xx`); los 4xx no se reintentan
-- **Timeout:** por petición configurable (default: 5 segundos) y presupuesto total opcional
-  (`total_timeout`)
-- **Context Manager:** Soporte para `async with`
+- **Transport:** `HTTPTransport` protocol (`async get(url, *, timeout) -> TransportResponse`).
+  The default is `HttpxTransport` over `httpx.AsyncClient`; `transport=` injects another one
+  (for example an adapter over `SafeHTTP` of `mcp-secure-core`), and `http_client=` reuses an
+  existing `httpx.AsyncClient`.
+- **Retries:** `max_retries=3` by default with exponential backoff (`retry_base_delay`,
+  `retry_max_delay`); timeouts, connection errors and 5xx responses (`retry_on_5xx`) are
+  retried; 4xx responses are not.
+- **Timeouts:** per request (`timeout`, default 5 seconds) and an optional budget for the whole
+  public call (`total_timeout`), shared by every request, retry and backoff.
+- **Errors:** always `ServiceError` or a subclass (`ServiceTimeoutError`,
+  `ServiceConnectionError`, `ServiceHTTPError`). `PeliasError`, `PeliasTimeoutError` and
+  `PeliasConnectionError` are legacy aliases of those classes.
+- **Validation:** a response without `features` is a `ServiceError`.
+- **Context manager:** `async with PeliasClient(...)`.
 
 ---
 
-### 2. `geofinder.py` - Lógica de Negocio (Async)
+### 2. `geofinder.py` - Business logic (async)
 
-**Responsabilidad:** Detección de tipos de búsqueda, parsing, transformaciones y orquestación asíncrona.
+**Responsibility:** classify the search text, call the right search, rank and trim the
+results, transform coordinates and cache.
 
-#### Clase Principal: `GeoFinder`
+#### Class: `GeoFinder`
 
-#### Métodos Públicos Async (API Principal):
+Public async methods:
 
-| Método | Descripción | Usa PeliasClient |
-|--------|-------------|------------------|
-| `async find(text, default_epsg, size)` | Búsqueda inteligente con detección automática | Sí |
-| `async find_reverse(x, y, epsg, layers, size)` | Geocodificación inversa | Sí |
-| `async autocomplete(text, size)` | Autocompletado | Sí |
-| `async find_response(text, epsg, size)`| Igual que find pero con metadatos | Sí |
-
-#### Wrappers Sync (para scripts simples):
-
-| Método | Descripción | Implementación |
-|--------|-------------|----------------|
-| `find_sync(text, epsg)` | Versión síncrona de find() | `asyncio.run(find())` |
-| `find_reverse_sync(x, y, ...)` | Versión síncrona de find_reverse() | `asyncio.run(find_reverse())` |
-| `autocomplete_sync(text, size)` | Versión síncrona de autocomplete() | `asyncio.run(autocomplete())` |
-
-#### Métodos Internos de Parsing (Sync - CPU puro):
-
-| Método | Descripción | Formato Detectado |
-|--------|-------------|-------------------|
-| `_parse_point(text)` | Detecta coordenadas de punto | `"X Y"`, `"X Y EPSG:código"` |
-| `_parse_rectangle(text)` | Detecta rectángulo | `"X1 Y1 X2 Y2"`, `"X1 Y1 X2 Y2 EPSG:código"` |
-| `_parse_road(text)` | Detecta carretera + km | `"C-32 km 10"`, `"AP7 km 150"` |
-| `_parse_address(text)` | Detecta dirección | `"Barcelona, Diagonal 100"` |
-
-#### Métodos Internos de Búsqueda (Async):
-
-| Método | Descripción | Llama a PeliasClient |
-|--------|-------------|----------------------|
-| `async _find_placename(text)` | Busca topónimos | `await geocode(text)` |
-| `async _find_address(municipality, street_type, street, number)` | Busca direcciones | `await geocode(query, layers="address")` |
-| `async _find_road(road, km)` | Busca puntos kilométricos | `await geocode(f"{road} {km}", layers="pk")` |
-| `async _find_point_coordinate(x, y, epsg)` | Busca en coordenadas | `await reverse()` + lógica combinada |
-| `async _find_point_coordinate_icgc(...)` | Búsqueda avanzada por coords | `await reverse(lat, lon, ...)` |
-| `async _find_rectangle(west, north, east, south, epsg)` | Busca en rectángulo | Usa `await _find_point_coordinate()` |
-
-| `get_name(results, index)` | Extrae nombre de resultado |
-
-### 3. `utils/cache.py` - Sistema de Caché (Async)
-
-**Responsabilidad:** Almacenamiento temporal de resultados para evitar peticiones redundantes.
-
-#### Clase: `AsyncLRUCache`
-
-| Método | Descripción |
+| Method | Description |
 |--------|-------------|
-| `get(key)` | Recupera un valor si no ha expirado |
-| `set(key, value)` | Guarda un valor y actualiza timestamp |
-| `pop(key)` | Elimina una entrada específica |
-| `clear()` | Vacía toda la caché |
+| `find(text, default_epsg, size)` | Search with automatic classification (`parse_query`) |
+| `find_response(text, default_epsg, size)` | Same as `find`, as a `GeoResponse` with metadata |
+| `find_reverse(x, y, epsg, layers, size)` | Reverse geocoding |
+| `find_reverse_response(...)` | Same, as a `GeoResponse` |
+| `autocomplete(text, size)` | Suggestions, ranked like place names |
+| `find_placename(text, size)` | Place name search, ranked (municipality first) |
+| `find_address(municipality, street_type, street, number, size)` | Address search |
+| `find_road(road, km, size)` | Road kilometre point |
+| `find_point_coordinate_icgc(x, y, epsg, layers, search_radius_km, size)` | Reverse search with a radius |
+| `search_nearby(place_name, radius_km, layers, max_results)` | Places around a named place |
+| `find_batch(...)`, `find_reverse_batch(...)` | Several queries in parallel, bounded concurrency |
 
-#### Características:
-- **LRU (Least Recently Used)**: Expulsa el elemento más antiguo cuando se llena.
-- **TTL (Time To Live)**: Los elementos expiren tras N segundos (default 1h).
-- **Standalone**: Sin dependencias externas.
+Sync wrappers: `find_sync`, `find_response_sync`, `find_reverse_sync`,
+`find_reverse_response_sync`, `autocomplete_sync`, `find_batch_sync`,
+`find_reverse_batch_sync`. Each one runs the async method in its own event loop
+(`asyncio.run`) and raises `RuntimeError` if called from running async code.
 
----
+Helpers: `parse_query`, `is_rectangle`, `get_rectangle`, `get_point`, `get_name`,
+`clear_cache`, `close`.
 
-### 4. `transformations.py` - Transformación de Coordenadas
+#### Behaviour worth knowing
 
-**Responsabilidad:** Conversión entre sistemas de referencia (EPSG).
+- `size` is a maximum (`None` or `<= 0` means `default_size`). The ICGC `size` is per layer,
+  so each method trims its results; coordinate and rectangle searches add their own
+  `Coordenada`/`Rectangle` entry on top.
+- Place name results are ranked: municipality (`topo1` with `idTipus == 1`), other `topo1`,
+  `topo2`, other layers; stable within each group.
+- Results are always in WGS84 (`EPSG:4326`), whatever the input system.
+- `topo1`/`topo2` are sent as `tops` to the reverse endpoint, which only knows that name.
 
-#### Función Principal:
+### 3. `query.py` - Query classification
+
+`parse_query(text, default_epsg)` returns one of `RectangleQuery`, `CoordinateQuery`,
+`RoadQuery`, `AddressQuery` or `PlacenameQuery` (frozen Pydantic models with a `kind` field).
+`find()` dispatches on it, so classification and search always agree.
+
+| Detector | Detects | Examples |
+|----------|---------|----------|
+| `_parse_rectangle` | Rectangle | `"X1 Y1 X2 Y2"`, `"X1 Y1 X2 Y2 EPSG:4326"` |
+| `_parse_point` | Point | `"X Y"`, `"EPSG:4326 X Y"`, `"430000,5 4580000,5"` |
+| `_parse_road` | Road + km | `"C-32 km 10"`, `"AP7 km 150"` |
+| `_parse_address` | Address | `"Barcelona, Diagonal 100"` |
+
+With space-separated numbers a comma between digits is a decimal separator; without spaces it
+separates numbers (`"1,2,3,4"` is a rectangle).
+
+### 4. `utils/cache.py` - Cache (async)
+
+**Responsibility:** keep recent results to avoid repeated requests.
+
+#### Class: `AsyncLRUCache`
+
+| Method | Description |
+|--------|-------------|
+| `get(key)` | Returns the value if it has not expired |
+| `set(key, value)` | Stores a value and updates its timestamp |
+| `pop(key)` | Removes one entry |
+| `clear()` | Empties the cache |
+
+- **LRU (Least Recently Used):** evicts the oldest entry when full (`cache_size`).
+- **TTL (Time To Live):** entries expire after `cache_ttl` seconds (default 1 h).
+- **Standalone:** no external dependencies. `cache_size=0` disables the cache.
+
+### 5. `transformations.py` - Coordinate transformation
 
 ```python
 transform_point(x, y, from_epsg, to_epsg) -> (dest_x, dest_y)
 ```
 
-**Backends soportados:**
-- `pyproj` (preferido)
-- `GDAL/OGR` (alternativo)
-
-**Uso:** Convierte coordenadas entre sistemas EPSG (ej: UTM 31N ↔ WGS84).
+**Supported backends:** `pyproj` (preferred) or GDAL/OGR, both optional extras. Without them
+the library works and only coordinate transformation fails, with a clear error.
 
 ---
 
-## Flujo de Datos
+## Data Flow
 
-### Flujo Típico de una Búsqueda:
+### Typical search flow
 
 ```
-Usuario
+User
     ↓
-[GeoFinder] find("Barcelona, Diagonal 100", epsg=25831)
+[GeoFinder] find("Barcelona, Diagonal 100", default_epsg=25831)
     ↓
-[GeoFinder] _find_data() → Detecta tipo: DIRECCIÓN
+[query.py] parse_query() → AddressQuery(municipality="Barcelona", street="Diagonal", number="100")
     ↓
-[GeoFinder] _parse_address() → Extrae: municipality="Barcelona", street="Diagonal", number="100"
+[GeoFinder] find_address() → builds the query "Carrer Diagonal 100, Barcelona"
     ↓
-[GeoFinder] _find_address() → Construye query: "Carrer Diagonal 100, Barcelona"
+[PeliasClient] geocode("Carrer Diagonal 100, Barcelona", layers="address", size=10)
     ↓
-[PeliasClient] geocode("Carrer Diagonal 100, Barcelona", layers="address")
+[PeliasClient] call("/geocodificador/cerca", text=..., layers="address", size=10)
     ↓
-[PeliasClient] call("/geocodificador/cerca", text="...", layers="address")
+[HTTPTransport] GET https://eines.icgc.cat/geocodificador/cerca?text=Carrer+Diagonal+100%2C+Barcelona&layers=address&size=10
     ↓
-[HTTP GET] https://eines.icgc.cat/geocodificador/cerca?text=Carrer+Diagonal+100,+Barcelona&layers=address
+[ICGC server] GeoJSON response
     ↓
-[Servidor ICGC] Responde con GeoJSON
+[PeliasClient] parses the JSON, checks `features`, returns a dict
     ↓
-[PeliasClient] Parsea JSON y retorna dict
+[GeoFinder] _parse_icgc_response() → list[GeoResult], trimmed to size
     ↓
-[GeoFinder] _parse_icgc_response() → Normaliza formato
-    ↓
-[GeoFinder] Retorna list[GeoResult] al usuario
+[GeoFinder] returns list[GeoResult] to the user (and caches it)
 ```
 
 ---
 
-## Mapeo de Llamadas
+## Call Mapping
 
-### Tabla Completa de Flujo de Llamadas:
-
-| Método GeoFinder | Método PeliasClient | Endpoint ICGC | Parámetros Clave |
-|------------------|---------------------|---------------|------------------|
-| `find()` | `geocode()` / `reverse()` según el tipo detectado | `/geocodificador/cerca` o `/invers` | `text`, `layers` |
+| GeoFinder method | PeliasClient method | ICGC endpoint | Key parameters |
+|------------------|---------------------|---------------|----------------|
+| `find()` | `geocode()` / `reverse()` depending on the detected kind | `/geocodificador/cerca` or `/invers` | `text`, `layers` |
 | `autocomplete()` | `autocomplete()` | `/geocodificador/autocompletar` | `text`, `size` |
 | `find_reverse()` | `reverse()` | `/geocodificador/invers` | `lat`, `lon`, `layers`, `size` |
 | `find_point_coordinate_icgc()` | `reverse()` | `/geocodificador/invers` | `lat`, `lon`, `boundary.circle.radius` |
 | `find_address()` | `geocode()` | `/geocodificador/cerca` | `text="Carrer..."`, `layers="address"` |
 | `find_road()` | `geocode()` | `/geocodificador/cerca` | `text="C-32 10"`, `layers="pk"` |
-| `search_nearby()` | `geocode()` + `reverse()` | `/geocodificador/cerca` + `/geocodificador/invers` | Combinado |
-| `parse_query()` | No usa | - | Solo parsing con regex |
-| `transform_point()` (transformations.py) | No usa | - | Solo transformación local |
+| `search_nearby()` | `geocode()` + `reverse()` | `/geocodificador/cerca` + `/geocodificador/invers` | Combined |
+| `parse_query()` | Not used | - | Local parsing only (regex) |
+| `transform_point()` (transformations.py) | Not used | - | Local transformation only |
 
 ---
 
-## Endpoints del ICGC
+## ICGC Endpoints
 
-El servidor Pelias del ICGC expone **3 endpoints principales**:
+The ICGC Pelias service exposes **3 endpoints**:
 
-### 1. `/geocodificador/cerca` - Búsqueda General (Geocodificación)
+### 1. `/geocodificador/cerca` - General search (geocoding)
 
-**Método PeliasClient:** `geocode(query, **params)`
+**PeliasClient method:** `geocode(query, **params)`
 
-**Parámetros comunes:**
-- `text` - Texto de búsqueda
-- `layers` - Capas a buscar: `address`, `tops`, `pk`
-- `size` - Número de resultados
+**Common parameters:**
+- `text` - Search text
+- `layers` - Layers: `address`, `topo1`, `topo2`, `pk` (place names are `topo1`/`topo2` here)
+- `size` - Number of results **per layer**
 
-**Ejemplos de uso:**
+**Examples:**
 ```python
-# Topónimo
-client.geocode("Barcelona")
+# Place name
+await client.geocode("Barcelona")
 # → GET /geocodificador/cerca?text=Barcelona
 
-# Dirección
-client.geocode("Carrer Diagonal 100, Barcelona", layers="address")
-# → GET /geocodificador/cerca?text=Carrer+Diagonal+100,+Barcelona&layers=address
+# Address
+await client.geocode("Carrer Diagonal 100, Barcelona", layers="address")
+# → GET /geocodificador/cerca?text=Carrer+Diagonal+100%2C+Barcelona&layers=address
 
-# Carretera
-client.geocode("C-32 10", layers="pk")
+# Road
+await client.geocode("C-32 10", layers="pk")
 # → GET /geocodificador/cerca?text=C-32+10&layers=pk
 ```
 
 ---
 
-### 2. `/geocodificador/invers` - Geocodificación Inversa
+### 2. `/geocodificador/invers` - Reverse geocoding
 
-**Método PeliasClient:** `reverse(lat, lon, **params)`
+**PeliasClient method:** `reverse(lat, lon, **params)`
 
-**Parámetros comunes:**
-- `lat` - Latitud (WGS84)
-- `lon` - Longitud (WGS84)
-- `layers` - Capas a buscar
-- `size` - Número de resultados
-- `boundary.circle.radius` - Radio de búsqueda en km
+**Common parameters:**
+- `lat` - Latitude (WGS84)
+- `lon` - Longitude (WGS84)
+- `layers` - Layers: `address`, `tops`, `pk` (place names are `tops` here)
+- `size` - Number of results
+- `boundary.circle.radius` - Search radius in km
 
-**Ejemplos de uso:**
+**Examples:**
 ```python
-# Básico
-client.reverse(41.3851, 2.1734)
+# Basic
+await client.reverse(41.3851, 2.1734)
 # → GET /geocodificador/invers?lat=41.3851&lon=2.1734
 
-# Con radio y capas
-client.reverse(41.3851, 2.1734, layers="address,tops", size=10, **{"boundary.circle.radius": 0.05})
-# → GET /geocodificador/invers?lat=41.3851&lon=2.1734&layers=address,tops&size=10&boundary.circle.radius=0.05
+# With radius and layers
+await client.reverse(41.3851, 2.1734, layers="address,tops", size=10, **{"boundary.circle.radius": 0.05})
+# → GET /geocodificador/invers?lat=41.3851&lon=2.1734&layers=address%2Ctops&size=10&boundary.circle.radius=0.05
 ```
 
 ---
 
-### 3. `/geocodificador/autocompletar` - Autocompletado
+### 3. `/geocodificador/autocompletar` - Autocomplete
 
-**Método PeliasClient:** `autocomplete(query, **params)`
+**PeliasClient method:** `autocomplete(query, **params)`
 
-**Parámetros comunes:**
-- `text` - Texto parcial
-- `size` - Número de sugerencias
+**Common parameters:**
+- `text` - Partial text
+- `size` - Number of suggestions per layer
 
-**Ejemplos de uso:**
+**Examples:**
 ```python
-# Autocompletado básico
-client.autocomplete("Barcel", size=10)
+await client.autocomplete("Barcel", size=10)
 # → GET /geocodificador/autocompletar?text=Barcel&size=10
 ```
 
 ---
 
-## Ejemplos de Flujo Completo
+## Full Flow Examples
 
-### Ejemplo 1: Búsqueda de Dirección
+### Example 1: Address search
 
 ```python
-# Usuario ejecuta
+# The user runs
 await gf.find_address("Barcelona", "Carrer", "Diagonal", "100")
 
-# Flujo interno:
-
-# 1. geofinder.py línea 380-382
+# Internal flow:
+# 1. GeoFinder.find_address builds the query text
 query = "Carrer Diagonal 100, Barcelona"
 
-# 2. geofinder.py línea 385
-res_dict = self.icgc_client.geocode(query, layers="address")
+# 2. GeoFinder asks PeliasClient for addresses
+res_dict = await client.geocode(query, layers="address", size=10)
 
-# 3. pelias.py línea 95-97
-params_dict = {"text": "Carrer Diagonal 100, Barcelona", "layers": "address"}
-return self.call(self.search_call, **params_dict)
+# 3. PeliasClient.geocode delegates to call() with the search endpoint
+await client.call("/geocodificador/cerca", text=query, layers="address", size=10)
 
-# 4. pelias.py línea 153-157
-url = "https://eines.icgc.cat/geocodificador/cerca"
-response = self.session.get(url, params=params, timeout=5)
+# 4. call() builds the URL and sends it through the transport, with retries
+await transport.get(
+    "https://eines.icgc.cat/geocodificador/cerca?text=Carrer+Diagonal+100%2C+Barcelona&layers=address&size=10",
+    timeout=5,
+)
 
-# 5. HTTP Request
-GET https://eines.icgc.cat/geocodificador/cerca?text=Carrer+Diagonal+100,+Barcelona&layers=address
-
-# 6. Respuesta ICGC (GeoJSON)
+# 5. ICGC response (GeoJSON, abridged)
 {
   "features": [
     {
@@ -368,141 +365,134 @@ GET https://eines.icgc.cat/geocodificador/cerca?text=Carrer+Diagonal+100,+Barcel
         "comarca": "Barcelonès",
         ...
       },
-      "geometry": {
-        "coordinates": [2.1734, 41.3851]
-      }
+      "geometry": {"coordinates": [2.1734, 41.3851]}
     }
   ]
 }
 
-# 7. geofinder.py línea 408-445
-# Parsea respuesta y normaliza formato
-
-# 8. Resultado final
+# 6. GeoFinder turns each feature into a GeoResult and trims to size
 [
-  {
-    "nom": "Avinguda Diagonal 100, Barcelona",
-    "nomTipus": "Adreça",
-    "nomMunicipi": "Barcelona",
-    "nomComarca": "Barcelonès",
-    "x": 2.1734,
-    "y": 41.3851,
-    "epsg": 4326
-  }
+  GeoResult(
+    nom="Avinguda Diagonal 100, Barcelona",
+    nomMunicipi="Barcelona",
+    nomComarca="Barcelonès",
+    layer="address",
+    x=2.1734,
+    y=41.3851,
+    epsg=4326,
+    ...
+  )
 ]
 ```
 
 ---
 
-### Ejemplo 2: Búsqueda de Coordenadas
+### Example 2: Coordinate search
 
 ```python
-# Usuario ejecuta
+# The user runs
 await gf.find_point_coordinate_icgc(430000, 4580000, 25831, layers="address,tops,pk", search_radius_km=0.05, size=5)
 
-# Flujo interno:
-
-# 1. geofinder.py línea 344
-# Transforma UTM 31N → WGS84
+# Internal flow:
+# 1. Transform ETRS89 UTM 31N → WGS84 for the request
 query_x, query_y = transform_point(430000, 4580000, 25831, 4326)
-# Resultado: (2.1734, 41.3851)
 
-# 2. geofinder.py línea 355-356
-extra_params = {"boundary.circle.radius": 0.05}
-res_dict = self.icgc_client.reverse(41.3851, 2.1734, layers="address,tops,pk", size=5, **extra_params)
+# 2. Reverse request with radius (topo1/topo2 would be sent as tops)
+res_dict = await client.reverse(query_y, query_x, layers="address,tops,pk", size=5,
+                                **{"boundary.circle.radius": 0.05})
 
-# 3. pelias.py línea 130-132
-params_dict = {"lon": 2.1734, "lat": 41.3851, "layers": "address,tops,pk", "size": 5, "boundary.circle.radius": 0.05}
-return self.call(self.reverse_call, **params_dict)
+# 3. HTTP request
+# GET https://eines.icgc.cat/geocodificador/invers?lat=...&lon=...&layers=address%2Ctops%2Cpk&size=5&boundary.circle.radius=0.05
 
-# 4. HTTP Request
-GET https://eines.icgc.cat/geocodificador/invers?lat=41.3851&lon=2.1734&layers=address,tops,pk&size=5&boundary.circle.radius=0.05
-
-# 5. Respuesta parseada y retornada
+# 4. The response is parsed and trimmed to size
 ```
+
+`find("430000 4580000")` does more: it runs two reverse requests in parallel (addresses and
+road points within 50 m, and place names without a radius), removes duplicates and adds a
+`Coordenada` entry for the point itself.
 
 ---
 
-### Ejemplo 3: Búsqueda Inteligente (Detección Automática)
+### Example 3: Automatic classification
 
 ```python
-# Usuario ejecuta
+# The user runs
 await gf.find("C-32 km 10")
 
-# Flujo interno:
-# 1. geofinder.py línea 120
-results = self._find_data("C-32 km 10", default_epsg=25831)
+# Internal flow:
+# 1. find() classifies the text
+q = parse_query("C-32 km 10")
+# RoadQuery(road="C-32", km="10")
 
-# 2. geofinder.py línea 174-176
-# Intenta detectar tipo
-road, km = self._parse_road("C-32 km 10")
-# Resultado: road="C-32", km="10"
+# 2. and dispatches to the road search
+await gf.find_road("C-32", "10", size=10)
 
-# 3. geofinder.py línea 176
-return self._find_road("C-32", "10")
+# 3. which asks for the pk layer
+res_dict = await client.geocode("C-32 10", layers="pk", size=10)
 
-# 4. geofinder.py línea 369
-res_dict = self.icgc_client.geocode("C-32 10", layers="pk")
+# 4. HTTP request
+# GET https://eines.icgc.cat/geocodificador/cerca?text=C-32+10&layers=pk&size=10
 
-# 5. HTTP Request
-GET https://eines.icgc.cat/geocodificador/cerca?text=C-32+10&layers=pk
-
-# 6. Resultado retornado con tipo "Punt quilomètric"
+# 5. Results come back with type "Punt quilomètric"
 ```
 
 ---
 
-## Puntos Clave
+## Key Points
 
-### Separación de Responsabilidades
+### Separation of concerns
 
-- **`pelias.py`** → Solo HTTP, reintentos, errores
-- **`geofinder.py`** → Lógica de negocio, parsing, detección
-- **`transformations.py`** → Conversión de coordenadas
+- **`pelias.py`** → HTTP only: URL, transport, retries, errors
+- **`transport.py`** → The network boundary: protocol and default httpx implementation
+- **`query.py`** → Classification of the search text
+- **`geofinder.py`** → Business logic: dispatch, ranking, trimming, cache, batches
+- **`transformations.py`** → Coordinate conversion
 
-### Solo 3 Endpoints Reales
+### Only 3 real endpoints
 
-Todos los métodos públicos usan solo:
-- `/geocodificador/cerca` (búsqueda general)
-- `/geocodificador/invers` (geocodificación inversa)
-- `/geocodificador/autocompletar` (sugerencias)
+Every public method uses only:
+- `/geocodificador/cerca` (general search)
+- `/geocodificador/invers` (reverse geocoding)
+- `/geocodificador/autocompletar` (suggestions)
 
-### Inteligencia en la Capa de Negocio
+### Intelligence in the business layer
 
-`GeoFinder` añade:
-- Detección automática de tipos de búsqueda
-- Parsing de formatos complejos (coordenadas, direcciones, carreteras)
-- Transformación de coordenadas entre sistemas EPSG
-- Combinación de múltiples consultas
-- Normalización de respuestas
+`GeoFinder` adds:
+- Automatic classification of the search text
+- Parsing of coordinates, rectangles, addresses and roads
+- Coordinate transformation between EPSG systems
+- Combination of several requests (coordinates, `search_nearby`)
+- Ranking, trimming and normalisation of the results
 
-### Robustez en la Capa de Comunicación
+### Robustness in the communication layer
 
-`PeliasClient` proporciona:
-- Reintentos automáticos ante fallos temporales
-- Manejo elegante de errores HTTP
-- Reutilización de conexiones
-- Timeouts configurables
-- Debug con `last_sent()`
+`PeliasClient` provides:
+- Automatic retries for transient failures
+- Library errors for every HTTP, network and format problem
+- Connection reuse
+- Per-request timeouts and a total time budget
+- Debugging with `last_sent()`
 
 ---
 
-## Referencias
+## References
 
-- **Código fuente:**
-  - [`geofinder/pelias.py`](geofinder/pelias.py) - Cliente HTTP
-  - [`geofinder/geofinder.py`](geofinder/geofinder.py) - Lógica de negocio
-  - [`geofinder/transformations.py`](geofinder/transformations.py) - Transformaciones
+- **Source code:**
+  - [`geofinder/pelias.py`](geofinder/pelias.py) - HTTP client
+  - [`geofinder/transport.py`](geofinder/transport.py) - HTTP transport
+  - [`geofinder/query.py`](geofinder/query.py) - Query classification
+  - [`geofinder/geofinder.py`](geofinder/geofinder.py) - Business logic
+  - [`geofinder/transformations.py`](geofinder/transformations.py) - Transformations
 
-- **Documentación:**
-  - [`README.md`](README.md) - Guía de usuario
-  - [`README-DEV.md`](README-DEV.md) - Desarrollo
+- **Documentation:**
+  - [`README.md`](README.md) - User guide
+  - [`README-DEV.md`](README-DEV.md) - Development
+  - [`README-GIS.md`](README-GIS.md) - GIS glossary
 
-- **Servicios externos:**
-  - [ICGC Geocodificador](https://www.icgc.cat/es/Herramientas-y-visores/Herramientas/Geocodificador-ICGC)
+- **External services:**
+  - [ICGC Geocoder](https://www.icgc.cat/es/Herramientas-y-visores/Herramientas/Geocodificador-ICGC)
   - [Pelias Documentation](https://github.com/pelias/documentation)
 
 ---
 
-**Autor:** Documentación generada para el proyecto GeoFinder ICGC  
-**Licencia:** GPL-2.0-or-later
+**License:** GPL-2.0-or-later
