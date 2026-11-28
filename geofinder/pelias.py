@@ -10,7 +10,7 @@ from typing import Any
 
 import httpx
 
-from ._deadline import deadline_scope, remaining
+from ._deadline import deadline_scope, expired, remaining
 from .exceptions import (
     ConfigurationError,
     ServiceConnectionError,
@@ -259,14 +259,14 @@ class PeliasClient:
         left = remaining()
         if left is None:
             return await self._transport.get(url, timeout=self.timeout)
-        if left <= 0:
+        if expired():
             raise _BudgetExhausted
         try:
             return await asyncio.wait_for(
                 self._transport.get(url, timeout=min(self.timeout, left)), left
             )
         except asyncio.TimeoutError as e:
-            if (remaining() or 0) > 0:
+            if not expired():
                 raise  # TimeoutError propio del transporte, no del presupuesto
             raise _BudgetExhausted from e
 
@@ -308,8 +308,10 @@ class PeliasClient:
 
             except ServiceHTTPError as e:
                 # El transporte no pudo devolver la respuesta, pero sí su código
+                if e.status_code is None:
+                    raise  # sin código no hay nada que clasificar ni reintentar
                 cause = e
-                status_code, response_text = e.status_code or 0, e.response_text
+                status_code, response_text = e.status_code, e.response_text
 
             except ServiceError:
                 # Error definitivo señalado por el transporte

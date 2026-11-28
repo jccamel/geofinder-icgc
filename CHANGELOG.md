@@ -14,9 +14,9 @@ Search results change in 3.0.0. Each row has a test.
 | `find("Barcelona")` with `size=10` returned 10 addresses («Carretera de Barcelona», …) and `search_nearby` used the first one | Toponyms are ranked: municipality, other `topo1`, `topo2`, other layers; `find("Barcelona")[0]` is the city | To get a street, search it as an address (`"Carrer X 10, Municipi"`) or use `find_address` |
 | `autocomplete` kept the ICGC order | Same ranking as toponyms | — |
 | `autocomplete`, `find_placename`, `find_road`, `find_address`, `find_reverse` could return up to 3×`size` (the ICGC `size` is per layer) | At most `size` ICGC results (plus the `Coordenada`/`Rectangle` entry where it applies); `search_nearby` at most `max_results` | Ask for a larger `size` if you need more |
-| `"430000,5 4580000,5"` → rectangle (430000, 5, 4580000, 5) | Point (430000.5, 4580000.5); only when numbers are space-separated | — |
+| `"430000,5 4580000,5"` → rectangle (430000, 5, 4580000, 5) | Point (430000.5, 4580000.5), also `"2,5 41,5 EPSG:4326"` and `"1,2 3,4"`. The comma is read as a decimal point only when numbers are space-separated, the text has no `.` and no comma has more digits after it than before; otherwise it separates numbers as in 2.4.2 (`"430000,4580000 431000,4581000"` and `"2.1,41.3 2.2,41.4"` stay rectangles) | Write decimals with `.` to avoid any ambiguity |
 | `is_rectangle(find("x1 y1 x2 y2"))` → `False`; `find` trimmed to `size` and could drop the `Rectangle`/`Coordenada` entry | `True`; the own entry is always kept (up to `size` ICGC results + 1) | Code expecting exactly `size` items for coordinate or rectangle searches gets one more |
-| `find(text, size=0)` → `[]` | `size <= 0` → `default_size` in every method | To skip a search, don't call it |
+| `find(text, size=0)` → `[]`; `search_nearby(..., max_results=0)` → `[]` | `size <= 0` → `default_size` in every method, also `max_results` in `search_nearby` | To skip a search, don't call it |
 | Searching after `close()` failed | Works (a new client is created) | — |
 | `find_reverse(..., layers="topo1")` → no results | Translated to `tops` | — |
 | `find_reverse_response` from cache had `time_ms=None` | Time of the cache hit | — |
@@ -34,7 +34,9 @@ Search results change in 3.0.0. Each row has a test.
   returned a single result and `use_cache=False` was ignored.
 - `*_sync` methods inside a running event loop now raise a clear `RuntimeError` (use `await`)
   instead of a confusing `asyncio.run()` error; without a loop they no longer use the deprecated
-  `asyncio.get_event_loop()` and work on successive calls, also after a network failure.
+  `asyncio.get_event_loop()` and work on successive calls, also after a network failure. This
+  does not hold with an injected `http_client=` or `transport=` bound to one event loop: use the
+  async API in that case.
 - `PeliasClient` recovers what 2.4.2 lost by accident: full type annotations, the `timeout=`
   argument (as in 2.4.0) and the `ServiceError` raised for responses without `features`.
 - `geofinder.utils.logging` (and therefore the MCP server) failed to import on Python 3.10
@@ -42,6 +44,15 @@ Search results change in 3.0.0. Each row has a test.
 - `find()` caches exactly the list it returns. Duplicate results of a coordinate search are
   detected by layer, name, type and coordinates (the ICGC sends no `id`); results with the same
   name in different layers are both kept.
+- A coordinate or rectangle search returned up to `size` results from each of its two requests
+  (addresses and toponyms); now at most `size` in total, plus the own entry.
+- `find_batch` and `find_reverse_batch` without `ignore_errors` cancel the pending queries when
+  one fails, instead of leaving them running in the background.
+- `get_rectangle([])` returns `(None, None, None, None, None)` instead of raising `IndexError`.
+- A `ServiceHTTPError` without `status_code` raised by a transport is propagated as is, instead
+  of becoming "Error HTTP 0".
+- With `total_timeout`, a timer that fires slightly early (clock resolution, about 15 ms on
+  Windows) could end the call with a bare `TimeoutError`; it is always `ServiceTimeoutError`.
 
 ### Added
 - CI on push and pull request to `develop` and `master`: ruff, mypy and pytest on Python 3.10,

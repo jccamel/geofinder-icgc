@@ -17,7 +17,7 @@ from typing import Any, Concatenate, ParamSpec, TypeVar, cast
 import httpx
 
 from . import query as _query
-from ._deadline import deadline_scope, remaining
+from ._deadline import deadline_scope, expired, remaining
 from .exceptions import (
     ConfigurationError,
     CoordinateError,
@@ -81,6 +81,18 @@ def _layers_for(endpoint: str, layers: str) -> str:
     return ",".join(result)
 
 
+async def _gather_or_cancel(coros: list[Coroutine[Any, Any, None]]) -> None:
+    """Como ``asyncio.gather``, pero si una falla cancela las demás antes de propagar el error."""
+    tasks = [asyncio.ensure_future(c) for c in coros]
+    try:
+        await asyncio.gather(*tasks)
+    except BaseException:
+        for t in tasks:
+            t.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        raise
+
+
 def _with_budget(
     *, outer_wait: bool = True
 ) -> Callable[
@@ -107,12 +119,12 @@ def _with_budget(
                     return await fn(self, *args, **kwargs)
                 left = remaining()
                 assert left is not None
-                if left <= 0:
+                if expired():
                     raise self._budget_error()
                 try:
                     return await asyncio.wait_for(fn(self, *args, **kwargs), left)
                 except asyncio.TimeoutError as e:
-                    if (remaining() or 0) > 0:
+                    if not expired():
                         raise  # TimeoutError ajeno al presupuesto
                     raise self._budget_error() from e
 
@@ -617,6 +629,7 @@ class GeoFinder:
             if key not in seen_keys:
                 seen_keys.add(key)
                 results.append(r)
+        results = results[:final_size]
 
         # Añadir entrada del punto
         if add_point:
@@ -789,6 +802,8 @@ class GeoFinder:
         Returns:
             tuple: (west, north, east, south, epsg)
         """
+        if not results:
+            return None, None, None, None, None
         r = next(
             (r for r in results if r.nomTipus == "Rectangle" and r.west is not None), results[0]
         )
@@ -829,12 +844,13 @@ class GeoFinder:
             place_name: Nombre del lugar de referencia (ej: "Barcelona", "Montserrat")
             radius_km: Radio de búsqueda en kilómetros (default: 1.0)
             layers: Capas a buscar (address, tops, pk)
-            max_results: Número máximo de resultados
+            max_results: Número máximo de resultados (None o ≤ 0 → default_size)
             use_cache: Si es True, utiliza la caché
 
         Returns:
             List[GeoResult]: Lista de lugares encontrados cerca de la ubicación
         """
+        max_results = self._size(max_results)
         cache_key = self._get_cache_key("search_nearby", place_name, radius_km, layers, max_results)
         if use_cache and self._cache is not None:
             cached = self._cache.get(cache_key)
@@ -921,8 +937,7 @@ class GeoFinder:
                     if not ignore_errors:
                         raise
 
-        tasks = [_bounded_find(q) for q in unique_queries]
-        await asyncio.gather(*tasks)
+        await _gather_or_cancel([_bounded_find(q) for q in unique_queries])
 
         # Recomponer en el orden original
         return [query_to_response[q] for q in queries]
@@ -976,8 +991,7 @@ class GeoFinder:
                     if not ignore_errors:
                         raise
 
-        tasks = [_bounded_find_reverse(c) for c in unique_coords]
-        await asyncio.gather(*tasks)
+        await _gather_or_cancel([_bounded_find_reverse(c) for c in unique_coords])
 
         # Recomponer en el orden original
         return [coords_to_response[c] for c in coordinates]

@@ -88,10 +88,12 @@ def municipi_fixture_handler(name: str) -> Callable[[str], str]:
 
 
 def layered_handler(layers: tuple[str, ...] = ("address", "topo1", "topo2")) -> Callable[[str], str]:
-    """Responde como el ICGC con ``size`` por capa: ``size`` features por cada capa de ``layers``.
+    """Responde como el ICGC con ``size`` por capa: ``size`` features por cada capa pedida.
 
-    Las features salen de capturas reales (toponimo.json, inversa_toponimo.json) con
-    coordenadas distintas para que no se deduplican entre sí.
+    Las capas son las del parámetro ``layers`` de la URL o, si no lo hay, las de ``layers``.
+    Como el ICGC, ``invers`` usa ``tops`` para los topónimos y ``cerca`` ``topo1``/``topo2``.
+    Las features salen de capturas reales (toponimo.json, inversa_toponimo.json,
+    punto_km.json) con coordenadas distintas para que no se deduplican entre sí.
     """
     base = {
         f["properties"]["layer"]: f
@@ -103,9 +105,16 @@ def layered_handler(layers: tuple[str, ...] = ("address", "topo1", "topo2")) -> 
         params = params_of(url)
         size = int(params.get("size", "10"))
         is_reverse = urlsplit(url).path.endswith("/invers")
-        wanted = [lay for lay in layers if not is_reverse or lay != "topo2"]
-        if is_reverse:
-            wanted = ["tops" if lay == "topo1" else lay for lay in wanted]
+        requested = params["layers"].split(",") if params.get("layers") else list(layers)
+        wanted: list[str] = []
+        for lay in requested:
+            if is_reverse and lay in ("topo1", "topo2"):
+                mapped = ["tops"]
+            elif not is_reverse and lay == "tops":
+                mapped = ["topo1", "topo2"]
+            else:
+                mapped = [lay]
+            wanted += [m for m in mapped if m in base and m not in wanted]
         features = []
         for layer in wanted:
             for i in range(size):

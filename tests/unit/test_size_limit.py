@@ -76,3 +76,16 @@ async def test_find_size_3_devuelve_los_de_mayor_prioridad():
     assert len(results) == 3
     assert (results[0].nom, results[0].idTipus) == ("Barcelona", 1)
     assert all(r.layer != "address" for r in results)
+
+
+@pytest.mark.parametrize("text", ["430000 4580000", "1.0 42.0 2.0 41.0 EPSG:4326"])
+async def test_find_por_coordenadas_size_1(gf, text):
+    # Dos peticiones en paralelo (direcciones y topónimos): juntas no pasan de size
+    results = await gf.find(text, size=1)
+    assert len(results[:-1]) <= 1
+
+
+@pytest.mark.parametrize("max_results", [0, -1])
+async def test_search_nearby_max_results_no_positivo_usa_default_size(gf, max_results):
+    results = await gf.search_nearby("Barcelona", max_results=max_results)
+    assert 0 < len(results) <= DEFAULT

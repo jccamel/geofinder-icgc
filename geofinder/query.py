@@ -139,19 +139,30 @@ def parse_query(text: str, default_epsg: int = 25831) -> ParsedQuery:
 _EPSG = re.compile(r"EPSG:\d+", re.IGNORECASE)
 _SPACE_BETWEEN_NUMBERS = re.compile(r"\d\s+[+-]?\d")
 _COMMA_BETWEEN_DIGITS = re.compile(r"(?<=\d),(?=\d)")
+_COMMA_NUMBER = re.compile(r"(\d+),(\d+)")
 
 
 def _decimal_commas(text: str) -> str:
     """Convierte en punto la coma decimal cuando los números van separados por espacios.
 
-    ``"430000,5 4580000,5"`` → ``"430000.5 4580000.5"``. Sin espacios entre números
-    (``"430000,4580000"``, ``"1,2,3,4"``) la coma separa números y el texto no cambia. El
-    ``EPSG:nnnn`` no cuenta para decidirlo. Solo se aplica antes de los detectores de
+    ``"430000,5 4580000,5"`` → ``"430000.5 4580000.5"``. El texto no cambia (las comas separan
+    números, como en 2.4.2) si:
+
+    - ya usa punto decimal (``"2.1,41.3 2.2,41.4"``);
+    - no hay espacios entre números (``"430000,4580000"``, ``"1,2,3,4"``);
+    - alguna coma deja detrás más cifras que delante (``"430000,4580000 431000,4581000"``):
+      eso no es una parte decimal, son dos números.
+
+    El ``EPSG:nnnn`` no cuenta para decidirlo. Solo se aplica antes de los detectores de
     rectángulo y punto.
     """
-    if _SPACE_BETWEEN_NUMBERS.search(_EPSG.sub("", text)):
-        return _COMMA_BETWEEN_DIGITS.sub(".", text)
-    return text
+    numbers = _EPSG.sub("", text)
+    if "." in numbers or not _SPACE_BETWEEN_NUMBERS.search(numbers):
+        return text
+    for integer, fraction in _COMMA_NUMBER.findall(numbers):
+        if len(fraction) > len(integer):
+            return text
+    return _COMMA_BETWEEN_DIGITS.sub(".", text)
 
 
 # =============================================================================

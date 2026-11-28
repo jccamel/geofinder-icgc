@@ -10,6 +10,10 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 
+# Un temporizador de asyncio puede vencer hasta una resolución de reloj antes de lo pedido
+# (~15 ms en Windows): dentro de este margen el plazo se da por agotado.
+CLOCK_TOLERANCE = time.get_clock_info("monotonic").resolution + 0.002
+
 _DEADLINE: ContextVar[float | None] = ContextVar("geofinder_deadline", default=None)
 
 
@@ -19,6 +23,12 @@ def remaining() -> float | None:
     if deadline is None:
         return None
     return deadline - time.monotonic()
+
+
+def expired() -> bool:
+    """``True`` si hay plazo y lo que queda no supera ``CLOCK_TOLERANCE``."""
+    left = remaining()
+    return left is not None and left <= CLOCK_TOLERANCE
 
 
 @contextmanager

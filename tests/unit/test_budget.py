@@ -142,3 +142,52 @@ async def test_deadline_propagates_to_gather_tasks():
     with deadline_scope(1):
         values = await asyncio.gather(child(), child())
     assert all(v is not None and v <= 1 for v in values)
+
+
+# --- Temporizador que vence un poco antes que el reloj (revisión previa a 3.0.0) -------------
+
+EARLY = 0.0005  # menos que la resolución del reloj en Windows (~15 ms)
+
+
+@pytest.fixture
+def early_timer(monkeypatch):
+    """``remaining()`` sigue dando un margen mínimo positivo cuando el plazo ya venció."""
+    import geofinder._deadline as deadline_mod
+    import geofinder.geofinder as gf_mod
+    import geofinder.pelias as pelias_mod
+
+    real = deadline_mod.remaining
+
+    def fake():
+        left = real()
+        return left if left is None or left > EARLY else EARLY
+
+    for mod in (deadline_mod, gf_mod, pelias_mod):
+        if hasattr(mod, "remaining"):
+            monkeypatch.setattr(mod, "remaining", fake)
+
+
+async def test_wrapper_temporizador_adelantado_da_service_timeout(early_timer):
+    from geofinder.geofinder import _with_budget
+
+    class Slow(GeoFinder):
+        @_with_budget()
+        async def slow(self):
+            await asyncio.sleep(1)
+
+    gf = Slow(transport=RecordingTransport(), cache_size=0, total_timeout=0.05)
+    with pytest.raises(ServiceTimeoutError):
+        await gf.slow()
+
+
+async def test_send_temporizador_adelantado_da_service_timeout(early_timer):
+    from geofinder.pelias import PeliasClient
+
+    client = PeliasClient(
+        "https://example.invalid/",
+        transport=RecordingTransport(icgc_fixture_handler, delay=1),
+        total_timeout=0.05,
+        max_retries=0,
+    )
+    with pytest.raises(ServiceTimeoutError):
+        await client.geocode("Barcelona")

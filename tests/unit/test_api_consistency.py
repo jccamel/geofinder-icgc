@@ -1,5 +1,6 @@
 """La API se comporta igual en todas sus variantes (feature 003, US4: B1–B5, B10, B11)."""
 
+import asyncio
 import json
 
 import httpx
@@ -161,3 +162,65 @@ async def test_dedup_por_capa_nombre_tipo_y_coordenadas():
     gf, _ = _gf(_reverse_with([feature, other_layer]), cache_size=0)
     results = await gf.find("2.17 41.38 EPSG:4326")
     assert len(results) == 3
+
+
+# --- Revisión previa a 3.0.0 ------------------------------------------------------------------
+
+
+def test_get_rectangle_lista_vacia():
+    assert GeoFinder().get_rectangle([]) == (None, None, None, None, None)
+
+
+async def test_error_http_sin_codigo_se_propaga_tal_cual():
+    original = geofinder.ServiceHTTPError("el transporte no sabe el código")
+
+    def handler(url):
+        raise original
+
+    gf, _ = _gf(handler, max_retries=0, cache_size=0)
+    with pytest.raises(geofinder.ServiceHTTPError) as exc:
+        await gf.find_placename("Barcelona")
+    assert exc.value is original or exc.value.__cause__ is original
+    assert exc.value.status_code is None
+    assert "Error HTTP 0" not in str(exc.value)
+
+
+class _PerUrlTransport:
+    """Falla al instante para «falla» y tarda ``delay`` en el resto; anota las que terminan."""
+
+    def __init__(self, delay: float):
+        self.delay = delay
+        self.finished: list[str] = []
+
+    async def get(self, url: str, *, timeout: float) -> TransportResponse:
+        if "falla" in url:
+            raise ServiceError("fallo definitivo")
+        await asyncio.sleep(self.delay)
+        self.finished.append(url)
+        return TransportResponse(200, load_fixture("toponimo.json"), url)
+
+
+async def test_find_batch_cancela_las_pendientes_al_fallar():
+    transport = _PerUrlTransport(delay=0.3)
+    gf = GeoFinder(transport=transport, cache_size=0, max_retries=0)
+    with pytest.raises(ServiceError):
+        await gf.find_batch(["falla", "lenta"])
+    await asyncio.sleep(0.4)
+    assert transport.finished == []
+
+
+async def test_find_reverse_batch_cancela_las_pendientes_al_fallar():
+    transport = _PerUrlTransport(delay=0.3)
+
+    class _Failing(_PerUrlTransport):
+        async def get(self, url, *, timeout):
+            if "2.5" in url:
+                raise ServiceError("fallo definitivo")
+            return await super().get(url, timeout=timeout)
+
+    transport = _Failing(delay=0.3)
+    gf = GeoFinder(transport=transport, cache_size=0, max_retries=0)
+    with pytest.raises(ServiceError):
+        await gf.find_reverse_batch([(2.5, 41.5), (2.1, 41.3)], epsg=4326)
+    await asyncio.sleep(0.4)
+    assert transport.finished == []

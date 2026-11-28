@@ -34,6 +34,9 @@ TABLE = [
     ("1.0, 42.0, 2.0, 41.0", "rectangle", {"west": 1, "north": 42, "east": 2, "south": 41}),
     ("430000,4580000", "coordinate", {"x": 430000, "y": 4580000}),
     ("2.17,41.38", "coordinate", {"x": 2.17, "y": 41.38}),
+    ("430000,4580000 431000,4581000", "rectangle", {"west": 430000, "north": 4580000, "east": 431000, "south": 4581000}),
+    ("2.1,41.3 2.2,41.4", "rectangle", {"west": 2.1, "north": 41.3, "east": 2.2, "south": 41.4}),
+    ("2,5 41,5 EPSG:4326", "coordinate", {"x": 2.5, "y": 41.5, "epsg": 4326}),
     ("1,2,3,4", "rectangle", {"west": 1, "north": 2, "east": 3, "south": 4}),
     ("2,17,41,38 EPSG:4326", "rectangle", {"west": 2, "north": 17, "east": 41, "south": 38, "epsg": 4326}),
     ("200 100 EPSG:4326", "placename", {"text": "200 100 EPSG:4326"}),
@@ -115,7 +118,7 @@ def _kind_2_4_2(text: str) -> str:
 
 
 # Cambios de clasificación intencionados (feature 003, contracts/behaviour-changes.md)
-CHANGED_IN_003 = {"430000,5 4580000,5"}
+CHANGED_IN_003 = {"430000,5 4580000,5", "2,5 41,5 EPSG:4326"}
 
 
 @pytest.mark.parametrize("text", [t for t, _, _ in TABLE if t not in CHANGED_IN_003])
