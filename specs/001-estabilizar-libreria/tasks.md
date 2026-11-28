@@ -166,7 +166,7 @@ fallos ocultos que las historias corrigen.
 - [X] T043 [P] En `README-DEV.md`, documentar `uv run pytest --integration -m contract`, `scripts/capture_icgc_fixtures.py` y el bloqueo de red en tests sin marca
 - [X] T044 Marcar `[x]` A1–A5, D6 y D7 en `MEJORAS.md` (fichero local) con el commit de cada uno
 - [X] T045 [P] Crear `tests/unit/test_public_api.py` (FR-013, SC-005): `set(geofinder.__all__)` igual a la lista de 2.4.2 (`GeoFinder`, `PeliasClient`, `GeoResult`, `GeoResponse`, las 8 excepciones y los 3 alias `Pelias*`); y, para cada método público de `GeoFinder` y `PeliasClient`, los nombres y valores por defecto de `inspect.signature` iguales a los de 2.4.2 (tomados de `git show 2cf1800:geofinder/geofinder.py` y `…/pelias.py`), con la única diferencia permitida de `timeout: float | None = None` en `PeliasClient.__init__`
-- [ ] T046 **(requiere confirmación del usuario: cambio visible en GitHub)** Activar la protección de la rama `master` en `jccamel/geofinder-icgc` exigiendo los checks de `ci.yml` (`checks (3.10)`, `checks (3.11)`, `checks (3.12)`) antes de merge (constitución IV), con `gh api -X PUT repos/jccamel/geofinder-icgc/branches/master/protection ...` tras el primer push de `ci.yml`
+- [X] T046 **(requiere confirmación del usuario: cambio visible en GitHub)** Activar la protección de la rama `master` en `jccamel/geofinder-icgc` exigiendo los checks de `ci.yml` (`checks (3.10)`, `checks (3.11)`, `checks (3.12)`) antes de merge (constitución IV), con `gh api -X PUT repos/jccamel/geofinder-icgc/branches/master/protection ...` tras el primer push de `ci.yml`
 
 ---
 
