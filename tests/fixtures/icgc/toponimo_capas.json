@@ -1,0 +1,136 @@
+{
+  "_captured": {
+    "date": "2026-11-28",
+    "endpoint": "/geocodificador/cerca",
+    "params": {
+      "text": "Montserrat",
+      "layers": "topo1,topo2",
+      "size": 2
+    }
+  },
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.25181743,
+          42.0537018
+        ]
+      },
+      "properties": {
+        "layer": "topo1",
+        "addendum": {
+          "id_tipus": 16,
+          "tipus": "Barri",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            438089,
+            4656009
+          ]
+        },
+        "nom": "Montserrat",
+        "id_municipi": "82858",
+        "municipi": "Torelló",
+        "id_comarca": "24",
+        "comarca": "Osona",
+        "etiqueta": "Montserrat, Torelló"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.03621604,
+          41.55960528
+        ]
+      },
+      "properties": {
+        "layer": "topo1",
+        "addendum": {
+          "id_tipus": 16,
+          "tipus": "Barri",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            419633,
+            4601330
+          ]
+        },
+        "nom": "Montserrat",
+        "id_municipi": "82798",
+        "municipi": "Terrassa",
+        "id_comarca": "40",
+        "comarca": "Vallès Occidental",
+        "etiqueta": "Montserrat, Terrassa"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1.01189026,
+          42.33375405
+        ]
+      },
+      "properties": {
+        "layer": "topo2",
+        "addendum": {
+          "id_tipus": 11,
+          "tipus": "Indret",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "coordinates_utm": [
+            336210,
+            4688748
+          ]
+        },
+        "nom": "Montserrat",
+        "id_municipi": "250390",
+        "municipi": "Baix Pallars",
+        "id_comarca": "26",
+        "comarca": "Pallars Sobirà",
+        "etiqueta": "Montserrat, Baix Pallars"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1.84067119,
+          41.57693422
+        ]
+      },
+      "properties": {
+        "layer": "topo2",
+        "addendum": {
+          "id_tipus": 6,
+          "tipus": "Massís, Serra",
+          "escala_max": "5000",
+          "municipis_extra": "el Bruc",
+          "coordinates_utm": [
+            403353,
+            4603454
+          ]
+        },
+        "nom": "Montserrat",
+        "id_municipi": "80692",
+        "municipi": "Collbató",
+        "id_comarca": "06",
+        "comarca": "Anoia",
+        "etiqueta": "Montserrat, Collbató, el Bruc"
+      }
+    }
+  ],
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  }
+}

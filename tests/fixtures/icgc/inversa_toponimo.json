@@ -1,0 +1,83 @@
+{
+  "_captured": {
+    "date": "2026-11-28",
+    "endpoint": "/geocodificador/invers",
+    "params": {
+      "lat": 41.6,
+      "lon": 1.8,
+      "layers": "tops",
+      "size": 2
+    }
+  },
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1.79855894,
+          41.59942665
+        ]
+      },
+      "properties": {
+        "layer": "tops",
+        "addendum": {
+          "id_tipus": 7,
+          "tipus": "Orografia",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "comarques_extra": "",
+          "coordinates_utm": [
+            399877,
+            4606000
+          ]
+        },
+        "nom": "Coma dels Naps de Baix",
+        "id_municipi": "80253",
+        "municipi": "el Bruc",
+        "id_comarca": "06",
+        "comarca": "Anoia",
+        "etiqueta": "Coma dels Naps de Baix, el Bruc",
+        "distancia": 0.14
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1.799971,
+          41.59819797
+        ]
+      },
+      "properties": {
+        "layer": "tops",
+        "addendum": {
+          "id_tipus": 8,
+          "tipus": "Cim",
+          "escala_max": "5000",
+          "municipis_extra": "",
+          "comarques_extra": "",
+          "coordinates_utm": [
+            399993,
+            4605862
+          ]
+        },
+        "nom": "Agulla de la Tempestat",
+        "id_municipi": "80253",
+        "municipi": "el Bruc",
+        "id_comarca": "06",
+        "comarca": "Anoia",
+        "etiqueta": "Agulla de la Tempestat, el Bruc",
+        "distancia": 0.2
+      }
+    }
+  ],
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  }
+}

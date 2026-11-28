@@ -1,0 +1,31 @@
+name: ICGC contract
+
+# Comprueba cada semana que el servicio del ICGC sigue respondiendo con la forma que espera
+# la librería. No bloquea CI ni publicación: el servicio es externo y puede estar caído.
+# Un fallo empieza por CONTRATO: (cambio del servicio) o ICGC_NO_DISPONIBLE: (caída).
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # lunes 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    name: contract tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --extra dev --python 3.12
+
+      - name: Contract tests
+        run: uv run pytest --integration -m contract -v --no-cov

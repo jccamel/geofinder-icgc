@@ -1,0 +1,94 @@
+{
+  "_captured": {
+    "date": "2026-11-28",
+    "endpoint": "/geocodificador/invers",
+    "params": {
+      "lat": 41.3851,
+      "lon": 2.1734,
+      "layers": "address,pk",
+      "size": 2,
+      "boundary.circle.radius": 0.05
+    }
+  },
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.17343336,
+          41.38500538
+        ]
+      },
+      "properties": {
+        "layer": "address",
+        "addendum": {
+          "bbox": "2.17067413,41.38459092,2.17368906,41.38514055",
+          "bbox_utm": "430659.11,4581783.51,430911.78,4581842.12",
+          "coordinates_utm": [
+            430890.25,
+            4581827.32
+          ]
+        },
+        "nom": "Carrer de la Canuda",
+        "id_municipi": "080193",
+        "municipi": "Barcelona",
+        "id_comarca": "13",
+        "comarca": "Barcelonès",
+        "portal": "32",
+        "llogaret": "Barcelona",
+        "tipus_via": "Carrer",
+        "tipus_via_a": "c.",
+        "nexe_via": "de la",
+        "nom_via": "Canuda",
+        "codi_via_ine": "00684",
+        "codi_postal": "08002",
+        "distancia": 0.011,
+        "etiqueta": "Carrer de la Canuda 28-32, Barcelona"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.17343336,
+          41.38500538
+        ]
+      },
+      "properties": {
+        "layer": "address",
+        "addendum": {
+          "bbox": "2.17067413,41.38459092,2.17368906,41.38514055",
+          "bbox_utm": "430659.11,4581783.51,430911.78,4581842.12",
+          "coordinates_utm": [
+            430890.25,
+            4581827.32
+          ]
+        },
+        "nom": "Carrer de la Canuda",
+        "id_municipi": "080193",
+        "municipi": "Barcelona",
+        "id_comarca": "13",
+        "comarca": "Barcelonès",
+        "portal": "30",
+        "llogaret": "Barcelona",
+        "tipus_via": "Carrer",
+        "tipus_via_a": "c.",
+        "nexe_via": "de la",
+        "nom_via": "Canuda",
+        "codi_via_ine": "00684",
+        "codi_postal": "08002",
+        "distancia": 0.011,
+        "etiqueta": "Carrer de la Canuda 28-32, Barcelona"
+      }
+    }
+  ],
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  }
+}

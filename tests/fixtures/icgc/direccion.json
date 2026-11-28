@@ -1,0 +1,90 @@
+{
+  "_captured": {
+    "date": "2026-11-28",
+    "endpoint": "/geocodificador/cerca",
+    "params": {
+      "text": "Carrer Aragó 50, Barcelona",
+      "layers": "address",
+      "size": 2
+    }
+  },
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.15087569,
+          41.38149497
+        ]
+      },
+      "properties": {
+        "layer": "address",
+        "addendum": {
+          "bbox": "2.1459096,41.37799297,2.19239836,41.41283615",
+          "bbox_utm": "428581.28,4581071.13,432504.74,4584902.11",
+          "coordinates_utm": [
+            429000.36,
+            4581455.84
+          ]
+        },
+        "nom": "Carrer d'Aragó",
+        "id_municipi": "080193",
+        "municipi": "Barcelona",
+        "id_comarca": "13",
+        "comarca": "Barcelonès",
+        "portal": "50",
+        "llogaret": "Barcelona",
+        "tipus_via": "Carrer",
+        "tipus_via_a": "c.",
+        "nexe_via": "d'",
+        "nom_via": "Aragó",
+        "codi_via_ine": "00211",
+        "codi_postal": "08015",
+        "etiqueta": "Carrer d'Aragó 48-50, Barcelona"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.128856,
+          41.37816897
+        ]
+      },
+      "properties": {
+        "layer": "address",
+        "addendum": {
+          "bbox": "2.12644788,41.37730376,2.13605386,41.38094322",
+          "bbox_utm": "426953.11,4581010.84,427760.41,4581406.83",
+          "coordinates_utm": [
+            427155.45,
+            4581104.86
+          ]
+        },
+        "nom": "Carrer de Violant d'Hongria Reina d'Aragó",
+        "id_municipi": "080193",
+        "municipi": "Barcelona",
+        "id_comarca": "13",
+        "comarca": "Barcelonès",
+        "portal": "50",
+        "llogaret": "Barcelona",
+        "tipus_via": "Carrer",
+        "tipus_via_a": "c.",
+        "nexe_via": "de",
+        "nom_via": "Violant d'Hongria Reina d'Aragó",
+        "codi_via_ine": "04113",
+        "codi_postal": "08028",
+        "etiqueta": "Carrer de Violant d'Hongria Reina d'Aragó 46-50, Barcelona"
+      }
+    }
+  ],
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  }
+}
