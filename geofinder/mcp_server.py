@@ -42,6 +42,7 @@ from .exceptions import (
     ServiceTimeoutError,
 )
 from .geofinder import GeoFinder
+from .query import AddressQuery, CoordinateQuery, RectangleQuery, RoadQuery, parse_query
 from .utils.logging import setup_logging
 
 # ============================================================================
@@ -1011,70 +1012,63 @@ def parse_search_query(query: str) -> dict[str, Any]:
             "suggestion": "Use find_place() o autocomplete() si es parcial"
         }
     """
-    gf = get_geofinder()
-
     try:
-        # Probar rectángulo
-        west, north, east, south, epsg = gf._parse_rectangle(query)
-        if west is not None:
+        q = parse_query(query)
+
+        if isinstance(q, RectangleQuery):
             return {
                 "query_type": "rectangle",
                 "confidence": "high",
                 "details": {
-                    "west": west,
-                    "north": north,
-                    "east": east,
-                    "south": south,
-                    "epsg": epsg or 25831
+                    "west": q.west,
+                    "north": q.north,
+                    "east": q.east,
+                    "south": q.south,
+                    "epsg": q.epsg
                 },
                 "suggestion": "Use find_place() - se buscará en el área rectangular",
                 "example": f'find_place("{query}")'
             }
 
-        # Probar coordenadas
-        x, y, epsg = gf._parse_point(query)
-        if x is not None:
+        if isinstance(q, CoordinateQuery):
             return {
                 "query_type": "coordinate",
                 "confidence": "high",
                 "details": {
-                    "x": x,
-                    "y": y,
-                    "epsg": epsg or 25831
+                    "x": q.x,
+                    "y": q.y,
+                    "epsg": q.epsg
                 },
                 "suggestion": "Use find_place() o find_by_coordinates() para control avanzado",
-                "example": f'find_by_coordinates({x}, {y}, epsg={epsg or 25831})'
+                "example": f'find_by_coordinates({q.x}, {q.y}, epsg={q.epsg})'
             }
 
-        # Probar carretera
-        road, km = gf._parse_road(query)
-        if road is not None:
+        if isinstance(q, RoadQuery):
             return {
                 "query_type": "road",
                 "confidence": "high",
                 "details": {
-                    "road": road,
-                    "kilometer": km
+                    "road": q.road,
+                    "kilometer": q.km
                 },
                 "suggestion": "Use find_road_km() para búsqueda exacta de punto kilométrico",
-                "example": f'find_road_km("{road}", {km})'
+                "example": f'find_road_km("{q.road}", {q.km})'
             }
 
-        # Probar dirección
-        municipality, street_type, street, number = gf._parse_address(query)
-        if municipality is not None or (street is not None and number is not None):
-            confidence = "high" if municipality and street and number else "medium"
+        if isinstance(q, AddressQuery):
+            municipality = q.municipality
+            confidence = "high" if municipality else "medium"
             return {
                 "query_type": "address",
                 "confidence": confidence,
                 "details": {
                     "municipality": municipality or "no detectado",
-                    "street_type": street_type or "Carrer",
-                    "street": street or "no detectado",
-                    "number": number or "no detectado"
+                    "street_type": q.street_type or "Carrer",
+                    "street": q.street,
+                    "number": q.number
                 },
                 "suggestion": "Use find_address() para mayor precisión en direcciones",
-                "example": f'find_address("{street or "CALLE"}", "{number or "NUM"}", "{municipality or "MUNICIPIO"}")'
+                "example": f'find_address("{q.street}", "{q.number}", "{municipality or "MUNICIPIO"}")'
             }
 
         # Por defecto: topónimo

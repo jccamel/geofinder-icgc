@@ -14,7 +14,7 @@ que `find()` invoca el método de búsqueda correspondiente, y que coincide con 
 | `2.1734 41.3851 EPSG:4326` | coordinate | epsg=4326 |
 | `EPSG:4326 2.1 41.3` | coordinate | EPSG delante |
 | `430000 4580000` | coordinate | epsg=default, no explícito |
-| `430000,5 4580000,5` | coordinate | coma decimal |
+| `430000,5 4580000,5` | rectangle | en 2.4.2 la coma separa números: west=430000, north=5, east=4580000, south=5 (hallazgo en MEJORAS) |
 | `200 100 EPSG:4326` | placename | WGS84 fuera de rango |
 | `1.0 42.0 2.0 41.0` | rectangle | west=1, north=42, east=2, south=41 |
 | `1.0 42.0 2.0 41.0 EPSG:4326` | rectangle | epsg=4326 |

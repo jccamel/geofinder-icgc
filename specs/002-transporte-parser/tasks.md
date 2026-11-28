@@ -95,17 +95,17 @@ excepción y tiempo.
 
 ### Tests US3 (escribir primero, deben fallar)
 
-- [ ] T022 [P] [US3] Tests del parser en tests/unit/test_query_parser.py con la tabla de contracts/query-parser.md: `kind` y datos de cada fila; `epsg = explícito or default_epsg` y `epsg_explicit`; modelos congelados (asignar lanza error); `text` no `str` → `ParsingError`; antes de fijar cada fila, comprobar el resultado real de los `_parse_*` de 2.4.2 y usar ese (FR-016)
-- [ ] T023 [P] [US3] Test de coherencia en tests/unit/test_query_parser.py (SC-004): para cada fila, parchear `_find_rectangle`, `_find_point_coordinate`, `find_road`, `find_address`, `find_placename` con `AsyncMock` y comprobar que `find()` llama exactamente al que corresponde al `kind` con los argumentos del modelo (tabla de data-model.md); y que una implementación de referencia del orden de 2.4.2 (los cuatro `_parse_*` en secuencia con las condiciones de `_find_data` actual) da el mismo `kind`
-- [ ] T024 [P] [US3] Test de `GeoFinder.parse_query(text, default_epsg)` igual a `parse_query` en tests/unit/test_query_parser.py
-- [ ] T025 [P] [US3] Adaptar tests/mcp_server/test_mcp_tools.py (research R10): quitar del fixture `mock_geofinder` las líneas que fijan `_parse_*` y quitar los `return_value` de `_parse_*` de los tests `test_parse_search_query_*`, manteniendo textos y aserciones; añadir test de `", 10, Barcelona"` → `placename` y test de que `parse_search_query` no llama a `get_geofinder`. Justificar el cambio en el mensaje del commit (research R10, constitución III)
+- [X] T022 [P] [US3] Tests del parser en tests/unit/test_query_parser.py con la tabla de contracts/query-parser.md: `kind` y datos de cada fila; `epsg = explícito or default_epsg` y `epsg_explicit`; modelos congelados (asignar lanza error); `text` no `str` → `ParsingError`; antes de fijar cada fila, comprobar el resultado real de los `_parse_*` de 2.4.2 y usar ese (FR-016)
+- [X] T023 [P] [US3] Test de coherencia en tests/unit/test_query_parser.py (SC-004): para cada fila, parchear `_find_rectangle`, `_find_point_coordinate`, `find_road`, `find_address`, `find_placename` con `AsyncMock` y comprobar que `find()` llama exactamente al que corresponde al `kind` con los argumentos del modelo (tabla de data-model.md); y que una implementación de referencia del orden de 2.4.2 (los cuatro `_parse_*` en secuencia con las condiciones de `_find_data` actual) da el mismo `kind`
+- [X] T024 [P] [US3] Test de `GeoFinder.parse_query(text, default_epsg)` igual a `parse_query` en tests/unit/test_query_parser.py
+- [X] T025 [P] [US3] Adaptar tests/mcp_server/test_mcp_tools.py (research R10): quitar del fixture `mock_geofinder` las líneas que fijan `_parse_*` y quitar los `return_value` de `_parse_*` de los tests `test_parse_search_query_*`, manteniendo textos y aserciones; añadir test de `", 10, Barcelona"` → `placename` y test de que `parse_search_query` no llama a `get_geofinder`. Justificar el cambio en el mensaje del commit (research R10, constitución III)
 
 ### Implementación US3
 
-- [ ] T026 [US3] Crear geofinder/query.py: modelos pydantic `frozen=True` `RectangleQuery`, `CoordinateQuery`, `RoadQuery`, `AddressQuery`, `PlacenameQuery` con `kind: Literal[...]` y los campos de data-model.md (`municipality: str | None`, `street_type: str | None`, `street: str`, `number: str`, `km: str`, `epsg: int`, `epsg_explicit: bool`); `ParsedQuery = Annotated[Union[...], Field(discriminator="kind")]`; `parse_query(text, default_epsg=25831)` reutilizando `GeoFinder._parse_*` (importados sin ciclos: mover los cuatro a funciones de query.py y dejar en `GeoFinder` los `staticmethod` que las llaman, mismo retorno, FR-017) con el orden y condiciones de research R9
-- [ ] T027 [US3] Añadir `GeoFinder.parse_query` en geofinder/geofinder.py y reescribir `_find_data` para despachar con `match` sobre el `kind` de `parse_query(text, default_epsg)` (tabla de data-model.md)
-- [ ] T028 [US3] Reescribir `parse_search_query` en geofinder/mcp_server.py sobre `parse_query`, con las mismas claves de respuesta (`query_type`, `confidence`, `details`, `suggestion`, `example`, `note`) y los mismos valores por defecto (`"no detectado"`, `"Carrer"`, `epsg` resuelto); sin llamadas a `_parse_*` ni a `get_geofinder` (SC-005)
-- [ ] T029 [US3] Ejecutar la suite completa, incluidos tests/unit/test_parsing.py y tests/integration/test_geofinder.py sin cambios; `grep -n "_parse_" geofinder/mcp_server.py` sin resultados
+- [X] T026 [US3] Crear geofinder/query.py: modelos pydantic `frozen=True` `RectangleQuery`, `CoordinateQuery`, `RoadQuery`, `AddressQuery`, `PlacenameQuery` con `kind: Literal[...]` y los campos de data-model.md (`municipality: str | None`, `street_type: str | None`, `street: str`, `number: str`, `km: str`, `epsg: int`, `epsg_explicit: bool`); `ParsedQuery = Annotated[Union[...], Field(discriminator="kind")]`; `parse_query(text, default_epsg=25831)` reutilizando `GeoFinder._parse_*` (importados sin ciclos: mover los cuatro a funciones de query.py y dejar en `GeoFinder` los `staticmethod` que las llaman, mismo retorno, FR-017) con el orden y condiciones de research R9
+- [X] T027 [US3] Añadir `GeoFinder.parse_query` en geofinder/geofinder.py y reescribir `_find_data` para despachar con `match` sobre el `kind` de `parse_query(text, default_epsg)` (tabla de data-model.md)
+- [X] T028 [US3] Reescribir `parse_search_query` en geofinder/mcp_server.py sobre `parse_query`, con las mismas claves de respuesta (`query_type`, `confidence`, `details`, `suggestion`, `example`, `note`) y los mismos valores por defecto (`"no detectado"`, `"Carrer"`, `epsg` resuelto); sin llamadas a `_parse_*` ni a `get_geofinder` (SC-005)
+- [X] T029 [US3] Ejecutar la suite completa, incluidos tests/unit/test_parsing.py y tests/integration/test_geofinder.py sin cambios; `grep -n "_parse_" geofinder/mcp_server.py` sin resultados
 
 **Checkpoint**: clasificación única para `find()` y MCP.
 
@@ -168,3 +168,10 @@ excepción y tiempo.
 - T019: el plazo usa `time.monotonic()` (no `loop.time()`) para poder leerlo sin loop; es el mismo
   reloj monotónico. Un `TimeoutError` ajeno al presupuesto (plazo no vencido) no se confunde con él.
 - T021 (US2): 302 passed / 16 skipped en 3.10, 3.11 y 3.12.
+- T022: la tabla de contracts/query-parser.md tenía una fila mal: en 2.4.2 `"430000,5 4580000,5"`
+  es un **rectángulo** (la coma también separa números), no una coordenada con coma decimal. El
+  test fija lo que hace el código (FR-016); el hallazgo va a MEJORAS.md para tratarlo aparte.
+  Se añadieron `Avda. Diagonal 100 Barcelona` (dirección sin comas).
+- T026: los cuatro detectores se movieron a geofinder/query.py; `GeoFinder._parse_*` son
+  `staticmethod` que apuntan a ellos (mismo retorno, tests de parsing previos sin cambios).
+- T029 (US3): 370 passed / 16 skipped; `grep _parse_ geofinder/mcp_server.py` vacío.

@@ -44,12 +44,6 @@ def mock_geofinder():
         gf_instance.search_nearby = AsyncMock()
         gf_instance.close = AsyncMock()
 
-        # Setup common sync methods
-        gf_instance._parse_rectangle.return_value = (None, None, None, None, None)
-        gf_instance._parse_point.return_value = (None, None, None)
-        gf_instance._parse_road.return_value = (None, None)
-        gf_instance._parse_address.return_value = (None, None, None, None)
-
         yield gf_instance
 
 @pytest.mark.asyncio
@@ -136,32 +130,24 @@ def test_transform_coordinates_success():
         mock_transform.assert_called_once_with(2.0, 41.0, 4326, 25831)
 
 def test_parse_search_query_coordinate(mock_geofinder):
-    mock_geofinder._parse_point.return_value = (2.0, 41.0, 4326)
-
     result = parse_search_query.fn("2.0 41.0")
 
     assert result["query_type"] == "coordinate"
     assert result["details"]["x"] == 2.0
 
 def test_parse_search_query_rectangle(mock_geofinder):
-    mock_geofinder._parse_rectangle.return_value = (1.0, 42.0, 2.0, 41.0, 4326)
-
     result = parse_search_query.fn("1.0 42.0 2.0 41.0")
 
     assert result["query_type"] == "rectangle"
     assert result["details"]["west"] == 1.0
 
 def test_parse_search_query_road(mock_geofinder):
-    mock_geofinder._parse_road.return_value = ("C-32", "10")
-
     result = parse_search_query.fn("C-32 km 10")
 
     assert result["query_type"] == "road"
     assert result["details"]["road"] == "C-32"
 
 def test_parse_search_query_address(mock_geofinder):
-    mock_geofinder._parse_address.return_value = ("Barcelona", "Carrer", "Diagonal", "100")
-
     result = parse_search_query.fn("Barcelona, Diagonal 100")
 
     assert result["query_type"] == "address"
@@ -169,6 +155,15 @@ def test_parse_search_query_address(mock_geofinder):
 def test_parse_search_query_placename(mock_geofinder):
     result = parse_search_query.fn("Montserrat")
     assert result["query_type"] == "placename"
+
+def test_parse_search_query_empty_street_is_placename_like_find(mock_geofinder):
+    # Antes de 002 el MCP decía «address» y find() buscaba un topónimo
+    assert parse_search_query.fn(", 10, Barcelona")["query_type"] == "placename"
+
+def test_parse_search_query_does_not_need_geofinder():
+    with patch("geofinder.mcp_server.get_geofinder") as get_gf:
+        parse_search_query.fn("C-32 km 10")
+    get_gf.assert_not_called()
 
 def test_convert_geofinder_error():
     assert isinstance(convert_geofinder_error(ParsingError("err")), ValueError)

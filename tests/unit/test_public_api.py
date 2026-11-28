@@ -6,7 +6,8 @@ Solo se permiten adiciones, y cada una se lista aquí para que un export o pará
 también falle:
 
 - ``timeout`` vuelve a ``PeliasClient.__init__`` (como en 2.4.0).
-- Feature 002: transporte inyectable (``transport``) y sus tipos; presupuesto ``total_timeout``.
+- Feature 002: transporte inyectable (``transport``) y sus tipos; presupuesto ``total_timeout``;
+  parser público ``parse_query`` y sus modelos.
 """
 
 import inspect
@@ -20,7 +21,18 @@ import geofinder
 REFERENCE = json.loads(
     (Path(__file__).parents[1] / "fixtures" / "public_api_2.4.2.json").read_text(encoding="utf-8")
 )
-ADDED_EXPORTS = {"HTTPTransport", "HttpxTransport", "TransportResponse"}
+ADDED_EXPORTS = {
+    "HTTPTransport",
+    "HttpxTransport",
+    "TransportResponse",
+    "parse_query",
+    "ParsedQuery",
+    "RectangleQuery",
+    "CoordinateQuery",
+    "RoadQuery",
+    "AddressQuery",
+    "PlacenameQuery",
+}
 ALLOWED_ADDITIONS = {
     "PeliasClient.__init__": [
         ["timeout", "None", "KEYWORD_ONLY"],

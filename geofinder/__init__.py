@@ -47,6 +47,15 @@ from .exceptions import (
 from .geofinder import GeoFinder
 from .models import GeoResponse, GeoResult
 from .pelias import PeliasClient, PeliasConnectionError, PeliasError, PeliasTimeoutError
+from .query import (
+    AddressQuery,
+    CoordinateQuery,
+    ParsedQuery,
+    PlacenameQuery,
+    RectangleQuery,
+    RoadQuery,
+    parse_query,
+)
 from .transport import HTTPTransport, HttpxTransport, TransportResponse
 
 __version__ = "2.4.2"
@@ -60,6 +69,14 @@ __all__ = [
     "HTTPTransport",
     "HttpxTransport",
     "TransportResponse",
+    # Parser público de consultas
+    "parse_query",
+    "ParsedQuery",
+    "RectangleQuery",
+    "CoordinateQuery",
+    "RoadQuery",
+    "AddressQuery",
+    "PlacenameQuery",
     # New exception hierarchy
     "GeoFinderError",
     "ConfigurationError",

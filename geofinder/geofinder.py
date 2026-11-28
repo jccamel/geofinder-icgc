@@ -10,13 +10,13 @@ import functools
 import hashlib
 import json
 import logging
-import re
 import time
 from collections.abc import Awaitable, Callable, Coroutine
 from typing import Any, Concatenate, ParamSpec, TypeVar, cast
 
 import httpx
 
+from . import query as _query
 from ._deadline import deadline_scope, remaining
 from .exceptions import (
     ConfigurationError,
@@ -27,6 +27,15 @@ from .exceptions import (
 )
 from .models import GeoResponse, GeoResult
 from .pelias import PeliasClient
+from .query import (
+    AddressQuery,
+    CoordinateQuery,
+    ParsedQuery,
+    PlacenameQuery,
+    RectangleQuery,
+    RoadQuery,
+    parse_query,
+)
 from .transformations import transform_point
 from .transport import HTTPTransport
 from .utils.cache import AsyncLRUCache
@@ -444,170 +453,38 @@ class GeoFinder:
     # Detección de tipo de búsqueda
     # =========================================================================
 
+    def parse_query(self, text: str, default_epsg: int = 25831) -> ParsedQuery:
+        """Clasifica un texto de búsqueda igual que ``find`` (ver ``geofinder.parse_query``)."""
+        return parse_query(text, default_epsg)
+
     async def _find_data(self, text: str, default_epsg: int, size: int | None = None) -> list[GeoResult]:
-        """Detecta el tipo de búsqueda y ejecuta la consulta apropiada."""
+        """Ejecuta la búsqueda que corresponde a la clasificación de ``parse_query``."""
         final_size = size or self._default_size
+        q = parse_query(text, default_epsg)
 
-        # Rectángulo de coordenadas
-        west, north, east, south, epsg = self._parse_rectangle(text)
-        if all(c is not None for c in (west, north, east, south)):
-            return await self._find_rectangle(
-                west, north, east, south, epsg or default_epsg, size=final_size  # type: ignore
-            )
+        match q:
+            case RectangleQuery():
+                return await self._find_rectangle(
+                    q.west, q.north, q.east, q.south, q.epsg, size=final_size
+                )
+            case CoordinateQuery():
+                return await self._find_point_coordinate(q.x, q.y, q.epsg, size=final_size)
+            case RoadQuery():
+                return await self.find_road(q.road, q.km, size=final_size)
+            case AddressQuery():
+                return await self.find_address(
+                    q.municipality, q.street_type, q.street, q.number, size=final_size
+                )
+            case PlacenameQuery():
+                return await self.find_placename(q.text, size=final_size)
+        raise AssertionError(f"Tipo de consulta no contemplado: {q!r}")  # pragma: no cover
 
-        # Punto de coordenadas
-        px, py, epsg = self._parse_point(text)
-        if px is not None and py is not None:
-            return await self._find_point_coordinate(px, py, epsg or default_epsg, size=final_size)
-
-        # Carretera y kilómetro
-        road, km = self._parse_road(text)
-        if road is not None and km is not None:
-            return await self.find_road(road, km, size=final_size)
-
-        # Dirección
-        municipality, street_type, street, number = self._parse_address(text)
-        if (municipality and street and number) or (street and number):
-            return await self.find_address(municipality, street_type, street, number, size=final_size)
-
-        # Por defecto: topónimo
-        return await self.find_placename(text, size=final_size)
-
-    @staticmethod
-    def _parse_rectangle(text: str) -> tuple[float | None, float | None, float | None, float | None, int | None]:
-        """Detecta un rectángulo de coordenadas en el texto.
-
-        Formatos aceptados:
-            - X1 Y1 X2 Y2
-            - EPSG:código X1 Y1 X2 Y2
-            - X1 Y1 X2 Y2 EPSG:código
-        """
-        # Expresión regular mejorada para permitir comas o múltiples espacios
-        expression = r"^\s*(?:EPSG:(\d+)\s+)?([+-]?[0-9]*[.,]?[0-9]+)[\s,]+([+-]?[0-9]*[.,]?[0-9]+)[\s,]+([+-]?[0-9]*[.,]?[0-9]+)[\s,]+([+-]?[0-9]*[.,]?[0-9]+)\s*(?:\s+EPSG:(\d+))?\s*$"
-        found = re.search(expression, text, re.IGNORECASE)
-
-        if found:
-            epsg1, west, north, east, south, epsg2 = found.groups()
-            w = float(west.replace(",", "."))
-            n = float(north.replace(",", "."))
-            e = float(east.replace(",", "."))
-            s = float(south.replace(",", "."))
-            epsg = int(epsg1 or epsg2) if (epsg1 or epsg2) else None
-
-            # Validación básica de plausibilidad si es WGS84
-            if epsg == 4326:
-                if not (-180 <= w <= 180 and -180 <= e <= 180 and -90 <= n <= 90 and -90 <= s <= 90):
-                    return None, None, None, None, None
-
-            return w, n, e, s, epsg
-        return None, None, None, None, None
-
-    @staticmethod
-    def _parse_point(text: str) -> tuple[float | None, float | None, int | None]:
-        """Detecta coordenadas de un punto en el texto.
-
-        Formatos aceptados:
-            - X Y
-            - EPSG:código X Y
-            - X Y EPSG:código
-        """
-        # Expresión regular mejorada para permitir comas o múltiples espacios
-        expression = r"^\s*(?:EPSG:(\d+)\s+)?([+-]?[0-9]*[.,]?[0-9]+)[\s,]+([+-]?[0-9]*[.,]?[0-9]+)(?:\s+EPSG:(\d+))?\s*$"
-        found = re.search(expression, text, re.IGNORECASE)
-
-        if found:
-            epsg1, x, y, epsg2 = found.groups()
-            fx = float(x.replace(",", "."))
-            fy = float(y.replace(",", "."))
-            epsg = int(epsg1 or epsg2) if (epsg1 or epsg2) else None
-
-            # Validación básica de plausibilidad si es WGS84
-            if epsg == 4326:
-                if not (-180 <= fx <= 180 and -90 <= fy <= 90):
-                    return None, None, None
-
-            return fx, fy, epsg
-        return None, None, None
-
-    @staticmethod
-    def _parse_road(text: str) -> tuple[str | None, str | None]:
-        """Detecta una carretera y kilómetro.
-
-        Formatos aceptados:
-            - C-32 km 10
-            - C32, 10.5
-            - AP7 km 150
-        """
-        # Soporte para kilómetros decimales
-        expression = r"^\s*([A-Za-z]+)-*(\d+)\s*(?:(?:km)|,|\s)\s*(\d*[.,]?\d+)\s*$"
-        found = re.search(expression, text, re.IGNORECASE)
-
-        if found:
-            road, road_number, km = found.groups()
-            return f"{road}-{road_number}", km.replace(",", ".")
-        return None, None
-
-    @staticmethod
-    def _parse_address(text: str) -> tuple[str | None, str | None, str | None, str | None]:
-        """Detecta una dirección de forma robusta.
-
-        Formatos aceptados:
-            - Barcelona, Diagonal 100
-            - C/ Aragó 50, Barcelona
-            - Gran Via 123
-            - Passeig de Gràcia s/n, Barcelona
-        """
-        # Limpieza previa
-        text = text.strip()
-
-        # 1. Intentar formato con comas (más fiable)
-        # Formato: [Municipio], [Tipo] Calle [Num], [Municipio]
-        # O: [Calle], [Num], [Municipio]
-        parts = [p.strip() for p in text.split(",")]
-
-        # Regex comunes
-        addr_regex = r"^([\w\s./]+)\s+(\d+[\d-]*|[Ss]/[Nn])$"
-        type_regex = r"^([\w]{1,4}[./])\s*(.*)$"
-        num_only_regex = r"^(\d+[\d-]*|[Ss]/[Nn])$"
-
-        if len(parts) >= 3:
-            # Caso: Calle, Num, Municipio
-            if re.match(num_only_regex, parts[1], re.IGNORECASE):
-                street_full = parts[0]
-                type_match = re.search(type_regex, street_full)
-                if type_match:
-                    return parts[2], type_match.group(1), type_match.group(2).strip(), parts[1]
-                return parts[2], None, street_full.strip(), parts[1]
-
-        if len(parts) >= 2:
-            # Caso: Calle Num, Municipio
-            found = re.search(addr_regex, parts[0], re.IGNORECASE)
-            if found:
-                street_full, number = found.groups()
-                type_match = re.search(type_regex, street_full)
-                if type_match:
-                    return parts[1], type_match.group(1), type_match.group(2).strip(), number
-                return parts[1], None, street_full.strip(), number
-
-            # Caso: Municipio, Calle Num
-            found = re.search(addr_regex, parts[1], re.IGNORECASE)
-            if found:
-                street_full, number = found.groups()
-                type_match = re.search(type_regex, street_full)
-                if type_match:
-                    return parts[0], type_match.group(1), type_match.group(2).strip(), number
-                return parts[0], None, street_full.strip(), number
-
-        # 2. Formato sin comas (heuristic)
-        # Regex: [Tipo] [Calle...] [Num/S/N] [Municipio...]
-        # Asumimos que el número o s/n es el separador entre calle y municipio
-        heuristic_regex = r"^(?:([\w]{1,4}[./])\s+)?([\w\s]{3,})\s+(\d+[\d-]*|[Ss]/[Nn])(?:\s+([\w\s]{3,}))?$"
-        found = re.search(heuristic_regex, text, re.IGNORECASE)
-        if found:
-            stype, street, number, municipality = found.groups()
-            return (municipality or "").strip(), stype, street.strip(), number
-
-        return None, None, None, None
+    # Los detectores viven en geofinder.query (fuente única con parse_query); se mantienen
+    # aquí como métodos estáticos privados con el mismo retorno que en 2.4.2 (FR-017).
+    _parse_rectangle = staticmethod(_query._parse_rectangle)
+    _parse_point = staticmethod(_query._parse_point)
+    _parse_road = staticmethod(_query._parse_road)
+    _parse_address = staticmethod(_query._parse_address)
 
     # =========================================================================
     # Métodos de búsqueda
