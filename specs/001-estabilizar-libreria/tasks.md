@@ -55,14 +55,14 @@ fallos ocultos que las historias corrigen.
 
 ### Tests for User Story 1 ⚠️ (deben fallar antes de T012)
 
-- [ ] T009 [P] [US1] Crear `tests/unit/test_batch_options.py` con `test_find_batch_returns_same_results_as_find_response`: mock con 5 features para «Barcelona»; `(await gf.find_batch(["Barcelona"]))[0].count == (await gf.find_response("Barcelona", use_cache=False)).count == 5`
-- [ ] T010 [P] [US1] En `tests/unit/test_batch_options.py`, `test_find_batch_use_cache_false_hits_service`: dos `find_batch(["X"], use_cache=False)` seguidos → `pelias_mock.call_count == 2`; y con `use_cache=True` → 1 llamada
-- [ ] T011 [P] [US1] En `tests/unit/test_batch_options.py`, `test_find_reverse_batch_respects_size_and_cache`: `find_reverse_batch([(2.17, 41.38)], epsg=4326, size=3, use_cache=False)` dos veces → ≤3 resultados por respuesta y 2 llamadas al servicio; y `test_find_batch_preserves_order_with_duplicates`: `["A","B","A"]` → 3 respuestas en ese orden
+- [X] T009 [P] [US1] Crear `tests/unit/test_batch_options.py` con `test_find_batch_returns_same_results_as_find_response`: mock con 5 features para «Barcelona»; `(await gf.find_batch(["Barcelona"]))[0].count == (await gf.find_response("Barcelona", use_cache=False)).count == 5`
+- [X] T010 [P] [US1] En `tests/unit/test_batch_options.py`, `test_find_batch_use_cache_false_hits_service`: dos `find_batch(["X"], use_cache=False)` seguidos → `pelias_mock.call_count == 2`; y con `use_cache=True` → 1 llamada
+- [X] T011 [P] [US1] En `tests/unit/test_batch_options.py`, `test_find_reverse_batch_respects_size_and_cache`: `find_reverse_batch([(2.17, 41.38)], epsg=4326, size=3, use_cache=False)` dos veces → ≤3 resultados por respuesta y 2 llamadas al servicio; y `test_find_batch_preserves_order_with_duplicates`: `["A","B","A"]` → 3 respuestas en ese orden
 
 ### Implementation for User Story 1
 
-- [ ] T012 [US1] En `geofinder/geofinder.py`, `find_batch._bounded_find`: cambiar `self.find_response(query, default_epsg, use_cache)` por `self.find_response(query, default_epsg, use_cache=use_cache)` (FR-001; sin cambiar la firma pública)
-- [ ] T013 [US1] Ejecutar `uv run pytest tests/unit/test_batch_options.py tests/unit/test_batch_failures.py` → verde
+- [X] T012 [US1] En `geofinder/geofinder.py`, `find_batch._bounded_find`: cambiar `self.find_response(query, default_epsg, use_cache)` por `self.find_response(query, default_epsg, use_cache=use_cache)` (FR-001; sin cambiar la firma pública)
+- [X] T013 [US1] Ejecutar `uv run pytest tests/unit/test_batch_options.py tests/unit/test_batch_failures.py` → verde
 
 **Checkpoint**: US1 completa e independiente.
 

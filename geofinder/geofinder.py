@@ -887,7 +887,7 @@ class GeoFinder:
         async def _bounded_find(query: str) -> None:
             async with semaphore:
                 try:
-                    resp = await self.find_response(query, default_epsg, use_cache)
+                    resp = await self.find_response(query, default_epsg, use_cache=use_cache)
                     query_to_response[query] = resp
                 except Exception as e:
                     self.log.error("Batch query failed for '%s': %s", query, e)
