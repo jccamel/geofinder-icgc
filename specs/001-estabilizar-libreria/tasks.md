@@ -121,9 +121,9 @@ fallos ocultos que las historias corrigen.
 
 **Independent Test**: revisar los workflows y, tras subir `develop`, ver `ci.yml` en verde en las 3 versiones.
 
-- [ ] T027 [P] [US3] Crear `.github/workflows/ci.yml`: `on: push`/`pull_request` con `branches: [develop, master]` y `workflow_call`; `permissions: contents: read`; job `checks` con `strategy.matrix.python-version: ["3.10", "3.11", "3.12"]`, `fail-fast: false`; pasos `actions/checkout@v4`, `astral-sh/setup-uv@v6` (con `enable-cache: true`), `uv sync --extra dev --python ${{ matrix.python-version }}`, `uv run ruff check .`, `uv run mypy geofinder`, `uv run pytest`
-- [ ] T028 [US3] En `.github/workflows/publish.yml`: añadir job `checks: uses: ./.github/workflows/ci.yml`; en `build` añadir `needs: checks` y, antes de construir, un paso que compare `${GITHUB_REF_NAME#v}` con `python -c "import re;print(re.search(r'__version__ = \"(.+?)\"', open('geofinder/__init__.py').read()).group(1))"` y haga `exit 1` si difieren; añadir `permissions: contents: read` a nivel de workflow (el job de publicación mantiene `id-token: write`)
-- [ ] T029 [US3] Validar sintaxis de ambos workflows con `uvx --from actionlint-py actionlint .github/workflows/ci.yml .github/workflows/publish.yml` (si no está disponible, revisión manual contra contracts/ci-workflows.md)
+- [X] T027 [P] [US3] Crear `.github/workflows/ci.yml`: `on: push`/`pull_request` con `branches: [develop, master]` y `workflow_call`; `permissions: contents: read`; job `checks` con `strategy.matrix.python-version: ["3.10", "3.11", "3.12"]`, `fail-fast: false`; pasos `actions/checkout@v4`, `astral-sh/setup-uv@v6` (con `enable-cache: true`), `uv sync --extra dev --python ${{ matrix.python-version }}`, `uv run ruff check .`, `uv run mypy geofinder`, `uv run pytest`
+- [X] T028 [US3] En `.github/workflows/publish.yml`: añadir job `checks: uses: ./.github/workflows/ci.yml`; en `build` añadir `needs: checks` y, antes de construir, un paso que compare `${GITHUB_REF_NAME#v}` con `python -c "import re;print(re.search(r'__version__ = \"(.+?)\"', open('geofinder/__init__.py').read()).group(1))"` y haga `exit 1` si difieren; añadir `permissions: contents: read` a nivel de workflow (el job de publicación mantiene `id-token: write`)
+- [X] T029 [US3] Validar sintaxis de ambos workflows con `uvx --from actionlint-py actionlint .github/workflows/ci.yml .github/workflows/publish.yml` (si no está disponible, revisión manual contra contracts/ci-workflows.md)
 
 **Checkpoint**: no se puede publicar con comprobaciones en rojo ni con tag ≠ `__version__`.
 
