@@ -77,6 +77,15 @@ Find places or addresses from coordinates.
 results = await gf.find_reverse(430000, 4580000)
 ```
 
+Address results also carry their parts; each one is `None` when the ICGC has no value (isolated
+buildings, for example, have no street):
+```python
+r = (await gf.find_reverse(2.1734, 41.3851, epsg=4326, layers="address", size=1))[0]
+r.tipusVia, r.nexeVia, r.nomVia, r.portal  # ('Carrer', 'de la', 'Canuda', '32')
+r.codiPostal, r.codiViaIne, r.llogaret     # ('08002', '00684', 'Barcelona')
+r.distanciaKm                              # 0.011 (kilometres; any result found by coordinates)
+```
+
 ### 3. Autocomplete (`autocomplete` / `autocomplete_sync`)
 Ideal for implementing real-time search suggestions.
 ```python

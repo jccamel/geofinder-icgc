@@ -5,6 +5,17 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from ..exceptions import CoordinateError
 
 
+def _text(value: Any) -> str | None:
+    """Texto del ICGC, o None si está vacío."""
+    return (None if value is None else str(value).strip()) or None
+
+
+def _code(value: Any) -> str | None:
+    """Código del ICGC, o None si está vacío o son solo ceros (así marca «sin dato»)."""
+    text = _text(value)
+    return text if text and text.strip("0") else None
+
+
 class GeoResult(BaseModel):
     """Modelo para un resultado de geocodificación individual."""
     model_config = ConfigDict(populate_by_name=True)
@@ -25,6 +36,19 @@ class GeoResult(BaseModel):
     x: float = Field(..., description="Coordenada X (habitualmente longitud)")
     y: float = Field(..., description="Coordenada Y (habitualmente latitud)")
     epsg: int = Field(..., description="Código EPSG del sistema de coordenadas")
+
+    # Desglose de la dirección (None si el resultado no es una dirección o el ICGC no da el dato;
+    # las edificaciones aisladas son direcciones sin vía)
+    tipusVia: str | None = Field(None, description="Tipo de vía (Carrer, Rambla, etc.)")
+    nexeVia: str | None = Field(None, description="Nexo entre el tipo y el nombre de la vía (de la, d', etc.)")
+    nomVia: str | None = Field(None, description="Nombre de la vía, sin tipo ni nexo")
+    portal: str | None = Field(None, description="Portal; texto porque puede llevar letra (1 B). Uno solo aunque la etiqueta dé un rango")
+    codiPostal: str | None = Field(None, description="Código postal")
+    codiViaIne: str | None = Field(None, description="Código INE de la vía")
+    llogaret: str | None = Field(None, description="Núcleo de población al que pertenece la dirección")
+
+    # Cualquier capa, no solo direcciones
+    distanciaKm: float | None = Field(None, description="Distancia en km al punto buscado (búsquedas por coordenadas)")
 
     # Metadatos para rectángulos (opcional)
     west: float | None = None
@@ -100,6 +124,14 @@ class GeoResult(BaseModel):
             idMunicipi=props.get("id_municipi"),
             idComarca=props.get("id_comarca"),
             layer=props.get("layer"),
+            tipusVia=_text(props.get("tipus_via")),
+            nexeVia=_text(props.get("nexe_via")),
+            nomVia=_text(props.get("nom_via")),
+            portal=_text(props.get("portal")),
+            codiPostal=_code(props.get("codi_postal")),
+            codiViaIne=_code(props.get("codi_via_ine")),
+            llogaret=_text(props.get("llogaret")),
+            distanciaKm=props.get("distancia"),
             x=coords[0],
             y=coords[1],
             epsg=epsg

@@ -1223,7 +1223,7 @@ class AddressValidator:
                 original=address,
                 is_valid=True,
                 normalized=best.nom,
-                street=best.nomTipus,
+                street=best.nomVia,
                 municipality=best.nomMunicipi,
                 county=best.nomComarca,
                 latitude=best.y,

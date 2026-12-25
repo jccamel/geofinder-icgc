@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Added
+- `GeoResult` keeps the address parts returned by the ICGC: `tipusVia`, `nexeVia`, `nomVia`,
+  `portal`, `codiPostal`, `codiViaIne` and `llogaret` (population centre). They are `None` when the
+  result is not an address or the ICGC has no value (empty text, or a code with only zeros).
+  Isolated buildings are addresses without a street.
+- `GeoResult.distanciaKm`: distance in kilometres to the searched point, for addresses, toponyms and
+  road points. Filled in by reverse searches, `find` with coordinates or a rectangle (distance to
+  its centre) and `search_nearby` (distance to the named place); `None` in the other searches.
+
+### Fixed
+- `COOKBOOK.md`: the address validator filled `street` with the street type instead of its name.
+
 ## [3.0.0] - 2026-11-28
 
 ### Migration
