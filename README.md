@@ -77,14 +77,8 @@ Find places or addresses from coordinates.
 results = await gf.find_reverse(430000, 4580000)
 ```
 
-Address results also carry their parts; each one is `None` when the ICGC has no value (isolated
-buildings, for example, have no street):
-```python
-r = (await gf.find_reverse(2.1734, 41.3851, epsg=4326, layers="address", size=1))[0]
-r.tipusVia, r.nexeVia, r.nomVia, r.portal  # ('Carrer', 'de la', 'Canuda', '32')
-r.codiPostal, r.codiViaIne, r.llogaret     # ('08002', '00684', 'Barcelona')
-r.distanciaKm                              # 0.011 (kilometres; any result found by coordinates)
-```
+Each result carries the distance to the point (`distanciaKm`) and, for addresses, the street, number
+and postal code: see [Address Parts and Distance](#8-address-parts-and-distance).
 
 ### 3. Autocomplete (`autocomplete` / `autocomplete_sync`)
 Ideal for implementing real-time search suggestions.
@@ -122,6 +116,35 @@ parse_query("Barcelona, Diagonal 100")   # AddressQuery(municipality='Barcelona'
 ```
 `kind` is one of `rectangle`, `coordinate`, `road`, `address` or `placename`; each kind is its own
 frozen model (`RectangleQuery`, `CoordinateQuery`, `RoadQuery`, `AddressQuery`, `PlacenameQuery`).
+
+### 8. Address Parts and Distance
+`nom` is the full label; address results also carry its parts, so there is no need to split the text:
+```python
+r = gf.find_sync("Carrer Aragó 50, Barcelona")[0]
+r.nom                                      # "Carrer d'Aragó 48-50, Barcelona"
+r.tipusVia, r.nexeVia, r.nomVia, r.portal  # ('Carrer', "d'", 'Aragó', '50')
+r.codiPostal, r.codiViaIne, r.llogaret     # ('08015', '00211', 'Barcelona')
+```
+
+Searches by coordinates also give the distance to the searched point, in kilometres:
+```python
+r = gf.find_reverse_sync(2.1734, 41.3851, epsg=4326, layers="address", size=1)[0]
+r.nom, r.distanciaKm                       # ('Carrer de la Canuda 28-32, Barcelona', 0.011)
+```
+
+| Field | Content |
+| ----- | ------- |
+| `tipusVia`, `nexeVia`, `nomVia` | Street type, connector and name |
+| `portal` | Street number, as text because it may carry a letter (`1 B`); a single number even when the label gives a range |
+| `codiPostal` | Postal code, as text (`08015`) |
+| `codiViaIne` | INE street code |
+| `llogaret` | Population centre; tells apart equal addresses of one municipality |
+| `distanciaKm` | Distance in kilometres, in any layer; `0.0` is a valid distance |
+
+A field is `None` when it does not apply or the ICGC has no value: toponyms and road points have no
+address parts, isolated buildings are addresses without a street, and a street found without a
+number has no `portal`. `distanciaKm` is filled in by `find_reverse`, `find` with coordinates or a
+rectangle (distance to its centre) and `search_nearby` (distance to the named place).
 
 ## Configuration
 
@@ -188,12 +211,14 @@ that do not finish in time fail like any other query error and the rest keep the
 - [COOKBOOK.md](COOKBOOK.md) - Tutorials and practical examples
 - [README-DEV.md](README-DEV.md) - Development guide
 - [README-ARQ.md](README-ARQ.md) - Technical architecture
+- [README-GIS.md](README-GIS.md) - Glossary of GIS terms
 
 ---
 
 ## Resources
 
 - [ICGC Documentation](https://www.icgc.cat/es/Herramientas-y-visores/Herramientas/Geocodificador-ICGC)
+- [ICGC Geocoder API reference](https://openicgc.github.io/geocodificador-doc/) (Catalan)
 - [GitHub Repository](https://github.com/jccamel/geofinder-icgc)
 - [Issues](https://github.com/jccamel/geofinder-icgc/issues)
 

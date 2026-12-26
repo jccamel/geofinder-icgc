@@ -73,19 +73,19 @@ gf = GeoFinder()
 gf = GeoFinder(verify_ssl=False)
 
 # 1. Toponym
-results = gf.find("Montserrat")
+results = gf.find_sync("Montserrat")
 
 # 2. Municipality + Street + Number
-results = gf.find("Barcelona, Diagonal 100")
+results = gf.find_sync("Barcelona, Diagonal 100")
 
 # 3. UTM Coordinates
-results = gf.find("430000 4580000 EPSG:25831")
+results = gf.find_sync("430000 4580000 EPSG:25831")
 
 # 4. Road kilometer point
-results = gf.find("C-32 km 10")
+results = gf.find_sync("C-32 km 10")
 
 # 5. GPS Coordinates
-results = gf.find("2.1734 41.3851 EPSG:4326")
+results = gf.find_sync("2.1734 41.3851 EPSG:4326")
 ```
 
 ### Reverse Geocoding
@@ -101,6 +101,9 @@ async with GeoFinder() as gf:
         print(f"   County: {r.nomComarca}")
         # Extra metadata now available
         print(f"   Municipality ID: {r.idMunicipi}")
+        print(f"   Distance: {r.distanciaKm} km")
+        if r.nomVia:  # addresses with a street
+            print(f"   Street: {r.nomVia}, number: {r.portal}, postal code: {r.codiPostal}")
 ```
 
 ### Autocomplete
@@ -414,22 +417,25 @@ df = pd.DataFrame(data)
 gf = GeoFinder()
 
 
-async def geocode_address(gf, address: str) -> dict:
-    """Geocodes an address and returns coordinates."""
+def geocode_address(address: str) -> dict:
+    """Geocodes an address and returns its coordinates and parts."""
     try:
-        results = await gf.find(address)
+        results = gf.find_sync(address)
         if results:
             r = results[0]
             return {
                 'lat': r.y,
                 'lon': r.x,
+                'street': r.nomVia,
+                'number': r.portal,
+                'postal_code': r.codiPostal,  # text: keeps the leading zero
                 'municipality': r.nomMunicipi,
                 'county': r.nomComarca,
                 'type': r.nomTipus
             }
     except Exception as e:
         print(f"Error geocoding '{address}': {e}")
-    return {'lat': None, 'lon': None, 'municipality': '', 'county': '', 'type': ''}
+    return {}
 
 
 # Apply geocoding
@@ -437,10 +443,8 @@ geo_data = df['address'].apply(geocode_address).apply(pd.Series)
 df = pd.concat([df, geo_data], axis=1)
 
 print(df)
-#    id                       address       lat       lon  municipality     county       type
-# 0   1          Barcelona, Diagonal 100  41.3851    2.1734  Barcelona  Barcelonès     Adreça
-# 1   2             Girona, Carrer Nou 50  41.9831    2.8249     Girona    Gironès      Adreça
-# ...
+# Columns: id, address, lat, lon, street, number, postal_code, municipality, county, type
+# (empty when the address was not found)
 ```
 
 ### GeoPandas - Create GeoDataFrame
@@ -787,7 +791,7 @@ import json
 import hashlib
 from datetime import datetime, timedelta
 from typing import Optional, List
-from geofinder import GeoFinder
+from geofinder import GeoFinder, GeoResult
 
 
 class GeoCacheSQLite:
@@ -847,28 +851,15 @@ class GeoCacheSQLite:
             row = cursor.fetchone()
             if row:
                 # Reconstruct GeoResult objects from JSON
-                results_json = json.loads(row[0])
-                # For simplicity, we return the JSON directly
-                # In production, you could reconstruct GeoResult objects
-                return results_json
+                return [GeoResult(**item) for item in json.loads(row[0])]
         return None
 
     def set(self, query: str, results: List, **kwargs):
         """Saves result to cache."""
         query_hash = self._hash_query(query, **kwargs)
         
-        # Serialize results (convert GeoResult to dict)
-        results_json = [
-            {
-                'nom': r.nom,
-                'nomTipus': r.nomTipus,
-                'nomMunicipi': r.nomMunicipi,
-                'nomComarca': r.nomComarca,
-                'x': r.x,
-                'y': r.y,
-                'epsg': r.epsg
-            } for r in results
-        ]
+        # Serialize every field, address parts and distance included
+        results_json = [r.model_dump() for r in results]
 
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(
@@ -971,7 +962,7 @@ import json
 import hashlib
 from datetime import datetime, timedelta
 from typing import Optional, List
-from geofinder import GeoFinder
+from geofinder import GeoFinder, GeoResult
 
 
 class AsyncGeoCacheSQLite:
@@ -1022,7 +1013,7 @@ class AsyncGeoCacheSQLite:
             ) as cursor:
                 row = await cursor.fetchone()
                 if row:
-                    return json.loads(row[0])
+                    return [GeoResult(**item) for item in json.loads(row[0])]
         return None
 
     async def set(self, query: str, results: List, **kwargs):
@@ -1031,16 +1022,8 @@ class AsyncGeoCacheSQLite:
         
         query_hash = self._hash_query(query, **kwargs)
         
-        # Serialize
-        results_json = [
-            {
-                'nom': r.nom,
-                'nomTipus': r.nomTipus,
-                'x': r.x,
-                'y': r.y,
-                'epsg': r.epsg
-            } for r in results
-        ]
+        # Serialize every field, address parts and distance included
+        results_json = [r.model_dump() for r in results]
 
         async with aiosqlite.connect(self.db_path) as db:
             await db.execute(
@@ -1091,7 +1074,7 @@ Installation: pip install redis
 import redis
 import json
 from typing import Optional, List
-from geofinder import GeoFinder
+from geofinder import GeoFinder, GeoResult
 
 
 class GeoCacheRedis:
@@ -1120,7 +1103,7 @@ class GeoCacheRedis:
         cached = self.client.get(key)
         if cached:
             print(f"REDIS HIT: {query}")
-            return json.loads(cached)
+            return [GeoResult(**item) for item in json.loads(cached)]
 
         # Cache miss
         print(f"REDIS MISS: {query}")
@@ -1128,10 +1111,7 @@ class GeoCacheRedis:
 
         # Save with TTL
         if results:
-            results_json = [
-                {'nom': r.nom, 'x': r.x, 'y': r.y, 'epsg': r.epsg}
-                for r in results
-            ]
+            results_json = [r.model_dump() for r in results]
             self.client.setex(
                 key,
                 self.ttl,
@@ -1187,9 +1167,10 @@ class ValidatedAddress:
     is_valid: bool
     normalized: Optional[str] = None
     street: Optional[str] = None
+    number: Optional[str] = None
     municipality: Optional[str] = None
     county: Optional[str] = None
-    postal_code: Optional[str] = None  # If available
+    postal_code: Optional[str] = None  # None if the ICGC has no value
     latitude: Optional[float] = None
     longitude: Optional[float] = None
     confidence: float = 0.0
@@ -1205,7 +1186,7 @@ class AddressValidator:
     def validate(self, address: str) -> ValidatedAddress:
         """Validates and enriches an address."""
         try:
-            results = self.gf.find(address)
+            results = self.gf.find_sync(address)
 
             if not results:
                 return ValidatedAddress(
@@ -1216,16 +1197,18 @@ class AddressValidator:
 
             best = results[0]
 
-            # Determine confidence based on type
-            confidence = 1.0 if best.nomTipus == 'Adreça' else 0.7
+            # A result with a street number is more precise than a street or a place name
+            confidence = 1.0 if best.layer == 'address' and best.portal else 0.7
 
             return ValidatedAddress(
                 original=address,
                 is_valid=True,
                 normalized=best.nom,
                 street=best.nomVia,
+                number=best.portal,
                 municipality=best.nomMunicipi,
                 county=best.nomComarca,
+                postal_code=best.codiPostal,
                 latitude=best.y,
                 longitude=best.x,
                 confidence=confidence
@@ -1253,6 +1236,7 @@ for addr in addresses:
     if result.is_valid:
         print(result.normalized)
         print(f"   {result.latitude}, {result.longitude}")
+        print(f"   {result.street} {result.number}, {result.postal_code}")
         print(f"   {result.municipality}, {result.county}")
     else:
         print(f"{addr}: {result.error}")
@@ -1265,11 +1249,10 @@ for addr in addresses:
 Find services/locations near a point.
 Useful for: delivery apps, home services.
 """
+import asyncio
 from geofinder import GeoFinder
-from geofinder.transformations import transform_point
 from dataclasses import dataclass
-from typing import List
-import math
+from typing import List, Optional
 
 
 @dataclass
@@ -1277,7 +1260,7 @@ class NearbyResult:
     """Nearby search result."""
     name: str
     type: str
-    distance_km: float
+    distance_km: Optional[float]
     latitude: float
     longitude: float
 
@@ -1305,45 +1288,28 @@ class NearbySearch:
         # Use the integrated core method for efficiency
         results = await self.gf.search_nearby(place_name, radius_km=radius_km, max_results=max_results)
         
-        if not results:
-            return []
-            
-        ref = results[0]
+        # The first result is the named place itself; the rest carry their distance to it
         return [
             NearbyResult(
                 name=r.nom,
                 type=r.nomTipus,
-                distance_km=0.0, # Core doesn't calculate exact distances yet
+                distance_km=r.distanciaKm,
                 latitude=r.y,
                 longitude=r.x
-            ) for r in results
+            ) for r in results[1:]
         ]
-
-    def _haversine(self, lat1, lon1, lat2, lon2) -> float:
-        """Calculates distance in km between two points."""
-        R = 6371  # Earth radius in km
-
-        lat1_rad = math.radians(lat1)
-        lat2_rad = math.radians(lat2)
-        delta_lat = math.radians(lat2 - lat1)
-        delta_lon = math.radians(lon2 - lon1)
-
-        a = (math.sin(delta_lat/2)**2 +
-             math.cos(lat1_rad) * math.cos(lat2_rad) *
-             math.sin(delta_lon/2)**2)
-        c = 2 * math.atan2(math.sqrt(a), math.sqrt(1-a))
-
-        return R * c
 
 
 # Usage
 searcher = NearbySearch()
 
-nearby = searcher.search_near_place("Plaça Catalunya, Barcelona", radius_km=0.5)
+nearby = asyncio.run(
+    searcher.search_near_place("Plaça Catalunya, Barcelona", radius_km=0.5)
+)
 
 print("Places near Plaça Catalunya:")
 for place in nearby[:5]:
-    print(f"  {place.name} ({place.type}) - {place.distance_km}km")
+    print(f"  {place.name} ({place.type}) - {place.distance_km} km")
 ```
 
 ### 3. GPS Coordinate Converter
@@ -1454,11 +1420,13 @@ for r in converter.convert_to_all(430000, 4580000, 25831):
 - [README.md](README.md) - Quick installation and usage guide
 - [README-DEV.md](README-DEV.md) - Development environment setup
 - [README-ARQ.md](README-ARQ.md) - Internal technical architecture
+- [README-GIS.md](README-GIS.md) - Glossary of GIS terms
 
 ### Useful Links
 
 - [GitHub Repository](https://github.com/jccamel/geofinder-icgc)
 - [ICGC Geocoder](https://www.icgc.cat/es/Herramientas-y-visores/Herramientas/Geocodificador-ICGC)
+- [ICGC Geocoder API reference](https://openicgc.github.io/geocodificador-doc/) (Catalan)
 - [Pelias Documentation](https://github.com/pelias/documentation)
 - [EPSG Registry](https://epsg.io/)
 

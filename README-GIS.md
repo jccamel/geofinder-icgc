@@ -129,7 +129,9 @@ The inverse process: converts geographic coordinates into an address or place de
 **Example:**
 ```python
 results = gf.find_reverse_sync(2.1734, 41.3851, epsg=4326)
-print(results[0].nom)  # nearest address, place name or road kilometre point
+r = results[0]
+print(r.nom)          # nearest address, place name or road kilometre point
+print(r.distanciaKm)  # distance to the point, in kilometres
 ```
 
 **Use cases:**
@@ -141,6 +143,27 @@ print(results[0].nom)  # nearest address, place name or road kilometre point
 ---
 
 ## Additional Terms
+
+### Address parts
+The ICGC splits each address into parts, and `GeoResult` keeps them:
+
+| Term | Field | Example |
+|------|-------|---------|
+| Street type, connector and name | `tipusVia`, `nexeVia`, `nomVia` | `Carrer`, `d'`, `Aragó` |
+| Street number (*portal*) | `portal` | `50`, `1 B` |
+| Postal code | `codiPostal` | `08015` |
+| INE street code | `codiViaIne` | `00211` |
+| Population centre (*llogaret*) | `llogaret` | `Barcelona` |
+
+- **INE street code:** the code that the Spanish statistics institute (Instituto Nacional de
+  Estadística) gives to each street. It identifies the street within its municipality, so combine
+  it with `idMunicipi`.
+- **Llogaret:** a village, hamlet or other settlement within a municipality. In the municipality of la Vall de
+  Boí, for example, Durro, Barruera and Taüll each have a Carrer de l'Església 1.
+- **Isolated building:** a building outside the street network, such as a farmhouse. It is an
+  address without a street: `tipusVia`, `nexeVia`, `nomVia` and `codiViaIne` are `None`.
+
+---
 
 ### Bounding box (rectangle)
 Rectangle defined by its corner coordinates.
@@ -169,6 +192,8 @@ import asyncio
 async def main():
     async with GeoFinder() as gf:
         nearby = await gf.search_nearby("Sagrada Família, Barcelona", radius_km=1.0)
+        for r in nearby[1:]:  # the first result is the named place
+            print(f"{r.nom}: {r.distanciaKm} km")
 
 asyncio.run(main())
 ```
@@ -256,7 +281,8 @@ print(f"{r.nom}: {r.y}, {r.x}")  # latitude, longitude
 ### Get the address of GPS coordinates
 ```python
 results = gf.find_reverse_sync(2.1744, 41.4036, epsg=4326)
-print(f"You are at: {results[0].nom}")
+r = results[0]
+print(f"You are at: {r.nom} ({r.distanciaKm} km away)")
 ```
 
 ### Find a full address
@@ -264,6 +290,7 @@ print(f"You are at: {results[0].nom}")
 results = gf.find_sync("Passeig de Gràcia 92, Barcelona")
 r = results[0]
 print(f"{r.nom} ({r.nomMunicipi}): {r.y}, {r.x}")
+print(f"Street: {r.nomVia}, number: {r.portal}, postal code: {r.codiPostal}")
 ```
 
 ---

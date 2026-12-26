@@ -169,6 +169,8 @@ Helpers: `parse_query`, `is_rectangle`, `get_rectangle`, `get_point`, `get_name`
 - Place name results are ranked: municipality (`topo1` with `idTipus == 1`), other `topo1`,
   `topo2`, other layers; stable within each group.
 - Results are always in WGS84 (`EPSG:4326`), whatever the input system.
+- `distanciaKm` comes from the ICGC, not from a local calculation. In `search_nearby` the first
+  result is the named place itself; when it was found by text it has no distance.
 - `topo1`/`topo2` are sent as `tops` to the reverse endpoint, which only knows that name.
 
 ### 3. `query.py` - Query classification
@@ -212,6 +214,27 @@ transform_point(x, y, from_epsg, to_epsg) -> (dest_x, dest_y)
 
 **Supported backends:** `pyproj` (preferred) or GDAL/OGR, both optional extras. Without them
 the library works and only coordinate transformation fails, with a clear error.
+
+### 6. `models/` - Result models
+
+`GeoResult.from_icgc_feature(feature, epsg)` is the only place that reads the ICGC property names.
+`GeoResponse` wraps a list of results with the query, the count, the error and the time.
+
+| `GeoResult` field | ICGC property | Filled in for |
+|-------------------|---------------|---------------|
+| `nom` | `etiqueta` (or `nom`) | All |
+| `layer` | `layer` | All |
+| `idTipus`, `nomTipus` | `addendum.id_tipus`, `addendum.tipus`; in addresses, `1000` and `tipus_via` | All but isolated buildings |
+| `nomMunicipi`, `idMunicipi` | `municipi`, `id_municipi` | Addresses and place names |
+| `nomComarca`, `idComarca` | `comarca`, `id_comarca` | Addresses and place names |
+| `tipusVia`, `nexeVia`, `nomVia` | `tipus_via`, `nexe_via`, `nom_via` | Addresses with a street |
+| `codiViaIne` | `codi_via_ine` | Addresses with a street |
+| `portal` | `portal` | Addresses with a number |
+| `codiPostal`, `llogaret` | `codi_postal`, `llogaret` | Addresses |
+| `distanciaKm` | `distancia` | Any layer, in searches by coordinates |
+
+In the address parts, empty text becomes `None`, and so do codes with only zeros: the ICGC sends
+postal code `0` and street code `00000` when it has no value. A distance of `0` stays `0.0`.
 
 ---
 
@@ -337,11 +360,11 @@ await client.autocomplete("Barcel", size=10)
 
 ```python
 # The user runs
-await gf.find_address("Barcelona", "Carrer", "Diagonal", "100")
+await gf.find_address("Barcelona", "Carrer", "Aragó", "50")
 
 # Internal flow:
 # 1. GeoFinder.find_address builds the query text
-query = "Carrer Diagonal 100, Barcelona"
+query = "Carrer Aragó 50, Barcelona"
 
 # 2. GeoFinder asks PeliasClient for addresses
 res_dict = await client.geocode(query, layers="address", size=10)
@@ -351,7 +374,7 @@ await client.call("/geocodificador/cerca", text=query, layers="address", size=10
 
 # 4. call() builds the URL and sends it through the transport, with retries
 await transport.get(
-    "https://eines.icgc.cat/geocodificador/cerca?text=Carrer+Diagonal+100%2C+Barcelona&layers=address&size=10",
+    "https://eines.icgc.cat/geocodificador/cerca?text=Carrer+Arag%C3%B3+50%2C+Barcelona&layers=address&size=10",
     timeout=5,
 )
 
@@ -360,12 +383,20 @@ await transport.get(
   "features": [
     {
       "properties": {
-        "etiqueta": "Avinguda Diagonal 100, Barcelona",
+        "layer": "address",
+        "etiqueta": "Carrer d'Aragó 48-50, Barcelona",
+        "tipus_via": "Carrer",
+        "nexe_via": "d'",
+        "nom_via": "Aragó",
+        "portal": "50",
+        "codi_postal": "08015",
+        "codi_via_ine": "00211",
+        "llogaret": "Barcelona",
         "municipi": "Barcelona",
         "comarca": "Barcelonès",
         ...
       },
-      "geometry": {"coordinates": [2.1734, 41.3851]}
+      "geometry": {"coordinates": [2.15087569, 41.38149497]}
     }
   ]
 }
@@ -373,13 +404,22 @@ await transport.get(
 # 6. GeoFinder turns each feature into a GeoResult and trims to size
 [
   GeoResult(
-    nom="Avinguda Diagonal 100, Barcelona",
+    nom="Carrer d'Aragó 48-50, Barcelona",
+    nomTipus="Carrer",
     nomMunicipi="Barcelona",
     nomComarca="Barcelonès",
     layer="address",
-    x=2.1734,
-    y=41.3851,
+    x=2.15087569,
+    y=41.38149497,
     epsg=4326,
+    tipusVia="Carrer",
+    nexeVia="d'",
+    nomVia="Aragó",
+    portal="50",
+    codiPostal="08015",
+    codiViaIne="00211",
+    llogaret="Barcelona",
+    distanciaKm=None,  # text search
     ...
   )
 ]
@@ -404,12 +444,12 @@ res_dict = await client.reverse(query_y, query_x, layers="address,tops,pk", size
 # 3. HTTP request
 # GET https://eines.icgc.cat/geocodificador/invers?lat=...&lon=...&layers=address%2Ctops%2Cpk&size=5&boundary.circle.radius=0.05
 
-# 4. The response is parsed and trimmed to size
+# 4. The response is parsed and trimmed to size; each result has its distance in distanciaKm
 ```
 
 `find("430000 4580000")` does more: it runs two reverse requests in parallel (addresses and
-road points within 50 m, and place names without a radius), removes duplicates and adds a
-`Coordenada` entry for the point itself.
+road points within 50 m, and place names without a radius), removes duplicates (same layer, label,
+type, street number and coordinates) and adds a `Coordenada` entry for the point itself.
 
 ---
 
@@ -482,6 +522,7 @@ Every public method uses only:
   - [`geofinder/transport.py`](geofinder/transport.py) - HTTP transport
   - [`geofinder/query.py`](geofinder/query.py) - Query classification
   - [`geofinder/geofinder.py`](geofinder/geofinder.py) - Business logic
+  - [`geofinder/models/result.py`](geofinder/models/result.py) - Result model
   - [`geofinder/transformations.py`](geofinder/transformations.py) - Transformations
 
 - **Documentation:**
@@ -491,6 +532,7 @@ Every public method uses only:
 
 - **External services:**
   - [ICGC Geocoder](https://www.icgc.cat/es/Herramientas-y-visores/Herramientas/Geocodificador-ICGC)
+  - [ICGC Geocoder API reference](https://openicgc.github.io/geocodificador-doc/) (Catalan)
   - [Pelias Documentation](https://github.com/pelias/documentation)
 
 ---

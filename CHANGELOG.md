@@ -16,7 +16,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   its centre) and `search_nearby` (distance to the named place); `None` in the other searches.
 
 ### Fixed
-- `COOKBOOK.md`: the address validator filled `street` with the street type instead of its name.
+- `find` with coordinates or a rectangle and `search_nearby` returned only one of the street numbers
+  that share label and point (the ICGC sends "Carrer de la Canuda 28-32" as numbers 32 and 30).
+  `portal` now counts when detecting duplicates.
+- `COOKBOOK.md`: the address validator filled `street` with the street type instead of its name; it
+  now returns the street, number and postal code. The nearby search recipe uses `distanciaKm`
+  instead of a fixed `0.0`. The persistent cache recipes keep every field and return `GeoResult`
+  objects also on a cache hit. The validator, pandas, nearby and search format recipes called
+  async methods without waiting for them.
+
+### Documentation
+- Address parts and distance described in `README.md`, `README-ARQ.md` (table of `GeoResult` fields
+  and ICGC properties) and `README-GIS.md` (glossary).
 
 ## [3.0.0] - 2026-11-28
 
