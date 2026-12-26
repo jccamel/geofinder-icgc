@@ -81,7 +81,7 @@ scripts/
 └── evaluate_addresses.py         # NUEVO: SC-006 (todas las calles) y SC-004 (50 direcciones reales)
 
 tests/
-├── fixtures/icgc/carrers.json    # NUEVO: todos los tipos de vía y ~200 calles con signos
+├── fixtures/carrers.json    # NUEVO: todos los tipos de vía y ~200 calles con signos
 └── unit/
     ├── test_address_parser.py    # NUEVO: tabla del contrato, guardas y muestra de calles
     ├── test_street_types.py      # NUEVO: FR-001 a FR-003, texto enviado al ICGC

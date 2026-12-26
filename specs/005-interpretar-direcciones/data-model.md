@@ -19,7 +19,7 @@ Sigue siendo inmutable. Código que construya `AddressQuery` sin `postal_code` f
 - `STREET_TYPES: frozenset[str]`: tipos y abreviaturas, en minúscula y sin acentos.
 - `starts_with_street_type(street: str) -> bool`: palabra completa al principio, con punto opcional.
 
-Invariante: todo tipo de vía de `tests/fixtures/icgc/carrers.json` está en `STREET_TYPES`.
+Invariante: todo tipo de vía de `tests/fixtures/carrers.json` está en `STREET_TYPES`.
 
 ## Flujo
 
