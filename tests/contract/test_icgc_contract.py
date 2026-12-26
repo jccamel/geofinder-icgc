@@ -41,9 +41,10 @@ async def test_icgc_contract(icgc_client: PeliasClient, case: Case) -> None:
 async def test_observation_toponym_layers_in_search(icgc_client: PeliasClient) -> None:
     case = Case("capas_cerca", "geocode", ("Barcelona",), {"layers": "tops"})
     data = await call_case(icgc_client, case)
-    assert data["features"] == [], (
-        f"CONTRATO: {SEARCH} capas_cerca: layers=tops devuelve {len(data['features'])} "
-        "features; en cerca los topónimos eran topo1/topo2"
+    # Hasta diciembre de 2026 devolvía 0 features; la librería pide topo1/topo2, que valen siempre
+    assert data["features"], (
+        f"CONTRATO: {SEARCH} capas_cerca: layers=tops no devuelve features; "
+        "lo admitía desde el 2026-12-15"
     )
 
 
