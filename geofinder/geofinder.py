@@ -12,7 +12,7 @@ import json
 import logging
 import time
 from collections.abc import Awaitable, Callable, Coroutine
-from typing import Any, Concatenate, ParamSpec, TypeVar, cast
+from typing import Any, Concatenate, ParamSpec, TypeVar
 
 import httpx
 
@@ -63,7 +63,8 @@ def _rank_placenames(results: list[GeoResult]) -> list[GeoResult]:
     return sorted(results, key=_placename_priority)
 
 
-# Los topónimos se llaman topo1/topo2 en la búsqueda directa y tops en la inversa
+# Los topónimos se llaman topo1/topo2 en la búsqueda directa y tops en la inversa. Desde diciembre
+# de 2026 `cerca` también admite tops; se sigue traduciendo porque topo1/topo2 valen en los dos casos
 _LAYER_ALIASES: dict[str, dict[str, tuple[str, ...]]] = {
     "invers": {"topo1": ("tops",), "topo2": ("tops",)},
     "cerca": {"tops": ("topo1", "topo2")},
@@ -311,6 +312,16 @@ class GeoFinder:
         if self._cache is not None:
             self._cache.clear()
 
+    def _cache_get(self, key: str) -> list[GeoResult] | None:
+        """Copia de los resultados guardados: lo que haga el usuario con ella no toca la caché."""
+        cached = self._cache.get(key) if self._cache is not None else None
+        return None if cached is None else [r.model_copy() for r in cached]
+
+    def _cache_set(self, key: str, results: list[GeoResult]) -> None:
+        """Guarda una copia de los resultados, que siguen siendo del usuario."""
+        if self._cache is not None:
+            self._cache.set(key, [r.model_copy() for r in results])
+
     def _get_cache_key(self, method: str, *args: Any, **kwargs: Any) -> str:
         """Genera una clave única (hash) para la caché de forma robusta."""
         # Usar JSON para serializar de forma estable y evitar inyecciones de separadores
@@ -356,11 +367,11 @@ class GeoFinder:
 
         # Consultar caché
         cache_key = self._get_cache_key("find", user_text, default_epsg, size=size)
-        if use_cache and self._cache is not None:
-            cached = self._cache.get(cache_key)
+        if use_cache:
+            cached = self._cache_get(cache_key)
             if cached is not None:
                 self.log.info("[CACHE_HIT] find: %s", user_text)
-                return cast(list[GeoResult], cached)
+                return cached
 
         self.log.debug("[CACHE_MISS] find: %s", user_text)
         start_time = time.time()
@@ -374,8 +385,8 @@ class GeoFinder:
 
         # Cada búsqueda ya recorta a size; las de coordenadas y rectángulo añaden su entrada
         # propia, que no cuenta para size y no se puede perder.
-        if use_cache and self._cache is not None:
-            self._cache.set(cache_key, results)
+        if use_cache:
+            self._cache_set(cache_key, results)
 
         return results
 
@@ -432,9 +443,9 @@ class GeoFinder:
         query_text = f"{x} {y} EPSG:{epsg}"
         cache_key = self._get_cache_key("find_reverse", x, y, epsg, layers, final_size)
 
-        if use_cache and self._cache is not None:
+        if use_cache:
             start_time = time.time()
-            cached = self._cache.get(cache_key)
+            cached = self._cache_get(cache_key)
             if cached is not None:
                 self.log.info("[CACHE_HIT] find_reverse: %s", query_text)
                 elapsed_ms = (time.time() - start_time) * 1000
@@ -453,8 +464,8 @@ class GeoFinder:
                 query_text, len(results), elapsed
             )
 
-            if use_cache and self._cache is not None:
-                self._cache.set(cache_key, results)
+            if use_cache:
+                self._cache_set(cache_key, results)
 
             elapsed_ms = (time.time() - start_time) * 1000
             return GeoResponse(query=query_text, results=results, count=len(results), time_ms=elapsed_ms)
@@ -473,11 +484,11 @@ class GeoFinder:
         """Obtiene sugerencias de autocompletado."""
         final_size = self._size(size)
         cache_key = self._get_cache_key("autocomplete", partial_text, final_size)
-        if use_cache and self._cache is not None:
-            cached = self._cache.get(cache_key)
+        if use_cache:
+            cached = self._cache_get(cache_key)
             if cached is not None:
                 self.log.info("[CACHE_HIT] autocomplete: %s", partial_text)
-                return cast(list[GeoResult], cached)
+                return cached
 
         self.log.debug("[CACHE_MISS] autocomplete: %s", partial_text)
         start_time = time.time()
@@ -492,8 +503,8 @@ class GeoFinder:
                 partial_text, len(results), elapsed
             )
 
-            if use_cache and self._cache is not None:
-                self._cache.set(cache_key, results)
+            if use_cache:
+                self._cache_set(cache_key, results)
 
             return results
         except Exception as e:
@@ -623,8 +634,9 @@ class GeoFinder:
         seen_keys = set()
         results = []
         for r in all_results:
-            # El ICGC no envía id: misma capa, nombre, tipo y coordenadas = mismo resultado
-            key = (r.layer, r.nom, r.nomTipus, round(r.x, 6), round(r.y, 6))
+            # El ICGC no envía id: misma capa, nombre, tipo, portal y coordenadas = mismo resultado.
+            # El portal cuenta: los de un rango (28-32) comparten etiqueta y punto
+            key = (r.layer, r.nom, r.nomTipus, r.portal, round(r.x, 6), round(r.y, 6))
 
             if key not in seen_keys:
                 seen_keys.add(key)
@@ -852,11 +864,11 @@ class GeoFinder:
         """
         max_results = self._size(max_results)
         cache_key = self._get_cache_key("search_nearby", place_name, radius_km, layers, max_results)
-        if use_cache and self._cache is not None:
-            cached = self._cache.get(cache_key)
+        if use_cache:
+            cached = self._cache_get(cache_key)
             if cached is not None:
                 self.log.info("[CACHE_HIT] search_nearby: %s", place_name)
-                return cast(list[GeoResult], cached)
+                return cached
 
         self.log.debug("[CACHE_MISS] search_nearby: %s", place_name)
 
@@ -883,14 +895,14 @@ class GeoFinder:
         unique_results = []
         for r in all_results:
             # Clave de unicidad más fuerte incluyento coordenadas redondeadas
-            key = (r.nom, r.nomTipus, round(r.x, 6), round(r.y, 6))
+            key = (r.nom, r.nomTipus, r.portal, round(r.x, 6), round(r.y, 6))
             if key not in seen:
                 seen.add(key)
                 unique_results.append(r)
         unique_results = unique_results[:max_results]
 
-        if use_cache and self._cache is not None:
-            self._cache.set(cache_key, unique_results)
+        if use_cache:
+            self._cache_set(cache_key, unique_results)
 
         return unique_results  # type: ignore[no-any-return]
 

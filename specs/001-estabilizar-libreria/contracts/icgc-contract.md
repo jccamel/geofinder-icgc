@@ -18,7 +18,7 @@ Observaciones que se fijan (comportamiento actual, ver `MEJORAS.md` B8–B12):
 
 | Caso | Aserción |
 |---|---|
-| `capas_cerca` | `geocode(text="Barcelona", layers="tops")` devuelve 0 features (en `cerca` los topónimos son `topo1`/`topo2`) |
+| `capas_cerca` | `geocode(text="Barcelona", layers="tops")` devuelve features. Cambio del servicio detectado el 2026-12-15: antes devolvía 0 (en `cerca` los topónimos eran solo `topo1`/`topo2`) |
 | `size_por_capa` | `geocode(text="Barcelona", size=1)` devuelve como mucho 1 feature por capa |
 
 Errores: conexión, timeout o HTTP 5xx → `ICGC_NO_DISPONIBLE: …`; HTTP 4xx → `CONTRATO: <endpoint> <caso>: HTTP <código>`;

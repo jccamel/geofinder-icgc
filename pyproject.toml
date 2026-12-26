@@ -32,6 +32,7 @@ classifiers = [
     "Framework :: AsyncIO",
     "Topic :: Scientific/Engineering :: GIS",
     "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
 ]
 requires-python = ">=3.10"
 
@@ -76,6 +77,9 @@ Issues = "https://github.com/jccamel/geofinder-icgc/issues"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["geofinder*"]
+
+[tool.setuptools.package-data]
+geofinder = ["py.typed"]
 
 [tool.setuptools.dynamic]
 version = {attr = "geofinder.__version__"}

@@ -51,6 +51,7 @@ on `mcp-secure-core`.
 - Extensive documentation and examples
 - Environment-based configuration (.env support)
 - Standalone Python package (pip installable)
+- Address parts (street, number, postal code) and distance in the results
 
 #### Modernizations
 - HTTP client: `urllib` → async `httpx` (`httpx.AsyncClient`), behind an injectable transport
