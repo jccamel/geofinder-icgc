@@ -7,6 +7,7 @@ import pytest
 
 from geofinder import GeoFinder, GeoResult
 from geofinder.models import GeoResponse
+from tests.fakes import RecordingTransport, icgc_fixture_handler
 
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "icgc"
 ADDRESS_FIELDS = (
@@ -116,3 +117,33 @@ async def test_find_reverse_batch_exposes_address_parts(monkeypatch):
 
 async def _noop() -> None:
     return None
+
+
+@pytest.mark.parametrize(
+    "search",
+    [
+        lambda gf: gf.find("2.1734 41.3851 EPSG:4326"),
+        lambda gf: gf.find("2.1 41.4 2.2 41.3 EPSG:4326"),
+        lambda gf: gf.search_nearby("Barcelona", layers="address"),
+    ],
+    ids=["coordenada", "rectangulo", "search_nearby"],
+)
+async def test_portals_sharing_label_and_point_are_not_duplicates(search):
+    """«Carrer de la Canuda 28-32» llega como portales 32 y 30, con la misma etiqueta y punto."""
+    gf = GeoFinder(transport=RecordingTransport(icgc_fixture_handler), cache_size=0)
+
+    results = await search(gf)
+
+    assert [r.portal for r in results if r.nomVia == "Canuda"] == ["32", "30"]
+
+
+async def test_identical_addresses_are_still_deduplicated():
+    def handler(url: str) -> str:
+        data = json.loads(icgc_fixture_handler(url))
+        data["features"] += data["features"]
+        return json.dumps(data)
+
+    gf = GeoFinder(transport=RecordingTransport(handler), cache_size=0)
+
+    for results in (await gf.find("2.1734 41.3851 EPSG:4326"), await gf.search_nearby("Barcelona", layers="address")):
+        assert [r.portal for r in results if r.nomVia == "Canuda"] == ["32", "30"]

@@ -623,8 +623,9 @@ class GeoFinder:
         seen_keys = set()
         results = []
         for r in all_results:
-            # El ICGC no envía id: misma capa, nombre, tipo y coordenadas = mismo resultado
-            key = (r.layer, r.nom, r.nomTipus, round(r.x, 6), round(r.y, 6))
+            # El ICGC no envía id: misma capa, nombre, tipo, portal y coordenadas = mismo resultado.
+            # El portal cuenta: los de un rango (28-32) comparten etiqueta y punto
+            key = (r.layer, r.nom, r.nomTipus, r.portal, round(r.x, 6), round(r.y, 6))
 
             if key not in seen_keys:
                 seen_keys.add(key)
@@ -883,7 +884,7 @@ class GeoFinder:
         unique_results = []
         for r in all_results:
             # Clave de unicidad más fuerte incluyento coordenadas redondeadas
-            key = (r.nom, r.nomTipus, round(r.x, 6), round(r.y, 6))
+            key = (r.nom, r.nomTipus, r.portal, round(r.x, 6), round(r.y, 6))
             if key not in seen:
                 seen.add(key)
                 unique_results.append(r)
