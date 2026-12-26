@@ -5,6 +5,7 @@ sincroniza la instalación editable con ``pyproject.toml``); sin red y válido e
 """
 
 import importlib.metadata
+import importlib.resources
 import importlib.util
 
 import pytest
@@ -40,3 +41,9 @@ def test_keywords_y_classifiers(dist):
 
 def test_sin_modulo_del_servidor():
     assert importlib.util.find_spec("geofinder.mcp_server") is None
+
+
+def test_distribuye_los_tipos(dist):
+    # Sin py.typed (PEP 561), mypy ignora las anotaciones de la librería en el proyecto del usuario
+    assert importlib.resources.files("geofinder").joinpath("py.typed").is_file()
+    assert "Typing :: Typed" in (dist.metadata.get_all("Classifier") or [])
