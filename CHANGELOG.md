@@ -19,6 +19,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - `find` with coordinates or a rectangle and `search_nearby` returned only one of the street numbers
   that share label and point (the ICGC sends "Carrer de la Canuda 28-32" as numbers 32 and 30).
   `portal` now counts when detecting duplicates.
+- Changing a returned result, or its list, changed the cached one, so the next equal search
+  returned the modified data. The cache now stores and returns copies.
+- The package ships `py.typed`, so type checkers use its annotations.
+- `README-ARQ.md`: GDAL, not `pyproj`, is the backend used when both are installed.
 - `COOKBOOK.md`: the address validator filled `street` with the street type instead of its name; it
   now returns the street, number and postal code. The nearby search recipe uses `distanciaKm`
   instead of a fixed `0.0`. The persistent cache recipes keep every field and return `GeoResult`

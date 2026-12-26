@@ -205,6 +205,8 @@ separates numbers (`"1,2,3,4"` is a rectangle).
 - **LRU (Least Recently Used):** evicts the oldest entry when full (`cache_size`).
 - **TTL (Time To Live):** entries expire after `cache_ttl` seconds (default 1 h).
 - **Standalone:** no external dependencies. `cache_size=0` disables the cache.
+- **Isolated:** `GeoFinder` stores and returns copies, so changing the results never changes the
+  cache.
 
 ### 5. `transformations.py` - Coordinate transformation
 
@@ -212,8 +214,9 @@ separates numbers (`"1,2,3,4"` is a rectangle).
 transform_point(x, y, from_epsg, to_epsg) -> (dest_x, dest_y)
 ```
 
-**Supported backends:** `pyproj` (preferred) or GDAL/OGR, both optional extras. Without them
-the library works and only coordinate transformation fails, with a clear error.
+**Supported backends:** GDAL/OGR, used when it is installed, or else `pyproj`. Both are optional
+extras and `pyproj` is the easier one to install (recommended). Without them the library works and
+only coordinate transformation fails, with a clear error.
 
 ### 6. `models/` - Result models
 
