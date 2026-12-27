@@ -68,7 +68,7 @@ vive en geofinder/query.py: las tareas que lo tocan van en serie.
 
 - [X] T012 [US2] En geofinder/query.py: función privada `_parse_address_extended(text)` con el mismo retorno que `_parse_address`, que admite además `'`, `’`, `·`, `•` y `-` en calle y municipio, junta los espacios antes de analizar y aplica las cinco guardas de research R4; sin coma exige `starts_with_street_type`. `_parse_address` no se toca
 - [X] T013 [US2] En `parse_query` de geofinder/query.py: probar `_parse_address` y, si no da calle y número, `_parse_address_extended`
-- [ ] T014 [US2] Ejecutar la suite completa, ruff y mypy; confirmar con `git diff` que tests/unit/test_query_parser.py no ha cambiado
+- [X] T014 [US2] Ejecutar la suite completa, ruff y mypy; confirmar con `git diff` que tests/unit/test_query_parser.py no ha cambiado
 
 **Checkpoint**: «Carrer de l'Església 1, Durro» es una dirección; «Turó de l'Home 1706» no.
 
@@ -172,3 +172,13 @@ US1 + US2 + US3 + US4 → Phase 7 → T032, T033 (servicio disponible; T032 nece
   tests nuevos). Antes de T007 fallaban solo las 8 filas cuyo texto enviado cambia.
   - De los equivalentes en castellano quedan fuera «campo», «casas», «isla» y «puerto»: en los datos del ICGC
     solo aparecen como nombre («Carrer Puerto Rico», «Carrer Isla Cristina»).
+- **T009 a T014** (2026-12-27, Python 3.12): ruff y mypy sin errores; pytest, 830 passed y 17 skipped.
+  tests/unit/test_query_parser.py no ha cambiado.
+  - Medido con todos los datos de la API Territorial (el control definitivo es T026): `<calle> 5, Girona` y
+    `Girona, <calle> 5`, 99,75 % (3.1.0: 84,90 %); `<calle> 5 Girona`, 99,39 % (84,62 %). Cambian de tipo 0 de
+    210.229 topónimos y 7 de 284.292 pares «topónimo, municipio».
+  - Guardas añadidas a las de research R4: la calle acaba en «km» o «pk» (`Carretera N-340 km 1150,
+    Vila-seca`), su última palabra no tiene letras (`Carrer Aragó 48 - 50, Barcelona`) o el municipio no empieza
+    por letra (`Carrer de l'Església 1, 2n 1a, Durro`).
+  - Sin coma, los nombres con punto (`Carrer de Josep M. Folch 5 Girona`) siguen siendo topónimos, como en la
+    3.1.0. Con coma ya se reconocían.
