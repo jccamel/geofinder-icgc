@@ -73,7 +73,10 @@ class AddressQuery(_Query):
     municipality: str | None = Field(description="Municipio; '' o None si no se detectó")
     street_type: str | None = Field(description="Tipo de vía tal como aparece (p. ej. 'C/')")
     street: str
-    number: str = Field(description="Número o 's/n'")
+    number: str = Field(description="Número, con letra si la hay ('1 B'), o 's/n'")
+    postal_code: str | None = Field(
+        default=None, description="Cinco cifras; empieza por 08, 17, 25 o 43"
+    )
 
 
 class PlacenameQuery(_Query):

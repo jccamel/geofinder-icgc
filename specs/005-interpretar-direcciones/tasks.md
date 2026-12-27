@@ -108,7 +108,7 @@ vive en geofinder/query.py: las tareas que lo tocan van en serie.
 
 ### Implementación US4
 
-- [ ] T022 [US4] En `AddressQuery` de geofinder/query.py: campo `postal_code: str | None = Field(default=None, ...)`, «Cinco cifras; empieza por 08, 17, 25 o 43»
+- [X] T022 [US4] En `AddressQuery` de geofinder/query.py: campo `postal_code: str | None = Field(default=None, ...)`, «Cinco cifras; empieza por 08, 17, 25 o 43»
 - [ ] T023 [US4] En geofinder/query.py: función privada que, si hay exactamente un código postal, lo quita y analiza el resto con T013; si es una dirección, la devuelve con `postal_code`; si no, se analiza el texto original. `find` no pasa `postal_code` a `find_address`
 - [ ] T024 [US4] Ejecutar la suite completa, ruff y mypy
 
