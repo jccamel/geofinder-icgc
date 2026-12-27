@@ -104,7 +104,7 @@ vive en geofinder/query.py: las tareas que lo tocan van en serie.
 
 - [X] T019 [P] [US4] Tests en tests/unit/test_address_parser.py: tabla «Direcciones cuyo código postal se separa» entera, con `postal_code`
 - [X] T020 [P] [US4] Tests en tests/unit/test_address_parser.py: `postal_code is None` sin código; `AddressQuery` se puede construir sin `postal_code` y sigue siendo inmutable; no se separa en `"Carrer Major 08015"`, ni con un prefijo de fuera de Cataluña (`"Calle Mayor 5, 28013 Madrid"`), ni si hay dos códigos en el texto; `"430000 4580000"` sigue siendo coordenada
-- [ ] T021 [P] [US4] Test en tests/unit/test_street_types.py: `find("Passeig de Gràcia 92, 08008 Barcelona")` envía «Passeig de Gràcia 92, Barcelona»
+- [X] T021 [P] [US4] Test en tests/unit/test_street_types.py: `find("Passeig de Gràcia 92, 08008 Barcelona")` envía «Passeig de Gràcia 92, Barcelona»
 
 ### Implementación US4
 

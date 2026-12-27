@@ -124,6 +124,7 @@ def sent_text(transport: RecordingTransport) -> str:
         ("Cami Ral 5, Mataró", "Cami Ral 5, Mataró"),
         ("Gran Via 123", "Gran Via 123"),
         ("Rambla Llibertat 1B, Girona", "Rambla Llibertat 1 B, Girona"),
+        ("Passeig de Gràcia 92, 08008 Barcelona", "Passeig de Gràcia 92, Barcelona"),
         # Como en la 3.1.0
         ("C/ Balmes 1, Barcelona", "C/ Balmes 1, Barcelona"),
         ("Barcelona, Diagonal 100", "Carrer Diagonal 100, Barcelona"),
