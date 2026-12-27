@@ -311,12 +311,17 @@ def _parse_address(text: str) -> tuple[str | None, str | None, str | None, str |
 # =============================================================================
 
 _NUMBER = r"\d+[\d-]*|[Ss]/[Nn]"
+_LETTERED_NUMBER = re.compile(r"(\d+(?:-\d+)*)\s?([A-Za-z])")  # «1B», «1 b», «48-50 B»
 _SIGNS = "'’·•-"
 
-# Los patrones de _parse_address, con los signos de más en la calle y el municipio
-_STREET_AND_NUMBER = re.compile(rf"([\w\s./{_SIGNS}]+)\s+({_NUMBER})")
+# Los patrones de _parse_address, con más signos en la calle y el municipio y el portal con letra.
+# Sin coma, una letra separada solo cuenta al final: en «50 a Durro» es una preposición (FR-008).
+_STREET = rf"[\w\s./{_SIGNS}]+"
+_STREET_AND_NUMBER = re.compile(rf"({_STREET})\s+({_NUMBER}|{_LETTERED_NUMBER.pattern})")
 _ADDRESS_WITHOUT_COMMA = re.compile(
-    rf"((?:\w{{1,4}}[./]\s+)?[\w\s{_SIGNS}]{{3,}})\s+({_NUMBER})(?:\s+([\w\s{_SIGNS}]{{3,}}))?"
+    rf"((?:\w{{1,4}}[./]\s+)?[\w\s{_SIGNS}]{{3,}})"
+    rf"\s+({_NUMBER}|\d+(?:-\d+)*(?:[A-Za-z]|\s[A-Za-z]$))"
+    rf"(?:\s+([\w\s{_SIGNS}]{{3,}}))?"
 )
 _ABBREVIATED_TYPE = re.compile(r"(\w{1,4}[./])\s*(.*)")
 
@@ -347,16 +352,23 @@ def _is_plausible_municipality(municipality: str) -> bool:
     )
 
 
+def _normalize_number(number: str) -> str:
+    """Portal con letra como lo escribe el ICGC: «1B» y «1 b» → «1 B». El resto no cambia."""
+    found = _LETTERED_NUMBER.fullmatch(number)
+    return f"{found[1]} {found[2].upper()}" if found else number
+
+
 def _parse_address_extended(text: str) -> tuple[str | None, str | None, str | None, str | None]:
-    """Detecta direcciones con apóstrofo, punto volado o guion en la calle o el municipio.
+    """Detecta direcciones con signos en la calle o el municipio, o con letra en el portal.
 
     Se usa solo si ``_parse_address`` no reconoce el texto, y devuelve lo mismo: municipio, tipo
-    de vía abreviado, calle y número. El formato «Calle, Número, Municipio» no está aquí porque
-    ``_parse_address`` ya lo acepta con cualquier signo.
+    de vía abreviado, calle y número. Admite apóstrofo, punto volado y guion.
 
     Formatos aceptados:
         - Carrer de l'Església 1, Durro
         - Durro, Carrer de l'Església 1
+        - Rambla Llibertat 1 B, Girona (también 1B, 1b)
+        - Rambla Llibertat, 1 B, Girona
         - Carrer Major 10 L'Hospitalet de Llobregat (sin coma, solo si empieza por un tipo de vía)
     """
     # Juntar los espacios evita un coste cuadrático con textos largos
@@ -367,6 +379,12 @@ def _parse_address_extended(text: str) -> tuple[str | None, str | None, str | No
         if not found or not starts_with_street_type(parts[0]):
             return None, None, None, None
         street, number, municipality = found[1], found[2], found[3] or ""
+    elif (
+        len(parts) >= 3
+        and _LETTERED_NUMBER.fullmatch(parts[1])
+        and re.fullmatch(_STREET, parts[0])
+    ):
+        street, number, municipality = parts[:3]
     elif found := _STREET_AND_NUMBER.fullmatch(parts[0]):
         street, number, municipality = found[1], found[2], parts[1]
     elif found := _STREET_AND_NUMBER.fullmatch(parts[1]):
@@ -378,6 +396,7 @@ def _parse_address_extended(text: str) -> tuple[str | None, str | None, str | No
     if not street or not _is_plausible_street(street) or not _is_plausible_municipality(municipality):
         return None, None, None, None
 
+    number = _normalize_number(number)
     if abbreviated := _ABBREVIATED_TYPE.fullmatch(street):
         return municipality, abbreviated[1], abbreviated[2], number
     return municipality, None, street, number

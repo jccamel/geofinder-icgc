@@ -88,7 +88,7 @@ vive en geofinder/query.py: las tareas que lo tocan van en serie.
 
 ### Implementación US3
 
-- [ ] T018 [US3] En `_parse_address_extended` de geofinder/query.py: aceptar una letra tras el número (junta en cualquier posición; separada, solo ante coma o final de texto) y normalizarla en un único punto a `"<número> <LETRA>"`
+- [X] T018 [US3] En `_parse_address_extended` de geofinder/query.py: aceptar una letra tras el número (junta en cualquier posición; separada, solo ante coma o final de texto) y normalizarla en un único punto a `"<número> <LETRA>"`
 
 **Checkpoint**: el portal que devuelve la librería (`portal="1 B"`) se puede volver a buscar.
 
@@ -182,3 +182,11 @@ US1 + US2 + US3 + US4 → Phase 7 → T032, T033 (servicio disponible; T032 nece
     por letra (`Carrer de l'Església 1, 2n 1a, Durro`).
   - Sin coma, los nombres con punto (`Carrer de Josep M. Folch 5 Girona`) siguen siendo topónimos, como en la
     3.1.0. Con coma ya se reconocían.
+- **T015 a T018** (2026-12-27, Python 3.12): ruff y mypy sin errores; pytest, 1.047 passed y 17 skipped.
+  - Medido con todos los datos de la API Territorial: `<calle> 5 B, Girona` y `<calle>, 5B, Girona`, 99,41 %;
+    `<calle> 5b Girona`, 98,72 %. Las formas sin letra no varían. Cambian de tipo 0 topónimos sueltos y 8 pares
+    «topónimo, municipio» (el nuevo es `Centre Caní Omega 18 K, Olèrdola`).
+  - También pasan a ser direcciones seis calles que se llaman como un portal con letra (`Pont 32B`).
+  - Dos textos sin coma conservan los datos de la 3.1.0 (FR-013), aunque el reparto no sea bueno:
+    `Carrer Aragó 50 B Barcelona` (municipio «B Barcelona») y `Plaça del 25 de Novembre 5b Girona` (número
+    «25»). Con coma se interpretan bien.
