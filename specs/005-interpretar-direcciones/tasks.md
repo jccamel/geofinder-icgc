@@ -110,7 +110,7 @@ vive en geofinder/query.py: las tareas que lo tocan van en serie.
 
 - [X] T022 [US4] En `AddressQuery` de geofinder/query.py: campo `postal_code: str | None = Field(default=None, ...)`, «Cinco cifras; empieza por 08, 17, 25 o 43»
 - [X] T023 [US4] En geofinder/query.py: función privada que, si hay exactamente un código postal, lo quita y analiza el resto con T013; si es una dirección, la devuelve con `postal_code`; si no, se analiza el texto original. `find` no pasa `postal_code` a `find_address`
-- [ ] T024 [US4] Ejecutar la suite completa, ruff y mypy
+- [X] T024 [US4] Ejecutar la suite completa, ruff y mypy
 
 **Checkpoint**: una dirección copiada de un sobre se interpreta entera.
 
@@ -190,3 +190,13 @@ US1 + US2 + US3 + US4 → Phase 7 → T032, T033 (servicio disponible; T032 nece
   - Dos textos sin coma conservan los datos de la 3.1.0 (FR-013), aunque el reparto no sea bueno:
     `Carrer Aragó 50 B Barcelona` (municipio «B Barcelona») y `Plaça del 25 de Novembre 5b Girona` (número
     «25»). Con coma se interpretan bien.
+- **T019 a T024** (2026-12-27, Python 3.12): ruff y mypy sin errores; pytest, 1.074 passed y 17 skipped.
+  tests/unit/test_query_parser.py no ha cambiado.
+  - Medido con todos los datos de la API Territorial: `<calle> 92, 17001 Girona` y `17001 Girona, <calle> 92`,
+    99,75 %; `<calle> 92 17001 Girona`, 99,39 %. Las demás formas no varían. De los topónimos y pares que la
+    3.1.0 ya trataba como dirección, ninguno cambia de datos.
+  - Tampoco se separa si el municipio que queda empieza por nexo (`Carrer 11 de Setembre 08015`): el número
+    del resto es parte del nombre. El `25831` de `EPSG:25831` no es un código postal.
+  - Sin ninguna coma, el portal con letra separada y código postal queda mal repartido
+    (`Rambla Llibertat 1 B 17004 Girona` → número «1», municipio «B Girona»), como pide FR-008. Con coma, o con
+    la letra junta, se interpreta bien.
