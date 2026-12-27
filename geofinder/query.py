@@ -131,15 +131,7 @@ def parse_query(text: str, default_epsg: int = 25831) -> ParsedQuery:
     if road is not None and km is not None:
         return RoadQuery(road=road, km=km)
 
-    municipality, street_type, street, number = _parse_address(text)
-    if not (street and number):
-        municipality, street_type, street, number = _parse_address_extended(text)
-    if street and number:
-        return AddressQuery(
-            municipality=municipality, street_type=street_type, street=street, number=number
-        )
-
-    return PlacenameQuery(text=text)
+    return _address_with_postal_code(text) or _address(text) or PlacenameQuery(text=text)
 
 
 _EPSG = re.compile(r"EPSG:\d+", re.IGNORECASE)
@@ -403,3 +395,38 @@ def _parse_address_extended(text: str) -> tuple[str | None, str | None, str | No
     if abbreviated := _ABBREVIATED_TYPE.fullmatch(street):
         return municipality, abbreviated[1], abbreviated[2], number
     return municipality, None, street, number
+
+
+def _address(text: str) -> AddressQuery | None:
+    """Dirección según el patrón de 2.4.2 o, si no encaja, el ampliado."""
+    for parse in (_parse_address, _parse_address_extended):
+        municipality, street_type, street, number = parse(text)
+        if street and number:
+            return AddressQuery(
+                municipality=municipality, street_type=street_type, street=street, number=number
+            )
+    return None
+
+
+# Código postal de Cataluña suelto: ni parte de otro número o palabra, ni un «EPSG:25831»
+_POSTAL_CODE = re.compile(r"(?<![\w.:-])(?:08|17|25|43)\d{3}(?![\w-]|\.\d)")
+
+
+def _address_with_postal_code(text: str) -> AddressQuery | None:
+    """Dirección con un código postal, que se separa del resto (research R6).
+
+    ``None`` si no hay exactamente uno o si, al quitarlo, no queda una dirección con portal
+    («Carrer Major 08015», «Carrer 11 de Setembre 08015»).
+    """
+    codes = _POSTAL_CODE.findall(text)
+    if len(codes) != 1:
+        return None
+
+    parts = [" ".join(_POSTAL_CODE.sub(" ", part).split()) for part in text.split(",")]
+    # «92, 08008, Barcelona» → «92, Barcelona»; al final, la parte vacía es el municipio que falta
+    parts = [part for part in parts[:-1] if part] + parts[-1:]
+
+    address = _address(", ".join(parts))
+    if address is None or _STARTS_WITH_LINK.match(address.municipality or ""):
+        return None
+    return address.model_copy(update={"postal_code": codes[0]})
