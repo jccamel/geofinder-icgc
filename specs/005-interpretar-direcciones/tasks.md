@@ -45,7 +45,7 @@ vive en geofinder/query.py: las tareas que lo tocan van en serie.
 ### Implementación US1
 
 - [X] T006 [US1] Crear geofinder/_street_types.py con `STREET_TYPES: frozenset[str]` (en minúscula y sin acentos: los 101 tipos del ICGC, castellano y abreviaturas de research R3) y `starts_with_street_type(street: str) -> bool` (palabra completa al principio, punto opcional, expresión compilada una vez)
-- [ ] T007 [US1] En `find_address` de geofinder/geofinder.py: tipo explícito → como hoy; sin tipo y `starts_with_street_type(street)` → `"{street} {number}"`; sin tipo en ningún sitio → «Carrer», como hoy (FR-001, FR-003)
+- [X] T007 [US1] En `find_address` de geofinder/geofinder.py: tipo explícito → como hoy; sin tipo y `starts_with_street_type(street)` → `"{street} {number}"`; sin tipo en ningún sitio → «Carrer», como hoy (FR-001, FR-003)
 - [ ] T008 [US1] Ejecutar la suite completa, ruff y mypy
 
 **Checkpoint**: «Carrer Aragó 50, Barcelona» se envía tal cual. Se puede entregar sola.

@@ -18,6 +18,7 @@ import httpx
 
 from . import query as _query
 from ._deadline import deadline_scope, expired, remaining
+from ._street_types import starts_with_street_type
 from .exceptions import (
     ConfigurationError,
     CoordinateError,
@@ -739,16 +740,20 @@ class GeoFinder:
         number: str,
         size: int | None = None
     ) -> list[GeoResult]:
-        """Busca una dirección."""
+        """Busca una dirección.
+
+        ``street_type`` se respeta siempre. Si no se indica, se busca como «Carrer», salvo que
+        ``street`` ya empiece por un tipo de vía («Rambla Nova»).
+        """
         self.log.info("Search address: %s, %s %s %s", municipality, street_type, street, number)
         final_size = self._size(size)
 
-        # Usar street_type si está disponible, si no defecto "Carrer"
-        final_street_type = street_type.strip() if street_type else "Carrer"
-        # Limpiar puntos finales si existen (ej: "Avda." -> "Avda")
-        final_street_type = final_street_type.rstrip(".")
-
-        query = f"{final_street_type} {street} {number}"
+        query = f"{street} {number}"
+        if street_type:
+            # Limpiar puntos finales si existen (ej: "Avda." -> "Avda")
+            query = f"{street_type.strip().rstrip('.')} {query}"
+        elif not starts_with_street_type(street):
+            query = f"Carrer {query}"
         if municipality:
             query += f", {municipality}"
 
