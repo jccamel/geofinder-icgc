@@ -18,6 +18,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from ._street_types import starts_with_street_type
 from .exceptions import ParsingError
 
 __all__ = [
@@ -302,3 +303,78 @@ def _parse_address(text: str) -> tuple[str | None, str | None, str | None, str |
 
     return None, None, None, None
 
+
+# =============================================================================
+# Direcciones con ortografía catalana (feature 005)
+# =============================================================================
+
+_NUMBER = r"\d+[\d-]*|[Ss]/[Nn]"
+_SIGNS = "'’·•-"
+
+# Los patrones de _parse_address, con los signos de más en la calle y el municipio
+_STREET_AND_NUMBER = re.compile(rf"([\w\s./{_SIGNS}]+)\s+({_NUMBER})")
+_ADDRESS_WITHOUT_COMMA = re.compile(
+    rf"((?:\w{{1,4}}[./]\s+)?[\w\s{_SIGNS}]{{3,}})\s+({_NUMBER})(?:\s+([\w\s{_SIGNS}]{{3,}}))?"
+)
+_ABBREVIATED_TYPE = re.compile(r"(\w{1,4}[./])\s*(.*)")
+
+# Guardas (research R4): sin ellas, «N-II 5, Girona» o «Carrer 1 d'Octubre» serían direcciones
+_ROAD_CODE = re.compile(r"[a-z]{1,4}(?:\s?-\s?(?:\d|[ivx]+(?![\w-]))|\d)", re.IGNORECASE)
+_UNFINISHED_STREET = re.compile(
+    r"(?:^|\s)(?:de|dels?|la|les|els?|en|i|y|km|pk|n[úu]m|n[úu]mero|nº)\.?$|['’]$", re.IGNORECASE
+)
+_STARTS_WITH_LINK = re.compile(r"(?:de|dels?|i|y)\s|d['’]", re.IGNORECASE)
+
+
+def _is_plausible_street(street: str) -> bool:
+    """Descarta carreteras y calles cuyo número no es el portal."""
+    last_word = street.split()[-1]
+    return not (
+        _ROAD_CODE.match(street)
+        or _UNFINISHED_STREET.search(street)
+        or last_word[0].isdigit()
+        or not any(c.isalpha() for c in last_word)
+    )
+
+
+def _is_plausible_municipality(municipality: str) -> bool:
+    """Vacío, o un nombre que empieza por letra y no por un nexo («d'Octubre»)."""
+    return not municipality or (
+        municipality[0].isalpha() and not _STARTS_WITH_LINK.match(municipality)
+    )
+
+
+def _parse_address_extended(text: str) -> tuple[str | None, str | None, str | None, str | None]:
+    """Detecta direcciones con apóstrofo, punto volado o guion en la calle o el municipio.
+
+    Se usa solo si ``_parse_address`` no reconoce el texto, y devuelve lo mismo: municipio, tipo
+    de vía abreviado, calle y número. El formato «Calle, Número, Municipio» no está aquí porque
+    ``_parse_address`` ya lo acepta con cualquier signo.
+
+    Formatos aceptados:
+        - Carrer de l'Església 1, Durro
+        - Durro, Carrer de l'Església 1
+        - Carrer Major 10 L'Hospitalet de Llobregat (sin coma, solo si empieza por un tipo de vía)
+    """
+    # Juntar los espacios evita un coste cuadrático con textos largos
+    parts = [" ".join(part.split()) for part in text.split(",")]
+
+    if len(parts) == 1:
+        found = _ADDRESS_WITHOUT_COMMA.fullmatch(parts[0])
+        if not found or not starts_with_street_type(parts[0]):
+            return None, None, None, None
+        street, number, municipality = found[1], found[2], found[3] or ""
+    elif found := _STREET_AND_NUMBER.fullmatch(parts[0]):
+        street, number, municipality = found[1], found[2], parts[1]
+    elif found := _STREET_AND_NUMBER.fullmatch(parts[1]):
+        street, number, municipality = found[1], found[2], parts[0]
+    else:
+        return None, None, None, None
+
+    street = street.strip()
+    if not street or not _is_plausible_street(street) or not _is_plausible_municipality(municipality):
+        return None, None, None, None
+
+    if abbreviated := _ABBREVIATED_TYPE.fullmatch(street):
+        return municipality, abbreviated[1], abbreviated[2], number
+    return municipality, None, street, number

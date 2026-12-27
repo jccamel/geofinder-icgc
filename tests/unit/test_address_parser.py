@@ -32,6 +32,8 @@ NEW_ADDRESSES = [
     ("Carretera N-340 15, Vila-seca", "Carretera N-340", "15", "Vila-seca"),
     ("Carrer Major 10 L'Hospitalet de Llobregat", "Carrer Major", "10", "L'Hospitalet de Llobregat"),
     ("Carrer de l'Olivera 7", "Carrer de l'Olivera", "7", ""),
+    # Fuera de la tabla del contrato: se parece a un código de carretera («N-II»), pero no lo es
+    ("Vint-i-cinc de Setembre 5, Rubí", "Vint-i-cinc de Setembre", "5", "Rubí"),
 ]
 
 
