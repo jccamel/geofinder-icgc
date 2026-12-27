@@ -1,0 +1,1112 @@
+{
+  "_captured": {
+    "date": "2026-12-27",
+    "url": "https://api.icgc.cat/territorial/collections/noms-carrer/items",
+    "source": "Institut Cartogràfic i Geològic de Catalunya (ICGC), API Territorial"
+  },
+  "types": [
+    "Accés",
+    "Apartaments",
+    "Autopista",
+    "Autovia",
+    "Avenguda",
+    "Avinguda",
+    "Baishada",
+    "Baixada",
+    "Barranc",
+    "Barri",
+    "Blocs",
+    "Calçada",
+    "Camin",
+    "Camp",
+    "Camí",
+    "Camí antic",
+    "Camí vell",
+    "Carrer",
+    "Carrerada",
+    "Carreron",
+    "Carreró",
+    "Carretera",
+    "Carretera antiga",
+    "Carretèra",
+    "Carrèr",
+    "Cases",
+    "Cinturó",
+    "Circumval·lació",
+    "Colònia",
+    "Complex",
+    "Corraló",
+    "Corredor",
+    "Corriol",
+    "Costa",
+    "Davallada",
+    "Dic",
+    "Disseminat",
+    "Drecera",
+    "Eix",
+    "Era",
+    "Escala",
+    "Escales",
+    "Escullera",
+    "Espigó",
+    "Glorieta",
+    "Gran Via",
+    "Grop",
+    "Grup",
+    "Illa",
+    "Jardins",
+    "Jardí",
+    "Lloc",
+    "Mirador",
+    "Moll",
+    "Muralla",
+    "Nus",
+    "Paratge",
+    "Parc",
+    "Partida",
+    "Pas",
+    "Passadís",
+    "Passatge",
+    "Passeg",
+    "Passeig",
+    "Passera",
+    "Pati",
+    "Pista",
+    "Pla",
+    "Placeta",
+    "Platja",
+    "Plaça",
+    "Polígon",
+    "Polígon industrial",
+    "Pont",
+    "Port",
+    "Portal",
+    "Prolongació",
+    "Pujada",
+    "Racó",
+    "Ramal",
+    "Rambla",
+    "Rambleta",
+    "Rasa",
+    "Raval",
+    "Rial",
+    "Riera",
+    "Ronda",
+    "Rotonda",
+    "Sector",
+    "Torrent",
+    "Trauèssa",
+    "Travessera",
+    "Travessia",
+    "Túnel",
+    "Urbanització",
+    "Urbanizacion",
+    "Veïnat",
+    "Via",
+    "Viaducte",
+    "Vial",
+    "Zona"
+  ],
+  "streets": [
+    {
+      "type": "Accés",
+      "link": "",
+      "name": "A Sant Salvador"
+    },
+    {
+      "type": "Accés",
+      "link": "",
+      "name": "Circumval·lació"
+    },
+    {
+      "type": "Autopista",
+      "link": "",
+      "name": "Autopista C-16"
+    },
+    {
+      "type": "Avenguda",
+      "link": "",
+      "name": "Pas d'Arró"
+    },
+    {
+      "type": "Avinguda",
+      "link": "d'",
+      "name": "Olof Palme"
+    },
+    {
+      "type": "Avinguda",
+      "link": "de",
+      "name": "Circumval·lació"
+    },
+    {
+      "type": "Avinguda",
+      "link": "de",
+      "name": "Mont-ral"
+    },
+    {
+      "type": "Avinguda",
+      "link": "de",
+      "name": "Puiggrau"
+    },
+    {
+      "type": "Avinguda",
+      "link": "de l'",
+      "name": "Exèrcit"
+    },
+    {
+      "type": "Avinguda",
+      "link": "del",
+      "name": "Mil·lenari de Catalunya"
+    },
+    {
+      "type": "Avinguda",
+      "link": "del",
+      "name": "Nou Cambrils"
+    },
+    {
+      "type": "Avinguda",
+      "link": "dels",
+      "name": "Til·lers"
+    },
+    {
+      "type": "Camí",
+      "link": "",
+      "name": "Antic d'Alella"
+    },
+    {
+      "type": "Camí",
+      "link": "",
+      "name": "Nou"
+    },
+    {
+      "type": "Camí",
+      "link": "",
+      "name": "Vell de Riudoms A Vila-Seca"
+    },
+    {
+      "type": "Camí",
+      "link": "d'en",
+      "name": "Pepet Teixidor"
+    },
+    {
+      "type": "Camí",
+      "link": "de",
+      "name": "Sa Boadella"
+    },
+    {
+      "type": "Camí",
+      "link": "de l'",
+      "name": "Horta d'Arraona"
+    },
+    {
+      "type": "Camí",
+      "link": "de la",
+      "name": "Canonja A Vila-Seca"
+    },
+    {
+      "type": "Camí",
+      "link": "del",
+      "name": "Mar"
+    },
+    {
+      "type": "Carrer",
+      "link": "",
+      "name": "Boleró"
+    },
+    {
+      "type": "Carrer",
+      "link": "",
+      "name": "Camí de Ca l'Afou"
+    },
+    {
+      "type": "Carrer",
+      "link": "",
+      "name": "Carrer J PP-9"
+    },
+    {
+      "type": "Carrer",
+      "link": "",
+      "name": "Col·legis"
+    },
+    {
+      "type": "Carrer",
+      "link": "",
+      "name": "D-PP-9"
+    },
+    {
+      "type": "Carrer",
+      "link": "",
+      "name": "Flora"
+    },
+    {
+      "type": "Carrer",
+      "link": "",
+      "name": "Muralla de Sant Domènec"
+    },
+    {
+      "type": "Carrer",
+      "link": "",
+      "name": "Número Vint-i-tres"
+    },
+    {
+      "type": "Carrer",
+      "link": "",
+      "name": "Paral·lel al del Sol"
+    },
+    {
+      "type": "Carrer",
+      "link": "",
+      "name": "Sant Jaume"
+    },
+    {
+      "type": "Carrer",
+      "link": "",
+      "name": "Trenta-Dos"
+    },
+    {
+      "type": "Carrer",
+      "link": "",
+      "name": "Vall d'Aràn"
+    },
+    {
+      "type": "Carrer",
+      "link": "",
+      "name": "Vint-I-Tres"
+    },
+    {
+      "type": "Carrer",
+      "link": "",
+      "name": "Xarel·lo"
+    },
+    {
+      "type": "Carrer",
+      "link": "d'",
+      "name": "Abd el-Kader"
+    },
+    {
+      "type": "Carrer",
+      "link": "d'",
+      "name": "Aigua Xelida"
+    },
+    {
+      "type": "Carrer",
+      "link": "d'",
+      "name": "Alfons IV"
+    },
+    {
+      "type": "Carrer",
+      "link": "d'",
+      "name": "Ana María Matute Ausejo"
+    },
+    {
+      "type": "Carrer",
+      "link": "d'",
+      "name": "Antoni Bell"
+    },
+    {
+      "type": "Carrer",
+      "link": "d'",
+      "name": "Antoni de Capmany"
+    },
+    {
+      "type": "Carrer",
+      "link": "d'",
+      "name": "Arno Jäger"
+    },
+    {
+      "type": "Carrer",
+      "link": "d'",
+      "name": "Avel·lina Casadevall"
+    },
+    {
+      "type": "Carrer",
+      "link": "d'",
+      "name": "Eduard Fló"
+    },
+    {
+      "type": "Carrer",
+      "link": "d'",
+      "name": "Empúries"
+    },
+    {
+      "type": "Carrer",
+      "link": "d'",
+      "name": "Escipió"
+    },
+    {
+      "type": "Carrer",
+      "link": "d'",
+      "name": "Estònia"
+    },
+    {
+      "type": "Carrer",
+      "link": "d'",
+      "name": "Ifni"
+    },
+    {
+      "type": "Carrer",
+      "link": "d'",
+      "name": "La Cierva"
+    },
+    {
+      "type": "Carrer",
+      "link": "d'",
+      "name": "Strauss"
+    },
+    {
+      "type": "Carrer",
+      "link": "d'en",
+      "name": "Dominguet"
+    },
+    {
+      "type": "Carrer",
+      "link": "d'en",
+      "name": "Ponts"
+    },
+    {
+      "type": "Carrer",
+      "link": "de",
+      "name": "Berga i Boix"
+    },
+    {
+      "type": "Carrer",
+      "link": "de",
+      "name": "Brusel·les"
+    },
+    {
+      "type": "Carrer",
+      "link": "de",
+      "name": "Ca n'Alzamora"
+    },
+    {
+      "type": "Carrer",
+      "link": "de",
+      "name": "Camp-redó"
+    },
+    {
+      "type": "Carrer",
+      "link": "de",
+      "name": "Can Prunell"
+    },
+    {
+      "type": "Carrer",
+      "link": "de",
+      "name": "Circumval·lació al Puig Colomer"
+    },
+    {
+      "type": "Carrer",
+      "link": "de",
+      "name": "Córdoba"
+    },
+    {
+      "type": "Carrer",
+      "link": "de",
+      "name": "Gaià"
+    },
+    {
+      "type": "Carrer",
+      "link": "de",
+      "name": "Guàrdia-Canyadell"
+    },
+    {
+      "type": "Carrer",
+      "link": "de",
+      "name": "Joan Traveria"
+    },
+    {
+      "type": "Carrer",
+      "link": "de",
+      "name": "La Salle"
+    },
+    {
+      "type": "Carrer",
+      "link": "de",
+      "name": "Marcel·li Domingo"
+    },
+    {
+      "type": "Carrer",
+      "link": "de",
+      "name": "Marcel·lí Champagnat"
+    },
+    {
+      "type": "Carrer",
+      "link": "de",
+      "name": "Marcel·lí Gonfaus"
+    },
+    {
+      "type": "Carrer",
+      "link": "de",
+      "name": "Maria de Bell-Lloc"
+    },
+    {
+      "type": "Carrer",
+      "link": "de",
+      "name": "Martís"
+    },
+    {
+      "type": "Carrer",
+      "link": "de",
+      "name": "Mil·les Dalmau"
+    },
+    {
+      "type": "Carrer",
+      "link": "de",
+      "name": "Mossèn Perramon"
+    },
+    {
+      "type": "Carrer",
+      "link": "de",
+      "name": "Palau-solità"
+    },
+    {
+      "type": "Carrer",
+      "link": "de",
+      "name": "Pla de Nabril"
+    },
+    {
+      "type": "Carrer",
+      "link": "de",
+      "name": "Ramon d'Iglésies"
+    },
+    {
+      "type": "Carrer",
+      "link": "de",
+      "name": "Roser Segimon"
+    },
+    {
+      "type": "Carrer",
+      "link": "de",
+      "name": "Sant Joan - Casa Sicre"
+    },
+    {
+      "type": "Carrer",
+      "link": "de",
+      "name": "Santa Marcel·lina"
+    },
+    {
+      "type": "Carrer",
+      "link": "de",
+      "name": "Santiago Mundi"
+    },
+    {
+      "type": "Carrer",
+      "link": "de",
+      "name": "Torre-Serona"
+    },
+    {
+      "type": "Carrer",
+      "link": "de",
+      "name": "Vicente Blasco Ibáñez"
+    },
+    {
+      "type": "Carrer",
+      "link": "de l'",
+      "name": "Acàcia"
+    },
+    {
+      "type": "Carrer",
+      "link": "de l'",
+      "name": "Alcalde Pere Aviñó"
+    },
+    {
+      "type": "Carrer",
+      "link": "de l'",
+      "name": "Antic Camí de Sant Miquel"
+    },
+    {
+      "type": "Carrer",
+      "link": "de l'",
+      "name": "Arquebisbe Ramon Torrella"
+    },
+    {
+      "type": "Carrer",
+      "link": "de l'",
+      "name": "Associació de Parcel·listes"
+    },
+    {
+      "type": "Carrer",
+      "link": "de l'",
+      "name": "Avellanosa"
+    },
+    {
+      "type": "Carrer",
+      "link": "de l'",
+      "name": "Ebre-Torreforta"
+    },
+    {
+      "type": "Carrer",
+      "link": "de l'",
+      "name": "Era d'Esquerra"
+    },
+    {
+      "type": "Carrer",
+      "link": "de l'",
+      "name": "Escultor Querol"
+    },
+    {
+      "type": "Carrer",
+      "link": "de l'",
+      "name": "Estatut de Sau"
+    },
+    {
+      "type": "Carrer",
+      "link": "de l'",
+      "name": "Hortal d'en Pou"
+    },
+    {
+      "type": "Carrer",
+      "link": "de l'",
+      "name": "Olivet"
+    },
+    {
+      "type": "Carrer",
+      "link": "de la",
+      "name": "Bisbal d'Empordà"
+    },
+    {
+      "type": "Carrer",
+      "link": "de la",
+      "name": "Caravel·la La Niña"
+    },
+    {
+      "type": "Carrer",
+      "link": "de la",
+      "name": "Circumval·lació Baixa"
+    },
+    {
+      "type": "Carrer",
+      "link": "de la",
+      "name": "Coralí"
+    },
+    {
+      "type": "Carrer",
+      "link": "de la",
+      "name": "Mar Xica"
+    },
+    {
+      "type": "Carrer",
+      "link": "de la",
+      "name": "Metal·lúrgia"
+    },
+    {
+      "type": "Carrer",
+      "link": "de la",
+      "name": "Màquina d'en Mas"
+    },
+    {
+      "type": "Carrer",
+      "link": "de la",
+      "name": "Riera de la Massaneda"
+    },
+    {
+      "type": "Carrer",
+      "link": "de la",
+      "name": "Tranquil·litat"
+    },
+    {
+      "type": "Carrer",
+      "link": "de les",
+      "name": "Bobines"
+    },
+    {
+      "type": "Carrer",
+      "link": "de les",
+      "name": "Casetes d'en Muntaner"
+    },
+    {
+      "type": "Carrer",
+      "link": "del",
+      "name": "Baró de la Barre"
+    },
+    {
+      "type": "Carrer",
+      "link": "del",
+      "name": "Cama-sec"
+    },
+    {
+      "type": "Carrer",
+      "link": "del",
+      "name": "Cap d'Estopa"
+    },
+    {
+      "type": "Carrer",
+      "link": "del",
+      "name": "Castell Formós"
+    },
+    {
+      "type": "Carrer",
+      "link": "del",
+      "name": "Col·legi"
+    },
+    {
+      "type": "Carrer",
+      "link": "del",
+      "name": "Doctor Severo Ochoa"
+    },
+    {
+      "type": "Carrer",
+      "link": "del",
+      "name": "Masteler"
+    },
+    {
+      "type": "Carrer",
+      "link": "del",
+      "name": "Mil·liari"
+    },
+    {
+      "type": "Carrer",
+      "link": "del",
+      "name": "Nou d'Abril"
+    },
+    {
+      "type": "Carrer",
+      "link": "del",
+      "name": "Picapoll"
+    },
+    {
+      "type": "Carrer",
+      "link": "del",
+      "name": "Ping-pong"
+    },
+    {
+      "type": "Carrer",
+      "link": "del",
+      "name": "Raval del Pont"
+    },
+    {
+      "type": "Carrer",
+      "link": "del",
+      "name": "Riu d'Or"
+    },
+    {
+      "type": "Carrer",
+      "link": "del",
+      "name": "Tel·luri"
+    },
+    {
+      "type": "Carrer",
+      "link": "del",
+      "name": "Tramuntà"
+    },
+    {
+      "type": "Carrer",
+      "link": "dels",
+      "name": "Col·legis"
+    },
+    {
+      "type": "Carrer",
+      "link": "dels",
+      "name": "Comtes de Bell-lloc"
+    },
+    {
+      "type": "Carrer",
+      "link": "dels",
+      "name": "Jacints"
+    },
+    {
+      "type": "Carrer",
+      "link": "l'",
+      "name": "Era d'en Puig"
+    },
+    {
+      "type": "Carreró",
+      "link": "de",
+      "name": "Nolla"
+    },
+    {
+      "type": "Carretera",
+      "link": "",
+      "name": "BP-1121"
+    },
+    {
+      "type": "Carretera",
+      "link": "",
+      "name": "BV-4607"
+    },
+    {
+      "type": "Carretera",
+      "link": "",
+      "name": "C-16"
+    },
+    {
+      "type": "Carretera",
+      "link": "",
+      "name": "C-37"
+    },
+    {
+      "type": "Carretera",
+      "link": "",
+      "name": "GI-512"
+    },
+    {
+      "type": "Carretera",
+      "link": "",
+      "name": "GIV-5523"
+    },
+    {
+      "type": "Carretera",
+      "link": "",
+      "name": "LV-5222"
+    },
+    {
+      "type": "Carretera",
+      "link": "",
+      "name": "N-230"
+    },
+    {
+      "type": "Carretera",
+      "link": "",
+      "name": "T-353"
+    },
+    {
+      "type": "Carretera",
+      "link": "",
+      "name": "TV-2401"
+    },
+    {
+      "type": "Carretera",
+      "link": "d'",
+      "name": "Olvan"
+    },
+    {
+      "type": "Carretera",
+      "link": "de",
+      "name": "Circumval·lació"
+    },
+    {
+      "type": "Carretera",
+      "link": "de",
+      "name": "Mont-ros"
+    },
+    {
+      "type": "Carretera",
+      "link": "del",
+      "name": "Mas Oliva"
+    },
+    {
+      "type": "Circumval·lació",
+      "link": "del",
+      "name": "Cremallera"
+    },
+    {
+      "type": "Grup",
+      "link": "del",
+      "name": "Puig-alder"
+    },
+    {
+      "type": "Jardins",
+      "link": "d'",
+      "name": "Agustí Centelles"
+    },
+    {
+      "type": "Jardins",
+      "link": "de",
+      "name": "José Ignacio Urenda"
+    },
+    {
+      "type": "Jardins",
+      "link": "de la",
+      "name": "Vil·la Romana del Caputxins"
+    },
+    {
+      "type": "Parc",
+      "link": "",
+      "name": "Forestal de Vil·lajoana"
+    },
+    {
+      "type": "Pas",
+      "link": "de l'",
+      "name": "Estació"
+    },
+    {
+      "type": "Passatge",
+      "link": "",
+      "name": "Parc de la Boixadera"
+    },
+    {
+      "type": "Passatge",
+      "link": "d'",
+      "name": "Ascó"
+    },
+    {
+      "type": "Passatge",
+      "link": "d'",
+      "name": "Utset"
+    },
+    {
+      "type": "Passatge",
+      "link": "de",
+      "name": "Bellcaire-42"
+    },
+    {
+      "type": "Passatge",
+      "link": "de",
+      "name": "Brussel·les"
+    },
+    {
+      "type": "Passatge",
+      "link": "de",
+      "name": "Mar Jardí-1"
+    },
+    {
+      "type": "Passatge",
+      "link": "de",
+      "name": "Mas Granollacs"
+    },
+    {
+      "type": "Passatge",
+      "link": "de",
+      "name": "Rita Levi-Montalcini"
+    },
+    {
+      "type": "Passatge",
+      "link": "de",
+      "name": "Santa Coloma-31"
+    },
+    {
+      "type": "Passatge",
+      "link": "de",
+      "name": "Vilabertran-8"
+    },
+    {
+      "type": "Passatge",
+      "link": "de l'",
+      "name": "Arc de Sant Martí"
+    },
+    {
+      "type": "Passatge",
+      "link": "de l'",
+      "name": "Avinguda de Riells-112"
+    },
+    {
+      "type": "Passatge",
+      "link": "de l'",
+      "name": "Horta de Sant Josep"
+    },
+    {
+      "type": "Passatge",
+      "link": "de la",
+      "name": "Circumval·lació"
+    },
+    {
+      "type": "Passatge",
+      "link": "de la",
+      "name": "Margarida-24"
+    },
+    {
+      "type": "Passatge",
+      "link": "de la",
+      "name": "Marineta"
+    },
+    {
+      "type": "Passatge",
+      "link": "del",
+      "name": "Camp Rabassa-79"
+    },
+    {
+      "type": "Passatge",
+      "link": "del",
+      "name": "Col·legi"
+    },
+    {
+      "type": "Passatge",
+      "link": "del",
+      "name": "Daró-10"
+    },
+    {
+      "type": "Passatge",
+      "link": "del",
+      "name": "Pintor Ribalta-4"
+    },
+    {
+      "type": "Passatge",
+      "link": "del",
+      "name": "Raval"
+    },
+    {
+      "type": "Passeig",
+      "link": "",
+      "name": "Circumval·lació"
+    },
+    {
+      "type": "Passeig",
+      "link": "",
+      "name": "Marítim de Coma-ruga"
+    },
+    {
+      "type": "Passeig",
+      "link": "d'",
+      "name": "Eduard Fontserè"
+    },
+    {
+      "type": "Passeig",
+      "link": "de la",
+      "name": "Calma"
+    },
+    {
+      "type": "Passeig",
+      "link": "de la",
+      "name": "Petita Circumval·lació"
+    },
+    {
+      "type": "Pista",
+      "link": "",
+      "name": "Boí a Estació d'Esquí"
+    },
+    {
+      "type": "Placeta",
+      "link": "de",
+      "name": "Ca la Marcel·la"
+    },
+    {
+      "type": "Plaça",
+      "link": "",
+      "name": "Corral"
+    },
+    {
+      "type": "Plaça",
+      "link": "d'",
+      "name": "Amunt"
+    },
+    {
+      "type": "Plaça",
+      "link": "d'",
+      "name": "Eliseu Vives"
+    },
+    {
+      "type": "Plaça",
+      "link": "d'",
+      "name": "Ollé Pinell"
+    },
+    {
+      "type": "Plaça",
+      "link": "de",
+      "name": "Francesc Calvet i Rubalcaba"
+    },
+    {
+      "type": "Plaça",
+      "link": "de",
+      "name": "Jaume Aran-Puig"
+    },
+    {
+      "type": "Plaça",
+      "link": "de",
+      "name": "Marcel·li Bosch i Massuet"
+    },
+    {
+      "type": "Plaça",
+      "link": "de",
+      "name": "Pau Vidal"
+    },
+    {
+      "type": "Plaça",
+      "link": "de",
+      "name": "Sibil·la de Fortià"
+    },
+    {
+      "type": "Plaça",
+      "link": "de l'",
+      "name": "Abeurador"
+    },
+    {
+      "type": "Plaça",
+      "link": "de l'",
+      "name": "Empit del Vall"
+    },
+    {
+      "type": "Plaça",
+      "link": "de l'",
+      "name": "Hostal del Bou"
+    },
+    {
+      "type": "Plaça",
+      "link": "de la",
+      "name": "Guàrdia"
+    },
+    {
+      "type": "Plaça",
+      "link": "de la",
+      "name": "Reina Sibil·la de Fortià"
+    },
+    {
+      "type": "Plaça",
+      "link": "de la",
+      "name": "Vila - U d'Octubre"
+    },
+    {
+      "type": "Plaça",
+      "link": "del",
+      "name": "Forn del Vidre"
+    },
+    {
+      "type": "Plaça",
+      "link": "del",
+      "name": "Mil·lenari"
+    },
+    {
+      "type": "Plaça",
+      "link": "del",
+      "name": "Pla de l'Amor"
+    },
+    {
+      "type": "Plaça",
+      "link": "dels",
+      "name": "Àlbers"
+    },
+    {
+      "type": "Rambla",
+      "link": "de l'",
+      "name": "Estany de Poma"
+    },
+    {
+      "type": "Riera",
+      "link": "de",
+      "name": "Marcel·lí"
+    },
+    {
+      "type": "Ronda",
+      "link": "de les",
+      "name": "Conques"
+    },
+    {
+      "type": "Rotonda",
+      "link": "",
+      "name": "N-240 Lleida - Magraners"
+    },
+    {
+      "type": "Rotonda",
+      "link": "de",
+      "name": "Rovira Roure-Pinyana"
+    },
+    {
+      "type": "Rotonda",
+      "link": "del",
+      "name": "Camí de Picos-Alacant"
+    },
+    {
+      "type": "Sector",
+      "link": "",
+      "name": "Muga-C"
+    },
+    {
+      "type": "Sector",
+      "link": "la",
+      "name": "Solana SPE-2"
+    },
+    {
+      "type": "Travessera",
+      "link": "de l'",
+      "name": "Antiga Carretera"
+    },
+    {
+      "type": "Travessia",
+      "link": "de",
+      "name": "Sant Onofre"
+    },
+    {
+      "type": "Urbanització",
+      "link": "les",
+      "name": "Parcel·les Ponent"
+    }
+  ]
+}
