@@ -147,7 +147,7 @@ Public async methods:
 | `find_reverse_response(...)` | Same, as a `GeoResponse` |
 | `autocomplete(text, size)` | Suggestions, ranked like place names |
 | `find_placename(text, size)` | Place name search, ranked (municipality first) |
-| `find_address(municipality, street_type, street, number, size)` | Address search |
+| `find_address(municipality, street_type, street, number, size)` | Address search; without `street_type`, "Carrer" is added unless `street` already starts with a type |
 | `find_road(road, km, size)` | Road kilometre point |
 | `find_point_coordinate_icgc(x, y, epsg, layers, search_radius_km, size)` | Reverse search with a radius |
 | `search_nearby(place_name, radius_km, layers, max_results)` | Places around a named place |
@@ -185,6 +185,24 @@ Helpers: `parse_query`, `is_rectangle`, `get_rectangle`, `get_point`, `get_name`
 | `_parse_point` | Point | `"X Y"`, `"EPSG:4326 X Y"`, `"430000,5 4580000,5"` |
 | `_parse_road` | Road + km | `"C-32 km 10"`, `"AP7 km 150"` |
 | `_parse_address` | Address | `"Barcelona, Diagonal 100"` |
+| `_parse_address_extended` | Address with apostrophe, middle dot, hyphen or lettered number | `"Carrer de l'Església 1, Durro"`, `"Rambla Llibertat 1B, Girona"` |
+
+Addresses are detected in this order:
+
+1. `_address_with_postal_code`: if the text has exactly one Catalan postal code (it starts with 08,
+   17, 25 or 43) and is still an address without it, the code goes to `AddressQuery.postal_code`.
+   `find()` does not send it to the ICGC.
+2. `_parse_address`, unchanged since 2.4.2, so the texts it matches keep their data.
+3. `_parse_address_extended`, only when the previous one does not match. It rejects road codes
+   (`"N-II 5, Girona"`), numbers that belong to the name (`"Carrer 1 d'Octubre"`) and, without a
+   comma, texts that do not start with a street type (`"Turó de l'Home 1706"`).
+
+The number is returned as the ICGC writes it: `1B` and `1 b` become `1 B`.
+
+`_street_types.py` holds the only list of street types: the 101 used by the ICGC, their Spanish
+equivalents and common abbreviations. `find_address()` and `_parse_address_extended` use it through
+`starts_with_street_type()`, which ignores case and accents and compares whole words.
+`scripts/evaluate_addresses.py streets` measures the result with every street in Catalonia.
 
 With space-separated numbers a comma between digits is a decimal separator; without spaces it
 separates numbers (`"1,2,3,4"` is a rectangle).
@@ -279,7 +297,7 @@ User
 | `autocomplete()` | `autocomplete()` | `/geocodificador/autocompletar` | `text`, `size` |
 | `find_reverse()` | `reverse()` | `/geocodificador/invers` | `lat`, `lon`, `layers`, `size` |
 | `find_point_coordinate_icgc()` | `reverse()` | `/geocodificador/invers` | `lat`, `lon`, `boundary.circle.radius` |
-| `find_address()` | `geocode()` | `/geocodificador/cerca` | `text="Carrer..."`, `layers="address"` |
+| `find_address()` | `geocode()` | `/geocodificador/cerca` | `text="<type> <street> <number>, <municipality>"`, `layers="address"` |
 | `find_road()` | `geocode()` | `/geocodificador/cerca` | `text="C-32 10"`, `layers="pk"` |
 | `search_nearby()` | `geocode()` + `reverse()` | `/geocodificador/cerca` + `/geocodificador/invers` | Combined |
 | `parse_query()` | Not used | - | Local parsing only (regex) |

@@ -86,6 +86,30 @@ results = gf.find_sync("C-32 km 10")
 
 # 5. GPS Coordinates
 results = gf.find_sync("2.1734 41.3851 EPSG:4326")
+
+# 6. Address as written on an envelope: number with a letter and postal code
+results = gf.find_sync("Rambla Llibertat 1B, 17004 Girona")
+```
+
+### Check the Postal Code of an Address
+
+`find` does not send the postal code to the ICGC. `parse_query` returns it apart, so it can be compared
+with the one of the result:
+
+```python
+from geofinder import GeoFinder, parse_query
+
+gf = GeoFinder()
+text = "Carrer d'Aragó 50, 08015 Barcelona"
+
+query = parse_query(text)
+if query.kind == "address":
+    print(query.street, query.number, query.municipality, query.postal_code)
+    # Carrer d'Aragó 50 Barcelona 08015
+
+    results = gf.find_sync(text)
+    if results and query.postal_code and results[0].codiPostal != query.postal_code:
+        print(f"The ICGC gives {results[0].codiPostal}, not {query.postal_code}")
 ```
 
 ### Reverse Geocoding

@@ -70,6 +70,24 @@ comma has more digits after it than before; in those cases, and without spaces, 
 numbers (`"430000,4580000"`, `"1,2,3,4"`, `"430000,4580000 431000,4581000"`,
 `"2.1,41.3 2.2,41.4"`). An empty or blank text returns `[]` without calling the service.
 
+Addresses need a street and a number (or `s/n`). These forms are recognized:
+
+| Form | Examples |
+| ---- | -------- |
+| Street and number, municipality | `"Carrer de l'Església 1, Durro"`, `"Balmes, 123, Barcelona"` |
+| Municipality, street and number | `"Durro, Carrer de l'Església 1"` |
+| Without commas | `"Carrer Major 10 L'Hospitalet de Llobregat"` |
+| Number with a letter | `"Rambla Llibertat 1 B, Girona"`, also `1B` and `1b` |
+| With postal code | `"Passeig de Gràcia 92, 08008 Barcelona"`, `"08008 Barcelona, Passeig de Gràcia 92"` |
+
+- Apostrophes (`'`, `’`), middle dots (`·`, `•`) and hyphens are accepted in streets and
+  municipalities. Without a comma, a text with these signs or a number with a letter is an address
+  only if it starts with a street type: `"Turó de l'Home 1706"` is a toponym.
+- The street type can be Catalan, Spanish or an abbreviation (`Rambla`, `Calle`, `Avda`, `C/`). If
+  there is none, the street is searched as `Carrer`.
+- The postal code is not sent to the ICGC; `parse_query` returns it apart.
+- Floor and door, `bis` and `núm.` are not interpreted: leave them out of the text.
+
 ### 2. Reverse Geocoding (`find_reverse` / `find_reverse_sync`)
 Find places or addresses from coordinates.
 ```python
@@ -113,6 +131,10 @@ q = parse_query("C-32 km 10")
 q.kind, q.road, q.km                     # ('road', 'C-32', '10')
 parse_query("430000 4580000").epsg       # 25831 (default_epsg), epsg_explicit=False
 parse_query("Barcelona, Diagonal 100")   # AddressQuery(municipality='Barcelona', ...)
+
+q = parse_query("Rambla Llibertat 1b, 17004 Girona")
+q.street, q.number                       # ('Rambla Llibertat', '1 B')
+q.municipality, q.postal_code            # ('Girona', '17004'); postal_code is None if missing
 ```
 `kind` is one of `rectangle`, `coordinate`, `road`, `address` or `placename`; each kind is its own
 frozen model (`RectangleQuery`, `CoordinateQuery`, `RoadQuery`, `AddressQuery`, `PlacenameQuery`).
