@@ -123,7 +123,7 @@ vive en geofinder/query.py: las tareas que lo tocan van en serie.
 - [X] T027 Añadir a scripts/evaluate_addresses.py el modo `live --baseline <versión>`: 50 direcciones reales de `adreces` (al menos 10 con apóstrofo, 10 con guion o ela geminada, 10 con letra y 10 con código postal), comparando el primer resultado con la calle y el municipio esperados, por grupos, y con la versión publicada indicada; antes de empezar comprueba que el geocodificador responde
 - [X] T028 [P] Documentar en README.md los formatos de dirección admitidos y `postal_code`; en README-ARQ.md, la tabla de detectores y el tipo de vía; en COOKBOOK.md, un ejemplo con código postal y portal con letra. Sin iconos. Ejecutar los ejemplos con las fixtures
 - [X] T029 [P] CHANGELOG.md, sección `[Unreleased]`: qué textos pasan a ser direcciones, `postal_code` y el cambio del texto enviado al ICGC
-- [ ] T030 [P] Marcar B7 en MEJORAS.md y dejar anotado lo que queda fuera (planta y puerta, «bis», «núm.»)
+- [X] T030 [P] Marcar B7 en MEJORAS.md y dejar anotado lo que queda fuera (planta y puerta, «bis», «núm.»)
 - [ ] T031 Ejecutar los pasos 1 a 3 de specs/005-interpretar-direcciones/quickstart.md en Python 3.10 y 3.12
 
 ### Con el geocodificador del ICGC disponible (condición para publicar)
