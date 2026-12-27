@@ -1,4 +1,4 @@
-"""Interpretación de direcciones catalanas (feature 005, US2: FR-004 a FR-006, FR-012 y FR-013).
+"""Interpretación de direcciones catalanas (feature 005: FR-004 a FR-008, FR-012 y FR-013).
 
 Fuente: specs/005-interpretar-direcciones/contracts/address-parser.md.
 """
@@ -52,6 +52,33 @@ def test_abbreviated_type_is_split_as_before(text):
     assert assert_address(text, "de l'Església", "5", "Durro").street_type == "C/"
 
 
+LETTER_ADDRESSES = [
+    ("Rambla Llibertat 1 B, Girona", "Rambla Llibertat", "1 B", "Girona"),
+    ("Rambla Llibertat 1B, Girona", "Rambla Llibertat", "1 B", "Girona"),
+    ("Rambla Llibertat 1b, Girona", "Rambla Llibertat", "1 B", "Girona"),
+    ("Rambla Llibertat, 1 B, Girona", "Rambla Llibertat", "1 B", "Girona"),
+    ("Carrer Aragó 50B Barcelona", "Carrer Aragó", "50 B", "Barcelona"),
+    # Fuera de la tabla del contrato
+    ("Rambla Llibertat, 1b, Girona", "Rambla Llibertat", "1 B", "Girona"),
+    ("Girona, Rambla Llibertat 1 b", "Rambla Llibertat", "1 B", "Girona"),
+    ("Aragó 48-50 B, Barcelona", "Aragó", "48-50 B", "Barcelona"),
+    ("Carrer Aragó 48-50b Barcelona", "Carrer Aragó", "48-50 B", "Barcelona"),
+    ("Carrer de l'Olivera 7 B", "Carrer de l'Olivera", "7 B", ""),
+    # Sin coma detrás, la letra separada es una preposición (FR-008)
+    ("Carrer de l'Olivera 7 a Durro", "Carrer de l'Olivera", "7", "a Durro"),
+]
+
+
+@pytest.mark.parametrize(
+    ("text", "street", "number", "municipality"),
+    LETTER_ADDRESSES,
+    ids=[r[0] for r in LETTER_ADDRESSES],
+)
+def test_number_with_letter(text, street, number, municipality):
+    """Todas las formas de escribir el portal dan la del ICGC: «1 B» (FR-007)."""
+    assert assert_address(text, street, number, municipality).street_type is None
+
+
 # --- Red de seguridad: ya pasaban antes de la 005 (SC-002) -----------------------------------
 
 UNCHANGED_ADDRESSES = [
@@ -93,6 +120,12 @@ NOT_ADDRESSES = [
     ("Carretera N-340 km 1150, Vila-seca", "placename"),
     ("Carrer Aragó 48 - 50, Barcelona", "placename"),
     ("Carrer de l'Església 1, 2n 1a, Durro", "placename"),
+    # Una cifra con letra que no es un portal: ordinales, plantas y carreteras
+    ("Carrer Aragó 50 2n, Barcelona", "placename"),
+    ("Plaça 1r de Maig", "placename"),
+    ("N-II 5 B, Girona", "placename"),
+    ("Turó de l'Home 1706 B", "placename"),
+    ("41 23 45 N, 2 10 5 E", "placename"),
 ]
 
 
