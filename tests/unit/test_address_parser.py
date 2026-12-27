@@ -1,4 +1,4 @@
-"""Interpretación de direcciones catalanas (feature 005: FR-004 a FR-008, FR-012 y FR-013).
+"""Interpretación de direcciones catalanas (feature 005: FR-004 a FR-013).
 
 Fuente: specs/005-interpretar-direcciones/contracts/address-parser.md.
 """
@@ -77,6 +77,35 @@ LETTER_ADDRESSES = [
 def test_number_with_letter(text, street, number, municipality):
     """Todas las formas de escribir el portal dan la del ICGC: «1 B» (FR-007)."""
     assert assert_address(text, street, number, municipality).street_type is None
+
+
+# --- Código postal aparte (US4, FR-009 y FR-010) ---------------------------------------------
+
+POSTAL_CODES = [
+    ("Passeig de Gràcia 92, 08008 Barcelona", "Passeig de Gràcia", "92", "Barcelona", "08008"),
+    ("Passeig de Gràcia 92, 08008, Barcelona", "Passeig de Gràcia", "92", "Barcelona", "08008"),
+    ("Passeig de Gràcia 92, Barcelona 08008", "Passeig de Gràcia", "92", "Barcelona", "08008"),
+    ("08008 Barcelona, Passeig de Gràcia 92", "Passeig de Gràcia", "92", "Barcelona", "08008"),
+    ("Passeig de Gràcia 92 08008 Barcelona", "Passeig de Gràcia", "92", "Barcelona", "08008"),
+    ("Carrer Aragó 50, 08015", "Carrer Aragó", "50", "", "08015"),
+    ("Rambla Llibertat 1 B, 17004 Girona", "Rambla Llibertat", "1 B", "Girona", "17004"),
+    # Fuera de la tabla del contrato
+    ("Passeig de Gràcia, 92, 08008 Barcelona", "Passeig de Gràcia", "92", "Barcelona", "08008"),
+    ("Passeig de Gràcia, 92, 08008", "Passeig de Gràcia", "92", "", "08008"),
+    ("Passeig de Gràcia 92, Barcelona, 08008", "Passeig de Gràcia", "92", "Barcelona", "08008"),
+    ("Carrer de l'Església 1, 25528 Durro", "Carrer de l'Església", "1", "Durro", "25528"),
+    ("Carrer Vila-real 3 43201 Reus", "Carrer Vila-real", "3", "Reus", "43201"),
+]
+
+
+@pytest.mark.parametrize(
+    ("text", "street", "number", "municipality", "postal_code"),
+    POSTAL_CODES,
+    ids=[r[0] for r in POSTAL_CODES],
+)
+def test_postal_code_is_split(text, street, number, municipality, postal_code):
+    q = assert_address(text, street, number, municipality)
+    assert (q.street_type, q.postal_code) == (None, postal_code)
 
 
 # --- Red de seguridad: ya pasaban antes de la 005 (SC-002) -----------------------------------
