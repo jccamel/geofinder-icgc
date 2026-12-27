@@ -8,7 +8,9 @@ from pathlib import Path
 
 import pytest
 
+from geofinder import GeoFinder
 from geofinder._street_types import STREET_TYPES, starts_with_street_type
+from tests.fakes import RecordingTransport, params_of
 
 ICGC_TYPES: list[str] = json.loads(
     (Path(__file__).parents[1] / "fixtures" / "carrers.json").read_text(encoding="utf-8")
@@ -85,3 +87,66 @@ def test_types_are_stored_normalized():
     assert all(t == t.lower().strip() for t in STREET_TYPES)
     assert {"cami", "placa", "carrer", "calle"} <= STREET_TYPES
     assert not {"camí", "plaça", "c"} & STREET_TYPES
+
+
+# =============================================================================
+# Texto que se envía al ICGC
+# =============================================================================
+
+
+@pytest.fixture
+def transport() -> RecordingTransport:
+    return RecordingTransport()
+
+
+@pytest.fixture
+def gf(transport: RecordingTransport) -> GeoFinder:
+    return GeoFinder(transport=transport, cache_size=0)
+
+
+def sent_text(transport: RecordingTransport) -> str:
+    """El ``text`` de la única petición, que debe ser una búsqueda de direcciones."""
+    assert len(transport.urls) == 1
+    params = params_of(transport.urls[0])
+    assert params["layers"] == "address"
+    return params["text"]
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        # La calle ya trae su tipo de vía: no se antepone «Carrer»
+        ("Carrer Aragó 50, Barcelona", "Carrer Aragó 50, Barcelona"),
+        ("Rambla Llibertat 1, Girona", "Rambla Llibertat 1, Girona"),
+        ("RAMBLA LLIBERTAT 1, GIRONA", "RAMBLA LLIBERTAT 1, GIRONA"),
+        ("Rambla 10, Barcelona", "Rambla 10, Barcelona"),
+        ("Avda Diagonal 100, Barcelona", "Avda Diagonal 100, Barcelona"),
+        ("Cami Ral 5, Mataró", "Cami Ral 5, Mataró"),
+        ("Gran Via 123", "Gran Via 123"),
+        # Como en la 3.1.0
+        ("C/ Balmes 1, Barcelona", "C/ Balmes 1, Barcelona"),
+        ("Barcelona, Diagonal 100", "Carrer Diagonal 100, Barcelona"),
+        ("Viladomat 10, Barcelona", "Carrer Viladomat 10, Barcelona"),
+    ],
+)
+async def test_text_sent_by_find(gf, transport, text: str, expected: str):
+    await gf.find(text)
+    assert sent_text(transport) == expected
+
+
+@pytest.mark.parametrize(
+    ("args", "expected"),
+    [
+        (("Barcelona", None, "Carrer Aragó", "50"), "Carrer Aragó 50, Barcelona"),
+        # Un tipo indicado aparte se respeta siempre, como en la 3.1.0
+        (("Barcelona", "Carrer", "Aragó", "50"), "Carrer Aragó 50, Barcelona"),
+        (("Barcelona", "Carrer", "Plaça del Pi", "3"), "Carrer Plaça del Pi 3, Barcelona"),
+        (("Barcelona", "Avda.", "Diagonal", "100"), "Avda Diagonal 100, Barcelona"),
+        # Sin tipo en ningún sitio, «Carrer», como en la 3.1.0
+        ((None, None, "Aragó", "50"), "Carrer Aragó 50"),
+        (("Barcelona", "", "Aragó", "50"), "Carrer Aragó 50, Barcelona"),
+    ],
+)
+async def test_text_sent_by_find_address(gf, transport, args: tuple, expected: str):
+    await gf.find_address(*args)
+    assert sent_text(transport) == expected

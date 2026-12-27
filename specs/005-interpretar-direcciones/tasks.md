@@ -40,7 +40,7 @@ vive en geofinder/query.py: las tareas que lo tocan van en serie.
 ### Tests US1 (escribir primero, deben fallar)
 
 - [X] T004 [P] [US1] Tests en tests/unit/test_street_types.py de `starts_with_street_type`: verdadero para todos los `types` de tests/fixtures/carrers.json seguidos de un nombre, para el tipo solo («Rambla»), en mayúsculas, sin acentos («Cami Ral», «Placa Major»), en castellano («Calle Mayor», «Avenida», «Plaza», «Paseo») y para `av`, `avda`, `avgda`, `pg`, `pl`, `pça`, `pza`, `ptge`, `ctra`, `rda`, `rbla`, `trav`, `urb` con punto y sin él, `c/` y `c.`; falso para «Viladomat», «Diagonal», «Aragó», «Plats», «C» y texto vacío
-- [ ] T005 [P] [US1] Tests en tests/unit/test_street_types.py con `RecordingTransport` y `params_of` de tests/fakes.py: `find(texto)` y `find_address(...)` envían el `text` de cada fila de «Texto que se envía al ICGC» de contracts/address-parser.md, salvo las filas con código postal y portal con letra (T017 y T021)
+- [X] T005 [P] [US1] Tests en tests/unit/test_street_types.py con `RecordingTransport` y `params_of` de tests/fakes.py: `find(texto)` y `find_address(...)` envían el `text` de cada fila de «Texto que se envía al ICGC» de contracts/address-parser.md, salvo las filas con código postal y portal con letra (T017 y T021)
 
 ### Implementación US1
 
