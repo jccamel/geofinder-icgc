@@ -19,17 +19,15 @@ import re
 import sys
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any, NamedTuple
+from typing import NamedTuple
 
 import httpx
+from territorial import URL, clean, download
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "tests" / "fixtures" / "carrers.json"
 
-URL = "https://api.icgc.cat/territorial/collections/noms-carrer/items"
 SOURCE = "Institut Cartogràfic i Geològic de Catalunya (ICGC), API Territorial"
-PAGE_SIZE = 5000
-MAX_CONCURRENT = 3
 
 
 class Street(NamedTuple):
@@ -49,11 +47,6 @@ GROUPS: list[tuple[str, int, Callable[[str], bool]]] = [
     ("apóstrofo", 60, lambda text: "'" in text or "’" in text),
     ("sin signos", 50, lambda text: re.fullmatch(r"[\w\s]+", text) is not None),
 ]
-
-
-def clean(value: str | None) -> str:
-    """Junta los espacios. El ICGC usa ``" "`` para los campos en blanco."""
-    return " ".join((value or "").split())
 
 
 def is_eligible(street: Street) -> bool:
@@ -86,39 +79,9 @@ def select_streets(streets: set[Street]) -> list[Street]:
     return sorted(selected)
 
 
-async def download() -> list[dict[str, Any]]:
-    """Propiedades de todas las vías, comprobando que no falta ni se repite ninguna."""
-    limit = asyncio.Semaphore(MAX_CONCURRENT)
-
-    async with httpx.AsyncClient(timeout=90) as client:
-
-        async def page(offset: int) -> dict[str, Any]:
-            params: dict[str, str | int] = {
-                "f": "json",
-                "skipgeometry": "true",
-                "limit": PAGE_SIZE,
-                "offset": offset,
-            }
-            async with limit:
-                response = await client.get(URL, params=params)
-            response.raise_for_status()
-            data: dict[str, Any] = response.json()
-            return data
-
-        first = await page(0)
-        total = first["numberMatched"]
-        rest = await asyncio.gather(*(page(o) for o in range(PAGE_SIZE, total, PAGE_SIZE)))
-
-    records = [f["properties"] for data in (first, *rest) for f in data["features"]]
-    unique = len({record["idvia"] for record in records})
-    if not len(records) == unique == total:
-        raise ValueError(f"Descarga incompleta: {total} vías, {len(records)} recibidas, {unique} distintas")
-    return records
-
-
 async def main() -> int:
     try:
-        records = await download()
+        records = await download("noms-carrer")
         streets = {
             Street(clean(r["tipvia"]), clean(r["nexevia"]), clean(r["nomvia"])) for r in records
         }
@@ -131,7 +94,7 @@ async def main() -> int:
     fixture = {
         "_captured": {
             "date": datetime.date.today().isoformat(),
-            "url": URL,
+            "url": URL.format(collection="noms-carrer"),
             "source": SOURCE,
         },
         "types": types,
