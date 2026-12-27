@@ -3,6 +3,10 @@
 Fuente: specs/005-interpretar-direcciones/contracts/address-parser.md.
 """
 
+import json
+import time
+from pathlib import Path
+
 import pytest
 
 from geofinder import AddressQuery, parse_query
@@ -91,3 +95,43 @@ NOT_ADDRESSES = [
 @pytest.mark.parametrize(("text", "kind"), NOT_ADDRESSES, ids=[r[0] for r in NOT_ADDRESSES])
 def test_texts_that_are_not_addresses(text, kind):
     assert parse_query(text).kind == kind
+
+
+# --- Muestra de calles reales del ICGC -------------------------------------------------------
+
+
+def _full_name(street: dict[str, str]) -> str:
+    """«Carrer» + «de l'» + «Acàcia» → «Carrer de l'Acàcia»."""
+    link = street["link"]
+    separator = "" if not link or link.endswith("'") else " "
+    return f"{street['type']} {link}{separator}{street['name']}"
+
+
+STREETS = [
+    _full_name(s)
+    for s in json.loads(
+        (Path(__file__).parents[1] / "fixtures" / "carrers.json").read_text(encoding="utf-8")
+    )["streets"]
+]
+
+
+@pytest.mark.parametrize("street", STREETS)
+def test_real_streets(street):
+    assert_address(f"{street} 5, Girona", street, "5", "Girona")
+    assert_address(f"Girona, {street} 5", street, "5", "Girona")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Carrer de l'Església" + " " * 5000 + "x",
+        "Carrer de l'Església " + "1 " * 2500 + "'",
+        "Carrer " + "l'" * 2500 + " 5 '",
+        "Carrer " + "a-" * 2500,
+    ],
+    ids=["espacios", "números", "apóstrofos", "guiones"],
+)
+def test_long_texts_are_parsed_quickly(text):
+    start = time.perf_counter()
+    parse_query(text)
+    assert time.perf_counter() - start < 1
