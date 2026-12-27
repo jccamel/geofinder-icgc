@@ -10,16 +10,20 @@ Signos en los nombres de vía: apóstrofo 14.586, guion 1.160, punto volado 385,
 comillas 60. Las formas `’` y `‘` son anecdóticas en los datos (3), pero son las que escriben los
 teclados de móvil y los procesadores de texto.
 
-| Texto (106.882 calles) | 3.1.0 | Prototipo |
-|---|---|---|
-| `<calle> 5, Girona` | 84,9 % | 99,8 % |
-| `Girona, <calle> 5` | 84,9 % | 99,8 % |
-| `<calle> 5 Girona` | 84,6 % | 99,7 % |
-| `<calle> 5 B, Girona` | 0 % | 99,4 % |
-| `<calle> 92, 17001 Girona` | 0 % | 99,7 % |
-| `<calle> 92 17001 Girona` | 0 % | 99,7 % |
+Medido con el código final el 2026-12-27 (`scripts/evaluate_addresses.py streets`):
 
-«Bien» es calle, número y municipio exactos. Lo que falta son nombres con comillas, paréntesis o comas.
+| Texto (106.882 calles) | 3.1.0 | Prototipo | Código final |
+|---|---|---|---|
+| `<calle> 5, Girona` | 84,90 % | 99,8 % | 99,75 % |
+| `Girona, <calle> 5` | 84,90 % | 99,8 % | 99,75 % |
+| `<calle> 5 Girona` | 84,62 % | 99,7 % | 99,39 % |
+| `<calle> 5 B, Girona` | 0 % | 99,4 % | 99,41 % |
+| `<calle> 92, 17001 Girona` | 0 % | 99,7 % | 99,75 % |
+| `<calle> 92 17001 Girona` | 0 % | 99,7 % | 99,39 % |
+
+«Bien» es calle, número, municipio y código postal exactos. Lo que falta son sobre todo nombres con
+comillas, paréntesis o comas, y nombres con signos acabados en cifra. Sin coma faltan además los que llevan
+punto (`Carrer de Josep M. Folch 5 Girona`), que siguen como en la 3.1.0, y los que no tienen tipo de vía.
 
 ## R2. Patrón actual primero, ampliado después
 
@@ -59,17 +63,20 @@ El prototipo sin guardas convertía en direcciones textos que no lo son. Se desc
 | La última palabra de la calle empieza por una cifra | `Carrer Aragó 50 2n 1a, Barcelona` |
 | El municipio empieza por nexo | `Carrer 1 d'Octubre` |
 | Sin coma y sin tipo de vía al principio | `Turó de l'Home 1706` |
+| La calle acaba en «km» o «pk» (añadida al implementar) | `Carretera N-340 km 1150, Vila-seca` |
+| La última palabra de la calle no tiene letras (añadida) | `Carrer Aragó 48 - 50, Barcelona` |
+| El municipio no empieza por letra (añadida) | `Carrer de l'Església 1, 2n 1a, Durro` |
 
 Una calle con tipo «Carretera» sí es válida: `Carretera N-340 15, Vila-seca` (unas 230 vías se llaman como una carretera).
 
-Regresiones medidas con todas las guardas: 0 de 210.242 topónimos y 8 de 284.443 pares «topónimo,
+Regresiones medidas con el código final: 0 de 210.229 topónimos y 8 de 284.292 pares «topónimo,
 municipio» (p. ej. `Estació d'esquí de Vallter 2000, Setcases`). También 19 calles sin portal cuyo nombre
-acaba en número (`Carrer de l'Any 1828`). Se aceptan: son indistinguibles de una dirección, y la 3.1.0 ya
+acaba en número (`Carrer de l'Any 1828`) o en portal con letra (`Pont 32B`). Se aceptan: son indistinguibles de una dirección, y la 3.1.0 ya
 se comporta así con los nombres sin signos.
 
 El prototipo cumple todas las filas de [contracts/address-parser.md](contracts/address-parser.md), salvo
-las de llamadas directas a `find_address`, que no cubre. Es desechable: hay que volver a medir con el
-código final (quickstart, paso 3).
+las de llamadas directas a `find_address`, que no cubre. Era desechable; las cifras de arriba son del código
+final. Ninguna dirección de la 3.1.0 cambia de datos (FR-013) entre esos topónimos, pares y calles.
 
 Con textos muy largos no hay retroceso exponencial. El peor caso medido, 5.000 espacios seguidos, tarda
 0,2 s, como el patrón actual (0,17 s); se evita juntando los espacios antes de aplicar el patrón ampliado.

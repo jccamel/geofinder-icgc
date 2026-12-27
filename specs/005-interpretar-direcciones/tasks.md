@@ -119,7 +119,7 @@ vive en geofinder/query.py: las tareas que lo tocan van en serie.
 ## Phase 7: Polish & Cross-Cutting
 
 - [X] T025 Crear scripts/evaluate_addresses.py con el modo `streets`: descarga todas las vías y los topónimos (`noms-geografics`) de la API Territorial y mide las seis formas de research R1 y los textos que cambian de tipo respecto a `_parse_address`; termina con error si no se cumple SC-006
-- [ ] T026 Ejecutar `uv run --no-sync python scripts/evaluate_addresses.py streets`; esperado ≥ 99 % en `<calle> 5, <municipio>` y 0 topónimos sin municipio; actualizar las cifras de specs/005-interpretar-direcciones/research.md R1 y R4 con el código final
+- [X] T026 Ejecutar `uv run --no-sync python scripts/evaluate_addresses.py streets`; esperado ≥ 99 % en `<calle> 5, <municipio>` y 0 topónimos sin municipio; actualizar las cifras de specs/005-interpretar-direcciones/research.md R1 y R4 con el código final
 - [ ] T027 Añadir a scripts/evaluate_addresses.py el modo `live --baseline <versión>`: 50 direcciones reales de `adreces` (al menos 10 con apóstrofo, 10 con guion o ela geminada, 10 con letra y 10 con código postal), comparando el primer resultado con la calle y el municipio esperados, por grupos, y con la versión publicada indicada; antes de empezar comprueba que el geocodificador responde
 - [ ] T028 [P] Documentar en README.md los formatos de dirección admitidos y `postal_code`; en README-ARQ.md, la tabla de detectores y el tipo de vía; en COOKBOOK.md, un ejemplo con código postal y portal con letra. Sin iconos. Ejecutar los ejemplos con las fixtures
 - [ ] T029 [P] CHANGELOG.md, sección `[Unreleased]`: qué textos pasan a ser direcciones, `postal_code` y el cambio del texto enviado al ICGC
@@ -200,3 +200,7 @@ US1 + US2 + US3 + US4 → Phase 7 → T032, T033 (servicio disponible; T032 nece
   - Sin ninguna coma, el portal con letra separada y código postal queda mal repartido
     (`Rambla Llibertat 1 B 17004 Girona` → número «1», municipio «B Girona»), como pide FR-008. Con coma, o con
     la letra junta, se interpreta bien.
+- **T025 a T027** (2026-12-27): la descarga común está en scripts/territorial.py. `streets` tarda unos 20 s y
+  cumple SC-006. `live` está probado con un servidor falso y la 3.0.0 de PyPI; con el ICGC real termina con
+  código 2 (HTTP 503), y la 3.1.0 aún no está publicada. Además de lo pedido, compara «1 B» con «1B»
+  (research R8.2).
