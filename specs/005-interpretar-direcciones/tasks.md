@@ -156,7 +156,7 @@ US1 + US2 + US3 + US4 → Phase 7 → T032, T033 (servicio disponible; T032 nece
 1. **MVP**: Phase 1 a 3 (US1). Corrige la forma más habitual de escribir una dirección.
 2. US2, que es la que más direcciones recupera (del 84,9 % al 99,8 % de las calles).
 3. US3 y US4.
-4. Phase 7. Un commit por historia, con la suite en verde.
+4. Phase 7. Un commit por tarea acabada; la suite, en verde al cerrar cada historia.
 5. T032 y T033 cuando vuelva el ICGC, y solo entonces la 3.2.0.
 
 ## Notas de ejecución
