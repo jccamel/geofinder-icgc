@@ -15,6 +15,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   road points. Filled in by reverse searches, `find` with coordinates or a rectangle (distance to
   its centre) and `search_nearby` (distance to the named place); `None` in the other searches.
 
+- `AddressQuery.postal_code`: `parse_query` returns the postal code apart from the municipality
+  (`"Passeig de Gràcia 92, 08008 Barcelona"`), or `None` if the text has none. Before, the
+  municipality was «08008 Barcelona» or the code was taken as the street number.
+
+### Changed
+- `find` and `parse_query` treat as addresses these texts, which were searched as toponyms:
+  - streets or municipalities with apostrophe, middle dot or hyphen: `"Carrer de l'Església 1, Durro"`,
+    `"Avinguda Paral·lel 10, Barcelona"`, `"Carrer Vila-real 3, Reus"`. Without a comma, only if the
+    text starts with a street type;
+  - street numbers with a letter: `"Rambla Llibertat 1B, Girona"`, `1 B` and `1b` give the number `1 B`,
+    as the ICGC writes it.
+
+  With every named street in Catalonia written as `"<street> 5, Girona"`, 99.75 % are now read
+  correctly (84.90 % before). Texts already read as addresses keep their data, except for the
+  postal code. `"Estació d'esquí de Vallter 2000, Setcases"` and a few other places whose name ends in
+  a number are now addresses; search them without the municipality or with `find_placename`.
+- The text sent to the ICGC no longer starts with "Carrer" when the street already has its type:
+  `"Rambla Llibertat 1, Girona"` was sent as "Carrer Rambla Llibertat 1, Girona". It also applies to
+  `find_address` without `street_type`. The postal code is not sent.
+
 ### Fixed
 - `find` with coordinates or a rectangle and `search_nearby` returned only one of the street numbers
   that share label and point (the ICGC sends "Carrer de la Canuda 28-32" as numbers 32 and 30).
