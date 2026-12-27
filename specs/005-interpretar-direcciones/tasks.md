@@ -46,7 +46,7 @@ vive en geofinder/query.py: las tareas que lo tocan van en serie.
 
 - [X] T006 [US1] Crear geofinder/_street_types.py con `STREET_TYPES: frozenset[str]` (en minúscula y sin acentos: los 101 tipos del ICGC, castellano y abreviaturas de research R3) y `starts_with_street_type(street: str) -> bool` (palabra completa al principio, punto opcional, expresión compilada una vez)
 - [X] T007 [US1] En `find_address` de geofinder/geofinder.py: tipo explícito → como hoy; sin tipo y `starts_with_street_type(street)` → `"{street} {number}"`; sin tipo en ningún sitio → «Carrer», como hoy (FR-001, FR-003)
-- [ ] T008 [US1] Ejecutar la suite completa, ruff y mypy
+- [X] T008 [US1] Ejecutar la suite completa, ruff y mypy
 
 **Checkpoint**: «Carrer Aragó 50, Barcelona» se envía tal cual. Se puede entregar sola.
 
@@ -168,3 +168,7 @@ US1 + US2 + US3 + US4 → Phase 7 → T032, T033 (servicio disponible; T032 nece
     guardas de research R4 los descartan a propósito, así que T011 y T016 no podrían exigirlos.
   - `link` se guarda como en el ICGC («de l'», «d'», «del» o vacío). Al componer la vía en T011 y T016, no
     va espacio detrás de un apóstrofo («Carrer de l'Acàcia»).
+- **T004 a T008** (2026-12-27, Python 3.12): ruff y mypy sin errores; pytest, 588 passed y 17 skipped (159
+  tests nuevos). Antes de T007 fallaban solo las 8 filas cuyo texto enviado cambia.
+  - De los equivalentes en castellano quedan fuera «campo», «casas», «isla» y «puerto»: en los datos del ICGC
+    solo aparecen como nombre («Carrer Puerto Rico», «Carrer Isla Cristina»).
