@@ -129,6 +129,8 @@ def parse_query(text: str, default_epsg: int = 25831) -> ParsedQuery:
         return RoadQuery(road=road, km=km)
 
     municipality, street_type, street, number = _parse_address(text)
+    if not (street and number):
+        municipality, street_type, street, number = _parse_address_extended(text)
     if street and number:
         return AddressQuery(
             municipality=municipality, street_type=street_type, street=street, number=number
@@ -321,7 +323,8 @@ _ABBREVIATED_TYPE = re.compile(r"(\w{1,4}[./])\s*(.*)")
 # Guardas (research R4): sin ellas, «N-II 5, Girona» o «Carrer 1 d'Octubre» serían direcciones
 _ROAD_CODE = re.compile(r"[a-z]{1,4}(?:\s?-\s?(?:\d|[ivx]+(?![\w-]))|\d)", re.IGNORECASE)
 _UNFINISHED_STREET = re.compile(
-    r"(?:^|\s)(?:de|dels?|la|les|els?|en|i|y|km|pk|n[úu]m|n[úu]mero|nº)\.?$|['’]$", re.IGNORECASE
+    # «i» solo en minúscula: «Alfons I» es un nombre completo
+    r"(?:^|\s)(?:(?i:de|dels?|la|les|els?|en|km|pk|n[úu]m|n[úu]mero|nº)\.?|i|y)$|['’]$"
 )
 _STARTS_WITH_LINK = re.compile(r"(?:de|dels?|i|y)\s|d['’]", re.IGNORECASE)
 

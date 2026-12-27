@@ -67,7 +67,7 @@ vive en geofinder/query.py: las tareas que lo tocan van en serie.
 ### Implementación US2
 
 - [X] T012 [US2] En geofinder/query.py: función privada `_parse_address_extended(text)` con el mismo retorno que `_parse_address`, que admite además `'`, `’`, `·`, `•` y `-` en calle y municipio, junta los espacios antes de analizar y aplica las cinco guardas de research R4; sin coma exige `starts_with_street_type`. `_parse_address` no se toca
-- [ ] T013 [US2] En `parse_query` de geofinder/query.py: probar `_parse_address` y, si no da calle y número, `_parse_address_extended`
+- [X] T013 [US2] En `parse_query` de geofinder/query.py: probar `_parse_address` y, si no da calle y número, `_parse_address_extended`
 - [ ] T014 [US2] Ejecutar la suite completa, ruff y mypy; confirmar con `git diff` que tests/unit/test_query_parser.py no ha cambiado
 
 **Checkpoint**: «Carrer de l'Església 1, Durro» es una dirección; «Turó de l'Home 1706» no.

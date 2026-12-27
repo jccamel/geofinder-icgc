@@ -34,6 +34,8 @@ NEW_ADDRESSES = [
     ("Carrer de l'Olivera 7", "Carrer de l'Olivera", "7", ""),
     # Fuera de la tabla del contrato: se parece a un código de carretera («N-II»), pero no lo es
     ("Vint-i-cinc de Setembre 5, Rubí", "Vint-i-cinc de Setembre", "5", "Rubí"),
+    # «I» es un numeral; la conjunción «i» sí deja la calle a medias
+    ("Carrer d'Alfons I 5, Girona", "Carrer d'Alfons I", "5", "Girona"),
 ]
 
 
