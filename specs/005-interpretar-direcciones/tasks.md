@@ -18,14 +18,14 @@ vive en geofinder/query.py: las tareas que lo tocan van en serie.
 
 ## Phase 1: Setup
 
-- [ ] T001 Ejecutar la línea base (`uv run --no-sync ruff check .`, `uv run --no-sync mypy geofinder`, `uv run --no-sync pytest --no-cov`) y anotar el resultado (esperado 429 passed, 17 skipped) en «Notas de ejecución» de specs/005-interpretar-direcciones/tasks.md
+- [X] T001 Ejecutar la línea base (`uv run --no-sync ruff check .`, `uv run --no-sync mypy geofinder`, `uv run --no-sync pytest --no-cov`) y anotar el resultado (esperado 429 passed, 17 skipped) en «Notas de ejecución» de specs/005-interpretar-direcciones/tasks.md
 
 ---
 
 ## Phase 2: Foundational (bloquea US1 y US2)
 
-- [ ] T002 Crear scripts/capture_street_names.py: descarga `https://api.icgc.cat/territorial/collections/noms-carrer/items` (páginas de 5.000, `skipgeometry=true`, como mucho 3 peticiones a la vez, `httpx`) y escribe tests/fixtures/carrers.json con `_captured` (fecha, URL y origen ICGC), `types` (todos los `tipvia` no vacíos, ordenados) y `streets` (unas 200 vías como `{type, link, name}`, elegidas de forma determinista: 60 con apóstrofo, 50 con guion, 40 con punto volado y 50 sin signos; sin comillas, paréntesis ni comas)
-- [ ] T003 Ejecutar scripts/capture_street_names.py y comprobar que `types` tiene 101 valores e incluye «Carrer», «Rambla», «Gran Via», «Circumval·lació» y «Carrèr»; va fuera de tests/fixtures/icgc/ porque no es una respuesta del geocodificador y tests/unit/test_fixtures_conform.py valida todos los JSON de esa carpeta
+- [X] T002 Crear scripts/capture_street_names.py: descarga `https://api.icgc.cat/territorial/collections/noms-carrer/items` (páginas de 5.000, `skipgeometry=true`, como mucho 3 peticiones a la vez, `httpx`) y escribe tests/fixtures/carrers.json con `_captured` (fecha, URL y origen ICGC), `types` (todos los `tipvia` no vacíos, ordenados) y `streets` (unas 200 vías como `{type, link, name}`, elegidas de forma determinista: 60 con apóstrofo, 50 con guion, 40 con punto volado y 50 sin signos; sin comillas, paréntesis ni comas)
+- [X] T003 Ejecutar scripts/capture_street_names.py y comprobar que `types` tiene 101 valores e incluye «Carrer», «Rambla», «Gran Via», «Circumval·lació» y «Carrèr»; va fuera de tests/fixtures/icgc/ porque no es una respuesta del geocodificador y tests/unit/test_fixtures_conform.py valida todos los JSON de esa carpeta
 
 **Checkpoint**: fixture lista; suite previa en verde.
 
@@ -161,4 +161,10 @@ US1 + US2 + US3 + US4 → Phase 7 → T032, T033 (servicio disponible; T032 nece
 
 ## Notas de ejecución
 
-(Se rellena al implementar.)
+- **T001** (2026-12-27, Python 3.12): ruff y mypy sin errores; pytest, 429 passed y 17 skipped.
+- **T002 y T003** (2026-12-27): 109.417 vías descargadas, 101 tipos y 200 calles. Dos ejecuciones seguidas
+  dan el mismo fichero. Tras crear la fixture, la suite sigue en 429 passed y 17 skipped.
+  - La muestra excluye también los nombres cuya última palabra empieza por cifra («Olimpíada de 1992»): las
+    guardas de research R4 los descartan a propósito, así que T011 y T016 no podrían exigirlos.
+  - `link` se guarda como en el ICGC («de l'», «d'», «del» o vacío). Al componer la vía en T011 y T016, no
+    va espacio detrás de un apóstrofo («Carrer de l'Acàcia»).
