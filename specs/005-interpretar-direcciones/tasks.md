@@ -124,7 +124,7 @@ vive en geofinder/query.py: las tareas que lo tocan van en serie.
 - [X] T028 [P] Documentar en README.md los formatos de dirección admitidos y `postal_code`; en README-ARQ.md, la tabla de detectores y el tipo de vía; en COOKBOOK.md, un ejemplo con código postal y portal con letra. Sin iconos. Ejecutar los ejemplos con las fixtures
 - [X] T029 [P] CHANGELOG.md, sección `[Unreleased]`: qué textos pasan a ser direcciones, `postal_code` y el cambio del texto enviado al ICGC
 - [X] T030 [P] Marcar B7 en MEJORAS.md y dejar anotado lo que queda fuera (planta y puerta, «bis», «núm.»)
-- [ ] T031 Ejecutar los pasos 1 a 3 de specs/005-interpretar-direcciones/quickstart.md en Python 3.10 y 3.12
+- [X] T031 Ejecutar los pasos 1 a 3 de specs/005-interpretar-direcciones/quickstart.md en Python 3.10 y 3.12
 
 ### Con el geocodificador del ICGC disponible (condición para publicar)
 
@@ -204,3 +204,9 @@ US1 + US2 + US3 + US4 → Phase 7 → T032, T033 (servicio disponible; T032 nece
   cumple SC-006. `live` está probado con un servidor falso y la 3.0.0 de PyPI; con el ICGC real termina con
   código 2 (HTTP 503), y la 3.1.0 aún no está publicada. Además de lo pedido, compara «1 B» con «1B»
   (research R8.2).
+- **T028 a T031** (2026-12-27): ejemplos nuevos de README.md y COOKBOOK.md ejecutados con las fixtures. Pasos 1 a
+  3 del quickstart en Python 3.10.22 y 3.12.15, en entornos aparte: ruff y mypy sin errores, 1.074 passed y 17
+  skipped, y SC-006 cumplido en ambos.
+  - `[Unreleased]` de CHANGELOG.md mezcla la 3.1.0 (pull request #4) y esta feature. De la 005 son la entrada de
+    `AddressQuery.postal_code` y todo «Changed»: al publicar la 3.1.0 tienen que quedarse en `[Unreleased]`.
+- **Pendiente:** T032 y T033, con el geocodificador disponible (HTTP 503 el 2026-12-27) y la 3.1.0 publicada.

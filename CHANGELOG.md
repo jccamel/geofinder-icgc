@@ -14,10 +14,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - `GeoResult.distanciaKm`: distance in kilometres to the searched point, for addresses, toponyms and
   road points. Filled in by reverse searches, `find` with coordinates or a rectangle (distance to
   its centre) and `search_nearby` (distance to the named place); `None` in the other searches.
-
 - `AddressQuery.postal_code`: `parse_query` returns the postal code apart from the municipality
   (`"Passeig de Gràcia 92, 08008 Barcelona"`), or `None` if the text has none. Before, the
-  municipality was «08008 Barcelona» or the code was taken as the street number.
+  municipality was "08008 Barcelona" or the code was taken as the street number.
 
 ### Changed
 - `find` and `parse_query` treat as addresses these texts, which were searched as toponyms:
