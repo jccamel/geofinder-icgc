@@ -60,7 +60,7 @@ vive en geofinder/query.py: las tareas que lo tocan van en serie.
 
 ### Tests US2 (escribir primero, deben fallar)
 
-- [ ] T009 [P] [US2] Tests en tests/unit/test_address_parser.py: filas sin letra de «Textos que pasan a ser direcciones», comprobando `street`, `number`, `municipality` y `street_type is None`
+- [X] T009 [P] [US2] Tests en tests/unit/test_address_parser.py: filas sin letra de «Textos que pasan a ser direcciones», comprobando `street`, `number`, `municipality` y `street_type is None`
 - [ ] T010 [P] [US2] Tests en tests/unit/test_address_parser.py: tablas «Direcciones que no cambian» y «Textos que no deben ser direcciones» enteras. Estas pasan ya antes del cambio: son la red de seguridad (SC-002)
 - [ ] T011 [P] [US2] Tests en tests/unit/test_address_parser.py: cada vía de `streets` de tests/fixtures/carrers.json, como `"<vía> 5, Girona"` y `"Girona, <vía> 5"`, da calle, número y municipio exactos; un texto con 5.000 espacios seguidos se analiza en menos de 1 s
 
