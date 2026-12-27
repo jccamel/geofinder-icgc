@@ -84,7 +84,7 @@ vive en geofinder/query.py: las tareas que lo tocan van en serie.
 
 - [X] T015 [P] [US3] Tests en tests/unit/test_address_parser.py: filas con letra de «Textos que pasan a ser direcciones»; rango con letra (`"Aragó 48-50 B, Barcelona"` → «48-50 B»); `"Carrer Aragó 50 a Barcelona"` conserva el número «50» y `"Carrer Aragó 50 2n 1a, Barcelona"` sigue siendo topónimo
 - [X] T016 [P] [US3] Test en tests/unit/test_address_parser.py: cada vía de `streets` como `"<vía> 5 B, Girona"` da el número «5 B»
-- [ ] T017 [P] [US3] Test en tests/unit/test_street_types.py: `find("Rambla Llibertat 1B, Girona")` envía «Rambla Llibertat 1 B, Girona»
+- [X] T017 [P] [US3] Test en tests/unit/test_street_types.py: `find("Rambla Llibertat 1B, Girona")` envía «Rambla Llibertat 1 B, Girona»
 
 ### Implementación US3
 
