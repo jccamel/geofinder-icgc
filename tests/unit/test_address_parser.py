@@ -158,6 +158,11 @@ def test_real_streets(street):
     assert_address(f"Girona, {street} 5", street, "5", "Girona")
 
 
+@pytest.mark.parametrize("street", STREETS)
+def test_real_streets_with_letter(street):
+    assert_address(f"{street} 5 B, Girona", street, "5 B", "Girona")
+
+
 @pytest.mark.parametrize(
     "text",
     [
