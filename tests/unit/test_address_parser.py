@@ -7,6 +7,7 @@ import json
 import time
 from pathlib import Path
 
+import pydantic
 import pytest
 
 from geofinder import AddressQuery, parse_query
@@ -106,6 +107,52 @@ POSTAL_CODES = [
 def test_postal_code_is_split(text, street, number, municipality, postal_code):
     q = assert_address(text, street, number, municipality)
     assert (q.street_type, q.postal_code) == (None, postal_code)
+
+
+NO_POSTAL_CODE = [
+    ("Carrer Aragó 50, Barcelona", "Carrer Aragó", "50", "Barcelona"),
+    # Al quitarlo no queda portal: el número es ese
+    ("Carrer Major 08015", "Carrer Major", "08015", ""),
+    ("Carrer Major 08015, Reus", "Carrer Major", "08015", "Reus"),
+    ("Carrer 11 de Setembre 08015", "Carrer 11 de Setembre", "08015", ""),
+    # No es de Cataluña
+    ("Calle Mayor 5, 28013 Madrid", "Calle Mayor", "5", "28013 Madrid"),
+    # Dos códigos: no se sabe cuál es
+    ("Carrer Major 17001, 08008 Barcelona", "Carrer Major", "17001", "08008 Barcelona"),
+]
+
+
+@pytest.mark.parametrize(
+    ("text", "street", "number", "municipality"),
+    NO_POSTAL_CODE,
+    ids=[r[0] for r in NO_POSTAL_CODE],
+)
+def test_no_postal_code(text, street, number, municipality):
+    assert assert_address(text, street, number, municipality).postal_code is None
+
+
+@pytest.mark.parametrize(
+    ("text", "kind"),
+    [
+        ("430000 4580000", "coordinate"),
+        ("43000 17000", "coordinate"),
+        ("430000 4580000 EPSG:25831", "coordinate"),
+        ("AP-7, 17001", "road"),
+        ("08008 Barcelona", "placename"),
+        ("Carrer Aragó, 08015 Barcelona", "placename"),
+        ("Carrer Aragó 50 2n 1a, 08015 Barcelona", "placename"),
+    ],
+)
+def test_five_digits_do_not_change_the_kind(text, kind):
+    assert parse_query(text).kind == kind
+
+
+def test_postal_code_is_optional_and_frozen():
+    """El código que construye ``AddressQuery`` sin ``postal_code`` sigue funcionando (FR-014)."""
+    q = AddressQuery(municipality="Reus", street_type=None, street="Carrer Major", number="1")
+    assert q.postal_code is None
+    with pytest.raises(pydantic.ValidationError):
+        q.postal_code = "43201"
 
 
 # --- Red de seguridad: ya pasaban antes de la 005 (SC-002) -----------------------------------
